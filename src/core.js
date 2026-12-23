@@ -2,9 +2,13 @@
 const $=id=>document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const R=4;                                // canvas pixels per view unit
-const VERSION='1';                        // shown on the title screen; it goes up with every version worth keeping
+const VERSION='2, en prueba';             // shown on the title screen; it goes up with every version worth keeping
 let W=320, VH=208, H=224;                 // the view: 320 by 208 units lying down; 256 wide and taller on an upright phone
-const TOP=16, DT=1/60;                    // the view starts at y 16
+const TOP=16;                             // the view starts at y 16
+const RT=1/60;                            // seconds in one step of the game
+let PACE=0.78, DT=RT*PACE;                // legs and ball live a little slower than the clock on the wall: DT is how much time passes for them
+const TRY=[[0.68,'Más lento'],[0.78,'Nuevo'],[1,'Versión 1']];      // only while the pace is being tried out: to change it in the middle of a match
+function setPace(v){ PACE=v; DT=RT*v; }
 const q=v=>Math.round(v*R)/R;             // snap to a canvas pixel
 const PITCH={x0:60, x1:1000, y0:70, y1:2030};            // 40 by 84 metres: one unit is 4.28 cm
 const CX=(PITCH.x0+PITCH.x1)/2, CY=(PITCH.y0+PITCH.y1)/2;

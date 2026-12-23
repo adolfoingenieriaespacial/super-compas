@@ -21,7 +21,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 `index.html` es el juego completo y lo que se publica. No se edita a mano: lo arma `python3 src/build.py` con los archivos de `src/`. Lo que se sube a la rama `main` queda en línea en cerca de un minuto.
 
 - `src/`: el juego por partes. El número de versión es la línea `const VERSION` de `core.js`.
-- `figuras/`: el futbolista en tres dimensiones del que salen los 191 cuadros. Dentro de esa carpeta, `gcc -O3 -march=native -ffast-math -fopenmp figura.c -o figura -lm` lo compila y `python3 pack.py` escribe `src/sprites.js`.
+- `figuras/`: el futbolista en tres dimensiones del que salen los 499 cuadros, y la posición del pie de apoyo en cada uno. Dentro de esa carpeta, `gcc -O3 -march=native -ffast-math -fopenmp figura.c -o figura -lm` lo compila y `python3 pack.py` escribe `src/sprites.js` en unos diez minutos.
 - `pruebas/`: el juego se prueba solo, con Playwright (`npm install playwright`).
 
 | Prueba | Qué revisa |
@@ -30,6 +30,6 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/rules.js` | Sesenta partidos en busca de reglas rotas |
 | `node pruebas/soak.js` | Partidos sin parar, por si algo se traba |
 | `node pruebas/bots.js` | La dificultad, con tres jugadores simulados |
-| `node pruebas/piernas.js` | Que las piernas vayan con el cuerpo |
+| `node pruebas/piernas.js` | Que el pie de apoyo se quede donde pisó |
 
 Letra: Barlow Condensed, licencia SIL OFL 1.1 (ver `LICENCIA-letra-Barlow-Condensed.txt`).

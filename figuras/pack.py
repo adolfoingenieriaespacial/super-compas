@@ -1,21 +1,21 @@
 """Renders every frame, turns it into cells (material and light) and writes ../src/sprites.js"""
 import os, zlib, base64, pickle, numpy as np
 from poses import *
-D=(0,-45,-90,45,90); N=10                              # right, right and near, front, right and far, back; frames per stride
-def moving(G): z=cycle(G,N); return [gait(y,k/N,z[k],G) for y in D for k in range(N)]
-SETS=[("run",moving(RUN)), ("jog",moving(JOG)), ("walk",moving(WALK)), ("stand",[stand(y) for y in D]), ("kick",[kick(y,k) for y in D for k in (0,1)]),
+W=[90-22.5*k for k in range(9)]; D=(0,-45,-90,45,90); N=16      # moving: nine views from his back round to his front; standing: right, right and near, front, right and far, back; frames per stride
+def moving(G): z=cycle(G,N); return [gait(y,k/N,z[k],G) for y in W for k in range(N)]
+SETS=[("run",moving(RUN)), ("jog",moving(JOG)), ("walk",moving(WALK)), ("kick",[kick(y,k) for y in W for k in range(4)]), ("stand",[stand(y) for y in D]),
       ("slide",[slide(y) for y in D]), ("fall",[fall(0,0),fall(0,1)]), ("cheer",[cheer(-90,k) for k in range(4)]),
       ("ready",[ready(y) for y in D[:4]]), ("hold",[hold(y) for y in D[:4]]),
       ("dive",[dive(1,1,42),dive(1,2,42),dive(-1,1,-42),dive(-1,2,-42)]),              # match: towards the camera, then away from it
       ("pen",[dive(1,k) for k in range(3)])]                                           # penalties: from the front, to the left of the screen
-CACHE=os.environ.get("CACHE",HERE+"/frames.pkl"); LV=8; SHIRT=3
+CACHE=os.environ.get("CACHE",HERE+"/frames.pkl"); LV=8; SHIRT=3; CM=5.1                # cm in a view unit
 def frames():                                          # only what changed is rendered again
     src=open(HERE+"/figura.c").read(); old={}
     if os.path.exists(CACHE):
         k,o=pickle.load(open(CACHE,"rb")); old=o if k==src else {}
     allp=[tuple(p) for _,l in SETS for p in l]; new=[p for p in dict.fromkeys(allp) if p not in old]
-    if new: old.update(zip(new,render(new)))
-    pickle.dump((src,old),open(CACHE,"wb")); return [old[p] for p in allp]
+    for i in range(0,len(new),64): old.update(zip(new[i:i+64],render(new[i:i+64]))); pickle.dump((src,old),open(CACHE,"wb")); print(min(i+64,len(new)),"of",len(new),flush=True)
+    return [old[p] for p in allp]
 def cells(f):
     m=f["mat"]; s=f["sh"]; H,W=m.shape; pad=np.pad(s,1); pm=np.pad(m,1); acc=np.zeros_like(s); cnt=np.zeros_like(s)
     for dy,dx in ((0,1),(0,-1),(1,0),(-1,0)):
@@ -39,6 +39,11 @@ if __name__=="__main__":
     fr=frames(); raw,d,na=pack(fr); at=0; idx=[]
     for k,l in SETS: idx.append(f"{k}:{at}"); at+=len(l)
     b=base64.b64encode(d).decode()
+    feet=[[(0,*contact(d,1)) for d in dry([kick(0,k) for k in range(4)])]]+[planted(G,N) for G in (WALK,JOG,RUN)]; row=lambda f:'['+','.join('[-1,0,0]' if s<0 else '[%d,%.1f,%.1f]'%(s,u/CM,v/CM) for s,u,v in f)+']'
     open(HERE+"/../src/sprites.js","w").write("/* ---------- 14b. FIGURES: cells of every frame, made by figuras/pack.py ---------- */\n"
-        f"const F={{{', '.join(idx)}}}, FRAMES={at}, CELLS={na}, ART_SIZE={len(raw)};\nconst ART='{b}';\n")
+        f"const F={{{', '.join(idx)}}}, FRAMES={at}, CELLS={na}, ART_SIZE={len(raw)}, STEPS={N}, CM={CM};\n"
+        "/* the foot on the grass in each drawing of a kick, a walk, a jog and a run: -1 none, 0 left, 1 right; how far ahead of the hips and how far to the left, in view units */\n"
+        f"const FEET=[{','.join(row(f) for f in feet)}];\n"
+        f"const GAIT=[0,{','.join('[%.0f,%.2f]'%(stride(G),G['off']) for G in (WALK,JOG,RUN))}];                   // cm of ground in a full cycle, and how much of it each foot is down\n"
+        f"const ART='{b}';\n")
     print(at,"frames",len(raw),"->",len(d),"base64",len(b))

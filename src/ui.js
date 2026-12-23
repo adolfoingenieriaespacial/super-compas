@@ -73,7 +73,7 @@ const VIEWS={
     return `<h2>Opciones</h2>${seg('half','Duración de cada tiempo',PERIODS.map(s=>[s,Math.floor(s/60)+':'+String(s%60).padStart(2,'0')]),halfLen)}
       ${levels()}${seg('mute','Sonido',[[0,'Con sonido'],[1,'Sin sonido']],muted?1:0)}${btn('title','Listo','main back')}`;
   },
-  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${btn('quit','Salir del partido','low',mode==='amistoso'?'':'Este partido no se guarda')}</div>`; },
+  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${seg('pace','Ritmo, para comparar',TRY,PACE)}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${btn('quit','Salir del partido','low',mode==='amistoso'?'':'Este partido no se guarda')}</div>`; },
   CHOICE(){ return `<div class="card"><h2>Empate ${M.score[0]} a ${M.score[1]}</h2><p class="lead">¿Cómo lo definen?</p>${btn('pens','Penales','main')}${btn('extra','Tiempo extra','','El que mete gol, gana')}</div>`; },
   OVER(){
     const r=result, p=r.pens?`<p class="lead">Penales: ${r.pens[0]} a ${r.pens[1]}</p>`:'';
@@ -132,7 +132,7 @@ const DO={
   help(){ afterHelp=scene==='PAUSE'?'PAUSE':'title'; go('HELP'); },
   helped(){ seen=true; save(); if(afterHelp==='kickoff') startMatch(); else if(afterHelp==='PAUSE') go('PAUSE'); else DO.title(); },
   opts(){ go('OPTS'); },
-  opt(a){ const [k,v]=a.split(':'); if(k==='half') halfLen=+v; if(k==='diff') diff=+v; if(k==='mute') muted=v==='1'; save(); const y=menu.scrollTop, key=menu.contains(document.activeElement); go(scene); menu.scrollTop=y; if(key){ const b=menu.querySelector(`[data-arg="${a}"]`); if(b) b.focus({preventScroll:true}); } },
+  opt(a){ const [k,v]=a.split(':'); if(k==='half') halfLen=+v; if(k==='diff') diff=+v; if(k==='pace') setPace(+v); if(k==='mute') muted=v==='1'; save(); const y=menu.scrollTop, key=menu.contains(document.activeElement); go(scene); menu.scrollTop=y; if(key){ const b=menu.querySelector(`[data-arg="${a}"]`); if(b) b.focus({preventScroll:true}); } },
   level(v){ diff=+v; save(); go('OVER'); },
   sound(){ muted=!muted; save(); go('PAUSE'); },
   resume(){ go('MATCH'); }, quit(){ DO.title(); },
@@ -277,11 +277,11 @@ function load(text){
 let acc=0, last=0;
 function frame(now){
   requestAnimationFrame(frame);           // first, so one bad frame can never freeze the game
-  const live=scene==='MATCH'||scene==='TITLE', dt=last?Math.min(0.25,(now-last)/1000):0; last=now;
+  const live=scene==='MATCH'||scene==='TITLE', raw=last?Math.min(0.25,(now-last)/1000):0, dt=Math.abs(raw-RT)<0.002?RT:raw; last=now;       // on an ordinary screen, exactly one step per picture
   if(!live||!M) return;
-  acc=Math.min(acc+dt,DT*5);              // a slow phone plays a little slower instead of jumping ahead
+  acc=Math.min(acc+dt,RT*5);              // a slow phone plays a little slower instead of jumping ahead
   const s=scene;
-  while(acc>=DT&&scene===s){ acc-=DT; clock+=DT; inDemo=M.demo; updateMatch(); inDemo=false; latch.A=latch.B=false; }
+  while(acc>=RT&&scene===s){ acc-=RT; clock+=RT; inDemo=M.demo; updateMatch(); inDemo=false; latch.A=latch.B=false; }
   if(scene!==s) return;
   draw(); if(s==='MATCH') refresh();
 }

@@ -29,11 +29,11 @@ JOG=dict(hip=[(0,27),(8,22),(17,11),(26,-5),(34,-20),(42,-18),(50,-5),(60,16),(7
          knee=[(0,14),(8,29),(17,38),(26,28),(34,15),(42,36),(50,62),(60,80),(70,72),(80,48),(89,21),(95,13)],
          ank=[(0,3),(8,8),(17,17),(26,8),(34,-19),(42,-24),(50,-13),(60,-5),(70,0),(80,3),(95,5)],
          toe=[(0,7),(8,0),(17,0),(26,-12),(34,-26),(42,-4),(50,0),(60,0),(70,0),(80,3),(95,8)],off=0.34,hop=2.6,arm=(-8,27,84,12),lean=7,twist=10,flow=4)
-# a walk: one foot always down, straight knee under the body, arms loose
-WALK=dict(hip=[(0,30),(8,27),(20,15),(35,0),(48,-14),(56,-19),(62,-18),(70,-2),(80,20),(90,31),(96,32)],
-          knee=[(0,4),(8,15),(20,15),(35,6),(48,8),(56,20),(62,36),(72,60),(82,44),(92,12),(97,4)],
-          ank=[(0,4),(7,-5),(15,0),(35,8),(48,10),(56,-4),(62,-16),(72,-5),(85,2),(95,5)],
-          toe=[(0,5),(8,0),(40,0),(50,-12),(58,-22),(64,-10),(70,0),(90,5)],off=0.62,hop=0,arm=(-4,20,28,9),lean=4,twist=7,flow=1.5)
+# a walk: heel first, a straight knee under the body, off the toes; one foot always down
+WALK=dict(hip=[(0,25.5),(5,24),(10,21.7),(15,18.4),(20,13),(27,3.3),(34,-7),(41,-13),(48,-13.5),(55,-13.7),(62,-12.5),(69,5),(76,18),(83,26.6),(90,26),(95,24)],
+          knee=[(0,12.7),(5,16.8),(10,20.4),(15,22.5),(20,20.6),(27,12.8),(34,4),(41,3),(48,14),(55,22),(62,32),(69,55),(76,58),(83,38),(90,13),(95,4)],
+          ank=[(0,6),(5,-2.5),(10,-2.3),(15,2.6),(20,6.2),(27,9.2),(34,9.8),(41,12),(48,14),(55,-1),(62,-16),(69,-5.5),(76,1),(83,3.6),(90,1.5),(95,2)],
+          toe=[(0,0),(10,1),(27,0),(34,0),(41,2.5),(48,13.5),(55,36),(62,34),(69,8),(76,4),(90,3)],off=0.62,hop=0,arm=(-4,20,28,9),lean=4,twist=8,flow=1.5)
 def leg(t,G=RUN): return (curve(G["hip"],t),2+2*math.sin(2*math.pi*t),4,max(2,curve(G["knee"],t)),curve(G["ank"],t),curve(G["toe"],t))
 def arm(t,G=RUN): c=math.cos(2*math.pi*(t-0.45)); a=G["arm"]; return (a[0]+a[1]*c,13-3*c,16+12*max(0,c),a[2]+a[3]*c)
 def gait(yaw,t,z,G,gk=0):
@@ -42,14 +42,21 @@ def gait(yaw,t,z,G,gk=0):
 def dry(poses):
     txt=f"{len(poses)}\n"+"\n".join(" ".join(f"{v:.3f}" for v in p) for p in poses)
     raw=subprocess.run([HERE+"/figura","2.55","21","dry"],input=txt.encode(),stdout=subprocess.PIPE,check=True).stdout
-    return [float(v) for v in np.frombuffer(raw,np.float32,len(poses),4)]
+    return np.frombuffer(raw,np.float32,len(poses)*15,4).reshape(-1,15)       # height of the hips; then, for the left and the right foot: ball x, y, z, heel x, z, toe x, z
 def height(t,G):                                       # hips: carried by the leg on the ground, then a short parabola
     s=t%0.5; off=G["off"]
-    if s<=off: return dry([gait(0,t,-1,G)])[0]
-    a,b=dry([gait(0,off,-1,G),gait(0,0.5,-1,G)]); k=(s-off)/(0.5-off); return a+(b-a)*k+4*G["hop"]*k*(1-k)
+    if s<=off: return float(dry([gait(0,t,-1,G)])[0][0])
+    a,b=[float(v) for v in dry([gait(0,off,-1,G),gait(0,0.5,-1,G)])[:,0]]; k=(s-off)/(0.5-off); return a+(b-a)*k+4*G["hop"]*k*(1-k)
 def cycle(G,n): return [height(k/n,G) for k in range(n)]
+def contact(d,o):                                      # where a foot stands (o: 1 left, 8 right): the middle of the sole if it lay flat, judged by the part that touches the grass, heel, ball or toes
+    h=np.array([d[o+4]-3.4,d[o+2]-3.4,d[o+6]-2.6]); x=np.array([d[o+3]+16.2,d[o],d[o+5]-7]); w=np.exp((h.min()-h)/0.8); return float((w*x).sum()/w.sum()), float(d[o+1])
+def planted(G,n):                                      # the foot that carries him in each of n moments of a stride: -1 none, 0 left, 1 right; how far ahead of the hips, and how far to the left, in cm
+    out=[]
+    for k,d in enumerate(dry([gait(0,k/n,z,G) for k,z in enumerate(cycle(G,n))])):
+        t=k/n; right=t<0.5; out.append((-1,0,0) if t%0.5>G["off"] else (int(right),*contact(d,8 if right else 1)))
+    return out
 def stride(G):                                         # cm of ground one full cycle covers without the feet skating
-    f=lambda t:(lambda l:43.5*math.sin(l[0]*math.pi/180)+42.5*math.sin((l[0]-l[3])*math.pi/180))(leg(t,G)); return (f(0)-f(G["off"]))/G["off"]
+    a=[(k/200,u) for k,(s,u,v) in enumerate(planted(G,200)) if s==1 and k<=200*min(G["off"],0.5)]; return -np.polyfit(*zip(*a),1)[0]
 
 def render(poses,cm=2.55,el=21):
     txt=f"{len(poses)}\n"+"\n".join(" ".join(f"{v:.3f}" for v in p) for p in poses)
@@ -65,10 +72,10 @@ def render(poses,cm=2.55,el=21):
 # ---- the other poses. A leg is (hip flexion, abduction, outward turn, knee, ankle, toes); an arm (shoulder flexion, abduction, inward turn, elbow)
 def stand(yaw,gk=0):                                   # waiting for the ball: feet apart, knees soft, arms loose
     return pose(yaw,0,(0,0,-1),(4,0,8),(9,-6,0),(2,4,0),(24,8,10,26,4,0),(8,8,14,22,14,0),(4,17,18,38),(-8,16,16,30),0,40,gk)
-def kick(yaw,k):
-    if k==0:                                           # the boot meets the ball: left foot planted, trunk over it, left arm out for balance
-        return pose(yaw,0,(0,0,-1),(20,4,8),(6,-22,-6),(12,0,0),(2,6,4,24,22,0),(40,8,10,24,-32,0),(36,56,12,36),(-48,36,0,36),3,120)
-    return pose(yaw,2,(0,0,-1),(26,6,-4),(-7,-24,-5),(10,0,0),(-10,4,4,10,-10,-24),(76,2,6,16,-30,0),(44,50,18,40),(-50,38,0,30),5,200)
+def kick(yaw,k):                                       # 0 the boot meets the ball, 3 end of the follow-through. The left foot is planted, the trunk goes over it
+    t=k/3; m=lambda a,b,c=0.5:tuple(x+(y-x)*t+4*t*(1-t)*z for x,y,z in zip(a,b,c)); o=(0,0,0,0,0,0)
+    return pose(yaw,2*t*t,(0,0,-1),m((20,4,8),(26,6,-4),o),m((6,-22,-6),(-7,-24,-5),o),m((12,0,0),(10,0,0),o),m((2,6,4,24,22,0),(-10,4,4,10,-10,-24),(0,0,0,2,0,6)),
+                m((40,8,10,24,-32,0),(76,2,6,16,-30,0),(4,0,0,-9,0,0)),m((36,56,12,36),(44,50,18,40),o),m((-48,36,0,36),(-50,38,0,30),o),3+2*t,120+80*t)
 def slide(yaw):                                        # leading leg skims the turf, the other folded under, one hand down
     return pose(yaw,0,(-56,-14,20),(0,0,0),(22,8,0),(48,4,0),(48,12,30,104,-10,0),(38,6,4,8,-6,0),(-58,38,0,18),(20,52,10,46),0,80)
 def fall(yaw,k):

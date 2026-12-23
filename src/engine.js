@@ -10,12 +10,12 @@ let diff=1;
    help: how often your player wins the ball just by getting close, without pressing anything
    duel: how often he wins it when you do press */
 const LEVELS=[
-  {speed:0.84, tackle:0.35, think:0.60, wild:46, read:0.20, mark:0.25, theirs:-9, yours:9,  steady:0.7, help:1.9,  duel:0.90},
-  {speed:0.99, tackle:0.92, think:0.29, wild:16, read:0.68, mark:0.64, theirs:1,  yours:1,  steady:1.0, help:0.55, duel:0.60},
-  {speed:1.03, tackle:1.10, think:0.23, wild:12, read:0.82, mark:0.82, theirs:4,  yours:0,  steady:1.1, help:0.4,  duel:0.52},
-  {speed:1.09, tackle:1.40, think:0.16, wild:4,  read:1.00, mark:1.00, theirs:8,  yours:-3, steady:1.2, help:0.25, duel:0.45}
+  {speed:0.84, tackle:0.35, think:0.47, wild:46, read:0.20, mark:0.25, theirs:-9, yours:9,  steady:0.7, help:1.9,  duel:0.90},
+  {speed:0.99, tackle:0.92, think:0.23, wild:16, read:0.68, mark:0.64, theirs:1,  yours:1,  steady:1.0, help:0.55, duel:0.60},
+  {speed:1.03, tackle:1.10, think:0.18, wild:12, read:0.82, mark:0.82, theirs:4,  yours:0,  steady:1.1, help:0.4,  duel:0.52},
+  {speed:1.09, tackle:1.40, think:0.13, wild:4,  read:1.00, mark:1.00, theirs:8,  yours:-3, steady:1.2, help:0.25, duel:0.45}
 ];
-const MATES={speed:1, tackle:0.7, think:0.30, wild:16, read:0.60, mark:0.60};      // your own team-mates are the same at every level
+const MATES={speed:1, tackle:0.7, think:0.23, wild:16, read:0.60, mark:0.60};      // your own team-mates are the same at every level
 function levelAt(v){
   v=clamp(v,0,LEVELS.length-1); const i=Math.min(Math.floor(v),LEVELS.length-2), o={};
   for(const k in LEVELS[0]) o[k]=lerp(LEVELS[i][k],LEVELS[i+1][k],v-i);
@@ -57,7 +57,7 @@ function makeSide(team, dir, isUser){
   const add=(role,idx,num)=>{ const p={team,dir,isUser,role,idx,num,side,ace:role==='OUT'&&idx===ACE,x:CX,y:CY,vx:0,vy:0,face:{x:0,y:dir},
       slide:0,charge:0,down:0,cool:0,think:0,hold:0,kickT:0,jump:0,leap:0,dive:0,        // clocks of what he is doing
       rest:false,pace:0,run:0,meet:{x:CX,y:CY},eta:9,                                    // what he is up to when nobody steers him
-      anim:Math.random(),gait:0,sp:0,hx:0,hy:dir,lx:CX,ly:CY}; side.list.push(p); return p; };       // his legs
+      anim:Math.random(),gait:0,sp:0,hx:-dir,hy:0,lx:CX,ly:CY,way:dir<0?0:8,f:0,foot:-1,px:0,py:0,rx:0,ry:0,ex:0,ey:0,kick0:0}; side.list.push(p); return p; };       // his legs
   side.gk=add('GK',0,1); FORMATION.forEach((s,i)=>add('OUT',i,s.n));
   return side;
 }
@@ -92,13 +92,13 @@ function newMatch(home, away, knockout, level, demo, step){
   M.control=M.home.list[1+ACE];
   resetPositions(M.home);
   cam.x=camClamp(ax(ball.y)); cam.y=camClampY(ball.x);
-  pens=null; msgT=0; SPR.clear(); paintStadium(); sfx.whistle();
+  pens=null; msgT=0; SPR.clear(); KITS.clear(); paintStadium(); sfx.whistle();
 }
 function resetPositions(kickSide){
   Object.assign(ball,{x:CX,y:CY,z:0,vx:0,vy:0,vz:0,owner:null,last:null,to:null,age:9,cool:0.3});
   M.kickSide=kickSide; M.has=kickSide; M.dead=null; M.box=0; M.kicker=null; M.cross=false;
   for(const s of [M.home,M.away]) for(const p of s.list){
-    Object.assign(p,{vx:0,vy:0,slide:0,charge:0,down:0,cool:0,hold:0,kickT:0,jump:0,leap:0,run:0,rest:true,pace:0,gait:0,sp:0,hx:0,hy:p.dir}); p.face={x:0,y:p.dir};
+    Object.assign(p,{vx:0,vy:0,slide:0,charge:0,down:0,cool:0,hold:0,kickT:0,jump:0,leap:0,run:0,rest:true,pace:0,gait:0,sp:0,hx:-p.dir,hy:0,way:p.dir<0?0:8,foot:-1,rx:0,ry:0,ex:0,ey:0}); p.face={x:0,y:p.dir};
     if(p.role==='GK'){ p.x=CX; p.y=p.dir<0?PITCH.y1-18:PITCH.y0+18; }
     else {
       const t=slotPos(p), back=-p.dir;                                // everyone in his own half, the other side out of the circle
@@ -115,10 +115,14 @@ function resetPositions(kickSide){
 const GRAV=520, ROLL=0.755;                         // pull of the ground; share of its speed a rolling ball loses per second
 function kick(p, dx, dy, spd, lift, to){
   const d=Math.hypot(dx,dy)||1;
-  p.kickT=0.3; p.rest=false;
+  p.kickT=p.kick0=to?0.17:0.3; p.f=0; p.rest=false;         // a pass is quicker than a shot
+  const v=Math.max(110,Math.hypot(p.vx,p.vy)); p.way=wayOf(-dy,dx); p.foot=-1; p.rx=-p.vy/v*5; p.ry=p.vx/v*5;       // he puts his foot down ahead of him and goes over it
   ball.owner=null; ball.last=p; ball.to=to||null; ball.age=0; ball.cool=0.20;
   ball.vx=dx/d*spd; ball.vy=dy/d*spd; ball.vz=lift||0;
   ball.x=p.x+dx/d*10; ball.y=p.y+dy/d*10;
+}
+function head(p, dx, dy, spd, lift){                  // the same with his head, so his legs have nothing to do with it
+  const {way,foot,rx,ry}=p; kick(p,dx,dy,spd,lift); Object.assign(p,{way,foot,rx,ry,kickT:0});
 }
 function goalMouth(dir){ return {x:CX, y: dir<0 ? PITCH.y0-8 : PITCH.y1+8}; }
 function attackingTop(){ return M.home.dir<0 ? M.home : M.away; }   // side shooting at the y0 goal
@@ -182,14 +186,19 @@ function speedOf(p){
   return p.isUser?s:s*M.lv.speed;
 }
 function accelTo(p, vx, vy){
-  const a=(p.role==='GK'?900:p===M.control?760:560)*DT, dx=vx-p.vx, dy=vy-p.vy, d=Math.hypot(dx,dy);
+  if(p.kickT>0) vx=vy=0;                            // one foot planted and the other through the ball: he cannot run on
+  const a=(p.kickT>0?(p.kick0>0.2?700:420):p.role==='GK'?900:p===M.control?760:560)*DT, dx=vx-p.vx, dy=vy-p.vy, d=Math.hypot(dx,dy);
   if(d<=a){ p.vx=vx; p.vy=vy; } else { p.vx+=dx/d*a; p.vy+=dy/d*a; }
 }
 function steer(p, tx, ty, spd){
   const dx=tx-p.x, dy=ty-p.y, d=Math.hypot(dx,dy);
   if(d<4){ accelTo(p,0,0); return; }
-  const f=Math.min(1, d/26);
-  accelTo(p, dx/d*spd*f, dy/d*spd*f);
+  const v=spd*Math.min(1, d/26);
+  if(p.gait===1 && v<60){                           // at a walk he goes straight where he faces, and turns with the next step
+    const k=kx(p.x), a=Math.atan2(dx,-dy*k)*8/Math.PI, x=Math.sin(p.way*Math.PI/8), y=-Math.cos(p.way*Math.PI/8)/k, l=Math.hypot(x,y);
+    p.turn=turned(a,p.way)>0.62?Math.round(a):p.way; accelTo(p, x/l*v, y/l*v); return;
+  }
+  accelTo(p, dx/d*v, dy/d*v);
 }
 /* Walk, jog or sprint to a place, and then stand there until the place has clearly moved.
    Without this everybody would keep shuffling after a target that changes a little all the time. */
@@ -213,14 +222,46 @@ function integrate(p){
   if(sp>12){ p.face.x=p.vx/sp; p.face.y=p.vy/sp; }
 }
 /* The legs follow the ground he really covers, not the speed he would like to have: nobody runs on the spot
-   against a rival or a line, and nobody slides. Still, walk, jog, run, with some margin between them. */
-const STRIDE=[1,33,47,66];                          // ground covered by a full cycle of each gait
+   against a rival or a line. And the foot that lands stays where it landed: FEET says where each drawing has
+   its planted foot, and whatever is missing between that and the grass is taken up by the legs (ex, ey), never by the foot.
+   Here everything is measured on the grass, in view units: x to the right, y towards you. */
+const CYCLE=[()=>0, ()=>GAIT[1][0], v=>170+(v-190)*0.5, v=>Math.min(450,290+(v-350)*0.37)];           // cm of ground per cycle at each gait: jogging and running, the faster the longer the stride
+const GIVE=3.5;                                     // how far the legs can give before the foot has to slide
+const wayOf=(x,y)=>Math.round(Math.atan2(y,x)*8/Math.PI);                                  // sixteenths of a turn: 0 right, 4 towards you, 8 left, -4 away
+const turned=(a,b)=>Math.abs(((a-b+8)%16+16)%16-8);  // how far it is from one way to another
+function viewOf(way){ const w=((way+8)%16+16)%16-8, m=w>4||w<-4?1:0; return [(m?(w>0?8:-8)-w:w)+4, m]; }       // which of the nine drawn views that is, and whether it is mirrored
+/* The foot that carries him in gait g seen from w: 0 left, 1 right, -1 none; where the drawing has it, from the point under his hips; and
+   where it ought to be at this very moment, because a drawing lasts for a sixteenth of the stride and he does not stop meanwhile. */
+function stance(p, g, w){
+  const m=viewOf(w)[1], c=Math.cos(w*Math.PI/8), n=Math.sin(w*Math.PI/8), kicks=p.kickT>0, at=(p.anim+m*0.5)*STEPS, f=kicks?p.f:Math.round(at)%STEPS;      // his right foot lands at 0 and the left one at a half; mirrored, it is the other way round
+  const [side,u,v]=FEET[kicks?0:g][f], k=m?-v:v, x=u*c+k*n, y=u*n-k*c, one=kicks?0:GAIT[g][0]/STEPS/CM, late=(Math.round(at)-at)*one;
+  return {f, foot:side<0?-1:side^m, x, y, tx:x+c*late, ty:y+n*late, c, n, one};
+}
 function legs(p){
-  const dx=p.x-p.lx, dy=p.y-p.ly, d=Math.hypot(dx,dy), k=0.2; p.lx=p.x; p.ly=p.y;
-  if(d>12) return;                                  // put somewhere else, not walked there
-  p.sp+=(d/DT-p.sp)*k; p.hx+=(dx-p.hx)*k; p.hy+=(dy-p.hy)*k;
-  const s=p.sp, g=p.gait; p.gait= s>(g===3?92:106)?3 : s>(g>=2?48:58)?2 : s>(g>=1?11:20)?1 : 0;
-  if(p.gait) p.anim+=d/STRIDE[p.gait];
+  const gx=(p.ly-p.y)*KX*kx(p.x), gy=(p.x-p.lx)*KX, d=Math.hypot(gx,gy); p.lx=p.x; p.ly=p.y;
+  if(d>10){ p.foot=-1; p.ex=p.ey=0; return; }       // put somewhere else, not walked there
+  const s=p.sp+=(d*CM/RT-p.sp)*0.2, g=p.gait, k=g||p.kickT>0?0.2:1; p.hx+=(gx-p.hx)*k; p.hy+=(gy-p.hy)*k; p.px-=gx; p.py-=gy;       // the planted foot stays behind while he moves on
+  const want= s>(g===3?345:375)?3 : s>(g>=2?160:190)?2 : s>(g>=1?28:48)?1 : 0, cycle=CYCLE[g||want](s);
+  if(p.kickT>0){ p.gait=want; p.f=clamp(Math.floor((p.kick0-p.kickT)/0.3*4),0,3); p.anim=viewOf(p.way)[1]?0.42:0.92; }       // the leg that kicked is the next to come down
+  else if(!want){ p.gait=0; p.foot=-1; for(const k of ['ex','ey','rx','ry']) p[k]*=0.75; return; }
+  else {
+    if(!g) p.anim=p.num%2?0.62:0.12;                // off he goes, with one leg or the other
+    p.anim=(p.anim+d*CM/cycle)%1;
+    const a=p.turn!==undefined&&want===1?p.turn:Math.atan2(p.hy,p.hx)*8/Math.PI, off=turned(a,p.way), way=off>0.62?Math.round(a):p.way; p.turn=undefined;       // he turns only when the change is clear, or he would flicker between two views
+    const fits=(g,w)=>{ const t=stance(p,g,w); return t.foot!==p.foot||Math.hypot(p.px-t.tx,p.py-t.ty)<=(g===1?1:GIVE); };             // and when the foot he stands on allows it: as a rule, with the next step
+    if(!g||fits(want,way)){ p.gait=want; p.way=way; } else if(fits(g,way)) p.way=way; else if(fits(want,p.way)) p.gait=want;
+    else if(off>1.2){ p.anim=((p.foot?0:0.5)+Math.min(0.5,GAIT[want][1]+0.03))%1; p.gait=want; p.way=way; }                 // in a sharp turn he springs off that foot
+  }
+  const t=stance(p,p.gait,p.way), h=Math.hypot(p.hx,p.hy)||1, G=GAIT[p.gait]||[0,0], half=p.kickT>0?0:Math.min(G[1],0.5)/2/CM;
+  const ax2=(p.hx/h*cycle-t.c*G[0])*half, ay2=(p.hy/h*cycle-t.n*G[0])*half;           // the legs should give as much before as after the middle of a step
+  if(t.foot<0){ p.rx+=(ax2-p.rx)*0.35; p.ry+=(ay2-p.ry)*0.35; p.ex+=(p.rx+t.c*t.one/2-p.ex)*0.35; p.ey+=(p.ry+t.n*t.one/2-p.ey)*0.35; }       // and they get ready for it in the air
+  else {
+    if(t.foot!==p.foot){ p.px=t.tx+p.rx; p.py=t.ty+p.ry; }       // it lands
+    p.rx=p.px-t.tx; p.ry=p.py-t.ty;
+    if(p.gait===1&&half&&(p.anim+(t.foot?0:0.5))%1<0.12){ p.rx+=(ax2-p.rx)*0.15; p.ry+=(ay2-p.ry)*0.15; }                    // a walk has no moment in the air: he does it while both feet are down
+    const e=Math.max(1,Math.hypot(p.rx,p.ry)/(p.kickT>0?5:GIVE)); p.rx/=e; p.ry/=e; p.px=t.tx+p.rx; p.py=t.ty+p.ry; p.ex=p.px-t.x; p.ey=p.py-t.y;
+  }
+  p.f=t.f; p.foot=t.foot;
 }
 
 /* ---------- 9. PLAYERS THINKING FOR THEMSELVES ---------- */
@@ -392,7 +433,7 @@ function userControl(near){
   const p=M.control;
   if(M.dead && M.dead.taker===p){ prevPass=IN.pass(); prevShoot=IN.shoot(); return; }               // he walks to the ball by himself
   const s=axis(), a={x:s.y, y:-s.x, d:s.d}, B=IN.pass(), A=IN.shoot();
-  M.idle = s.d<0.05 && !A && !B ? M.idle+DT : 0;
+  M.idle = s.d<0.05 && !A && !B ? M.idle+RT : 0;
   if(p.down>0){ prevPass=B; prevShoot=A; return; }
   if(M.demo || M.idle>(M.lv.help>1.2?0.8:2.5)){ prevPass=prevShoot=false; aiPlayer(p, M.has===side&&!ball.owner||ball.owner&&ball.owner.side!==side||p===c?'chase':'shape'); return; }     // nobody touching the controls
   if(ball.to===p && !ball.owner && p.slide<=0){ steer(p, p.meet.x, p.meet.y, speedOf(p)); prevPass=B; prevShoot=A; return; }        // a pass is on its way: he goes to meet it
@@ -472,7 +513,7 @@ function updateBall(){
   ball.x+=ball.vx*DT; ball.y+=ball.vy*DT;
   ball.vz-=GRAV*DT; ball.z+=ball.vz*DT;
   if(ball.z<=0){ ball.z=0; if(ball.vz<-40){ ball.vz=-ball.vz*0.42; } else ball.vz=0; }
-  const fr = air?0.998:0.9875;
+  const fr = Math.exp(-(air?0.12:ROLL)*DT);
   ball.vx*=fr; ball.vy*=fr;
   if(Math.hypot(ball.vx,ball.vy)<6){ ball.vx*=0.9; ball.vy*=0.9; }
   if(ball.to && ball.age>3) ball.to=null;
@@ -502,8 +543,8 @@ function updateBall(){
   if(ball.z>=18){                                         // too high for the feet: a header, at goal or away from it
     if(p.role==='GK' || ball.z>44 || ball.vz>0) return;
     const dg=dist(p,g), own=goalMouth(-p.dir); p.jump=0.4; p.cool=0.35;
-    if(dg<270 && Math.abs(p.x-CX)<170){ kick(p, CX+rnd(-85,85)-p.x, g.y-p.y, 360, rnd(-20,60)); ball.cool=0.06; p.kickT=0; sfx.kick(); }
-    else if(dist(p,own)<330){ kick(p, rnd(-0.9,0.9), p.dir, 300, 150); p.kickT=0; sfx.pass(); }
+    if(dg<270 && Math.abs(p.x-CX)<170){ head(p, CX+rnd(-85,85)-p.x, g.y-p.y, 360, rnd(-20,60)); ball.cool=0.06; sfx.kick(); }
+    else if(dist(p,own)<330){ head(p, rnd(-0.9,0.9), p.dir, 300, 150); sfx.pass(); }
     return;
   }
   if(p.role==='GK'){ if(spd<330){ take(p); p.hold=0.9; } return; }
@@ -513,14 +554,14 @@ function updateBall(){
 
 /* ---------- 12. MATCH UPDATE ---------- */
 function updateMatch(){
-  if(msgT>0 && (msgT-=DT)<=0) hideMsg();
+  if(msgT>0 && (msgT-=RT)<=0) hideMsg();
   if(M.phase==='kickoff'){
-    M.pt-=DT;
+    M.pt-=RT;
     if(M.pt<=0){ M.phase='play'; take(M.kickSide.list[1+ACE]); }
     else { for(const p of players){ integrate(p); legs(p); } cameraUpdate(); return; }
   }
   if(M.phase==='goal'){
-    M.pt-=DT;
+    M.pt-=RT;
     if(!ball.owner){                                   // the net stops the ball
       ball.x+=ball.vx*DT; ball.y+=ball.vy*DT; ball.vz-=GRAV*DT; ball.z=Math.max(0,ball.z+ball.vz*DT);
       if(ball.y<PITCH.y0-22||ball.y>PITCH.y1+22){ ball.y=clamp(ball.y,PITCH.y0-22,PITCH.y1+22); ball.vx*=0.8; }
@@ -535,12 +576,12 @@ function updateMatch(){
     cameraUpdate(); return;
   }
   if(M.phase==='half'){
-    M.pt-=DT;
+    M.pt-=RT;
     if(M.pt<=0){ M.half=2; M.clock=0; swapEnds(); resetPositions(M.away);
       M.phase='kickoff'; M.pt=2.2; sfx.whistle(); show('Segundo tiempo', 'Ahora atacás hacia la '+attackWord(), 2.2); }
     return;
   }
-  if(M.phase==='ft'){ M.pt-=DT; if(M.pt<=0) endMatch(); return; }
+  if(M.phase==='ft'){ M.pt-=RT; if(M.pt<=0) endMatch(); return; }
   if(M.phase==='pens'){ updatePens(); return; }
 
   if(M.box>0 && (!M.kicker || ball.owner!==M.kicker)){ M.box-=DT; M.kicker=null; }        // they wait in front of the goal until the corner is taken
@@ -579,7 +620,7 @@ function updateMatch(){
   cameraUpdate();
 
   if(M.phase!=='play') return;
-  M.clock+=DT;
+  M.clock+=RT;
   if(M.clock>=halfLen){
     if(M.half===1){ M.phase='half'; M.pt=2.4; show('Medio tiempo', '', 2.4); sfx.whistle(); }
     else { M.phase='ft'; M.pt=2.4; show(M.golden?'Fin del tiempo extra':'Final del partido', '', 2.4); sfx.whistle(); }

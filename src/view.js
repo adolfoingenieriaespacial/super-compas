@@ -138,7 +138,9 @@ const LOOKS=[['#eebf98','#2a1a12'],['#c18358','#19110d'],['#e0a87c','#4a2f1c'],[
 const BOOTS=['#1b1c22','#f1f1ee','#e4372f','#d9ee3c','#2aa7e8','#ff8a2a','#23242b'];
 const DIGITS={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001011001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001010010010',8:'111101111101111',9:'111101111001111'};
 const WEAVE={stripes:1,hoops:2,halves:4,sash:8,solid:0};
-const SPR=new Map();
+const SPR=new Map(), KITS=new Map();                      // drawings already coloured, the latest used last; what everybody wears
+function keep(key,c){ SPR.set(key,c); if(SPR.size>2400) SPR.delete(SPR.keys().next().value); return c; }
+function kept(key){ const c=SPR.get(key); if(c){ SPR.delete(key); SPR.set(key,c); } return c; }
 const ART_CELLS=inflate(Uint8Array.from(atob(ART),c=>c.charCodeAt(0)),ART_SIZE), FR=[];
 (()=>{ let a=FRAMES*4, b=a+CELLS;                       // where each frame starts in the three layers: cells, weave, number
   const s=v=>v>127?v-256:v, shirts=(ART_SIZE-b)/2;
@@ -181,8 +183,8 @@ function dress(side, gk, num){                           // one ramp per materia
   return {m:[skin,ramp(look[1]),shirt,ramp(pal.shorts),ramp(pal.socks),ramp(BOOTS[(num+side.team.atk)%BOOTS.length]),alt,gk?shirt:skin,gk?glove:skin,gk?shirt:skin,gk?shirt:alt], alt, num:ramp(pal.num), back:gk?null:backNumber(num), weave:WEAVE[pal.pattern]};
 }
 function figure(side, gk, num, f, flip){                 // a canvas with one pixel per cell
-  const who=(side===M.home?'h':'a')+num, key=who+'/'+f+(flip?'-':'+'); let c=SPR.get(key); if(c) return c;
-  let d=SPR.get(who); if(!d) SPR.set(who,d=dress(side,gk,num));
+  const who=(side===M.home?'h':'a')+num, key=who+'/'+f+(flip?'-':'+'); let c=kept(key); if(c) return c;
+  let d=KITS.get(who); if(!d) KITS.set(who,d=dress(side,gk,num));
   const {w,h,a,b,n}=FR[f], bit=flip&&d.weave===8?16:d.weave; let k=b, j=n;
   c=mk(w,h); const g=c.getContext('2d'), im=g.createImageData(w,h), px=im.data;
   for(let i=0;i<w*h;i++){ const v=ART_CELLS[a+i]; if(!v) continue;
@@ -191,15 +193,23 @@ function figure(side, gk, num, f, flip){                 // a canvas with one pi
       if(s>=0&&d.back){ const k2=d.back[flip?s-s%12+11-s%12:s]; if(k2) on=k2===2?2:0; }
       if(on) r=on===2?d.num:d.alt; }
     const q=r[(v-1)&7], o=(flip?i-i%w+w-1-i%w:i)*4; px[o]=q[0]; px[o+1]=q[1]; px[o+2]=q[2]; px[o+3]=255; }
-  g.putImageData(im,0,0); SPR.set(key,c); return c;
+  g.putImageData(im,0,0); return keep(key,c);
 }
-function stamp(img, f, x, y, flip, scale){               // drawn from the point on the grass under the hips
-  const r=FR[f], s=CELL*(scale||1); ctx.drawImage(img, q(x)+(flip?-r.x-r.w:r.x)*s, q(y)+r.y*s, r.w*s, r.h*s);
+/* From the hips down the legs lean by (ex, ey), so that the foot on the grass stays exactly where it landed while the body glides on. */
+const HIP=16;                                            // view units from the grass to the hips
+function limbs(img, f, flip, s, ex, ey, draw){           // hands over the drawing in two pieces: from the hips up, and the legs
+  const r=FR[f], x=(flip?-r.x-r.w:r.x)*s, cut=ex||ey?clamp(-HIP/CELL-r.y,0,r.h):r.h;
+  if(cut) draw(()=>ctx.drawImage(img,0,0,r.w,cut,x,r.y*s,r.w*s,cut*s),0,0);
+  if(cut<r.h) draw(()=>ctx.drawImage(img,0,cut,r.w,r.h-cut,x,(r.y+cut)*s,r.w*s,(r.h-cut)*s),ex,ey);
 }
-function cast(f, x, y, flip, lift, scale){                // the shadow on the grass: the same outline laid down, away from the sun
-  const key='s'+f+(flip?'-':'+'), r=FR[f], s=CELL*(scale||1); let c=SPR.get(key);
-  if(!c){ c=mk(r.w,r.h); const g=c.getContext('2d'), im=g.createImageData(r.w,r.h); for(let i=0;i<r.w*r.h;i++) if(ART_CELLS[r.a+i]){ const o=(flip?i-i%r.w+r.w-1-i%r.w:i)*4; im.data[o]=4; im.data[o+1]=24; im.data[o+2]=16; im.data[o+3]=96; } g.putImageData(im,0,0); SPR.set(key,c); }
-  const up=lift||0; ctx.save(); if(M.weather==='lluvia') ctx.globalAlpha=0.4; ctx.transform(1,0,-0.5,0.26,x+up*0.5,y-up*0.26); ctx.drawImage(c,(flip?-r.x-r.w:r.x)*s,r.y*s,r.w*s,r.h*s); ctx.restore();
+function stamp(img, f, x, y, flip, scale, ex, ey){       // drawn from the point on the grass under the hips
+  limbs(img,f,flip,CELL*(scale||1),ex||0,ey||0,(part,a,b)=>{ ctx.save(); ctx.transform(1,0,a/HIP,1+b/HIP,q(x)+a,q(y)+b); part(); ctx.restore(); });
+}
+function cast(f, x, y, flip, lift, scale, ex, ey){       // the shadow on the grass: the same outline laid down, away from the sun
+  const key='s'+f+(flip?'-':'+'), r=FR[f]; let c=kept(key);
+  if(!c){ c=mk(r.w,r.h); const g=c.getContext('2d'), im=g.createImageData(r.w,r.h); for(let i=0;i<r.w*r.h;i++) if(ART_CELLS[r.a+i]){ const o=(flip?i-i%r.w+r.w-1-i%r.w:i)*4; im.data[o]=4; im.data[o+1]=24; im.data[o+2]=16; im.data[o+3]=96; } g.putImageData(im,0,0); keep(key,c); }
+  const up=lift||0;
+  limbs(c,f,flip,CELL*(scale||1),ex||0,ey||0,(part,a,b)=>{ ctx.save(); if(M.weather==='lluvia') ctx.globalAlpha=0.4; ctx.transform(1,0,a/HIP-0.5,b/HIP+0.26,x+up*0.5+a,y-up*0.26+b); part(); ctx.restore(); });
 }
 /* which way a body faces on the screen, in eighths of a turn: 0 right, 2 towards you, 4 left, -2 away */
 const FACING={'0':[0,0],'1':[1,0],'2':[2,0],'3':[1,1],'4':[0,1],'-4':[0,1],'-3':[3,1],'-2':[4,0],'-1':[3,0]};
@@ -207,12 +217,11 @@ function facing(p, dx, dy, margin){                       // turns only when the
   const a=Math.atan2(dx,-dy)*4/Math.PI, d=p.look===undefined?9:Math.abs(((a-p.look+12)%8+8)%8-4); if(d>margin) p.look=Math.round(a); return FACING[p.look]||FACING[0];
 }
 function poseOf(p){                                       // the frame a player is in, whether it is mirrored, and how high he is off the ground
-  const gk=p.role==='GK', won=M.phase==='goal'&&M.scorer===p.side, still=p.gait===0||M.phase==='half'||M.phase==='ft'||M.phase==='choice', up=p.jump>0?Math.sin(p.jump/0.4*Math.PI)*8:0;
+  const gk=p.role==='GK', won=M.phase==='goal'&&M.scorer===p.side, still=(p.gait===0&&p.kickT<=0)||M.phase==='half'||M.phase==='ft'||M.phase==='choice', up=p.jump>0?Math.sin(p.jump/0.4*Math.PI)*8:0;
   if(gk&&p.down>0) return [F.dive+(p.dive>0?0:2)+(p.leap>0||p.down>0.5?0:1), p.dir>0?1:0, 0];
   if(p.down>0) return [F.fall+(p.down<0.6?1:0), p.face.y>0?1:0, 0];
   if(p.slide>0){ const [d,m]=facing(p,p.face.x,p.face.y,0.62); return [F.slide+d,m,0]; }
-  if(p.kickT>0){ const [d,m]=ball.last===p&&!ball.owner?facing(p,ball.vx,ball.vy,0.62):facing(p,p.face.x,p.face.y,0.62); return [F.kick+d*2+(p.kickT>0.22?0:1),m,0]; }
-  if(!still){ const [d,m]=facing(p,p.hx,p.hy,0.62); return [[0,F.walk,F.jog,F.run][p.gait]+d*10+Math.floor(p.anim*10)%10,m,up]; }
+  if(!still){ const [d,m]=viewOf(p.way); return p.kickT>0?[F.kick+d*4+p.f,m,0]:[[0,F.walk,F.jog,F.run][p.gait]+d*STEPS+p.f,m,up]; }
   if(won&&!gk&&M.pt<3){                                   // half of them leap with a fist in the air, the rest raise both arms
     if(p.num%2){ const t=(clock*1.25+p.num*0.31)%1; return t<0.2?[F.cheer,0,0]:t<0.8?[F.cheer+1,p.num>5?1:0,34*((t-0.2)/0.6)*((0.8-t)/0.6)]:[F.cheer+2,0,0]; }
     return [F.cheer+2+Math.floor(clock*4+p.num)%2,0,0]; }
@@ -259,15 +268,15 @@ function drawRain(){
 function drawMatchScene(){
   drawPitch();
   const ents=[], o=ball.owner, held=o&&o.role==='GK'; let bx=SX(ball.y,ball.x), by=SY(ball.x);
-  for(const p of players){ const x=SX(p.y,p.x), y=SY(p.x); if(x>-40&&x<W+40&&y>TOP-6&&y<H+42) ents.push({p, d:p.x, x, y, at:poseOf(p)}); }
-  for(const e of ents) cast(e.at[0],e.x,e.y,e.at[1],e.at[2]);                          // everything lying on the grass first
+  for(const p of players){ const x=SX(p.y,p.x), y=SY(p.x); if(x>-40&&x<W+40&&y>TOP-6&&y<H+42) { const at=poseOf(p), on=!at[2]&&at[0]<F.stand; ents.push({p, d:p.x, x, y, at, ex:on?p.ex:0, ey:on?p.ey*KY/KX:0}); } }
+  for(const e of ents) cast(e.at[0],e.x,e.y,e.at[1],e.at[2],1,e.ex,e.ey);                          // everything lying on the grass first
   if(!held) shadow(bx,by,7/(1+ball.z*0.012));
   if(!M.demo&&M.control&&M.phase!=='goal') ring(SX(M.control.y,M.control.x),SY(M.control.x),'#ffc72c');
   roll((ball3d.y-ball.y)*KX,(ball.x-ball3d.x)*KX); ball3d.x=ball.x; ball3d.y=ball.y;
   let depth=o?o.x+0.5:ball.x, up=ball.z*ZK+BALL_R;
   if(held){ const a=(o.look||0)*Math.PI/4; bx=SX(o.y,o.x)+Math.cos(a)*5; by=SY(o.x)+Math.sin(a)*1.8; up=21.5; depth=o.x+(Math.sin(a)<-0.1?-0.5:0.5); }      // in his hands
   ents.push({d:depth}); ents.sort((a,b)=>a.d-b.d);                                       // far touchline first
-  for(const e of ents){ if(!e.p){ ballAt(bx,by-up,BALL_R); continue; } const [f,m,up2]=e.at, p=e.p; stamp(figure(p.side,p.role==='GK',p.num,f,m),f,e.x,e.y-up2,m); }
+  for(const e of ents){ if(!e.p){ ballAt(bx,by-up,BALL_R); continue; } const [f,m,up2]=e.at, p=e.p; stamp(figure(p.side,p.role==='GK',p.num,f,m),f,e.x,e.y-up2,m,1,e.ex,e.ey); }
   if(M.weather==='lluvia') drawRain();
   drawMarks(); if(!M.demo) drawRadar();
 }
@@ -305,7 +314,7 @@ function drawPenScene(){
   const kxp=W/2+(dive?pens.kdir*(8+50*k):0), lift=dive?Math.sin(k*Math.PI*0.8)*10:0, kf=dive?F.pen+(k<0.25?0:t<0.62?1:2):F.ready+2, kflip=dive&&pens.kdir>0?1:0;
   cast(kf,kxp,line+3,kflip,lift,1.5); stamp(figure(gkSide,true,1,kf,kflip),kf,kxp,line+3-lift,kflip,1.5);
   const sx=W/2, sy=Math.min(H-20,232), run=clamp(pens.anim/PEN_KICK,0,1), px=sx-34+(anim?23*run:0), py=sy+9-(anim?6*run:0);
-  const f=!anim?F.stand+4:t<0?F.run+30+Math.floor(pens.anim*17+3)%10:t<0.36?F.kick+6+(t<0.07?0:1):F.stand+4;
+  const f=!anim?F.stand+4:t<0?F.run+2*STEPS+Math.floor(pens.anim*27+5)%STEPS:t<0.36?F.kick+2*4+Math.min(3,Math.floor(t/0.09)):F.stand+4;
   let bx=sx, by=sy-4, r=5.6;
   if(t>0){ const u=Math.min(1,t/PEN_FLY);
     const ty=pens.res?gy+gh*(pens.kdir===pens.dir?0.09:0.42):gy+gh*0.5;       // past a keeper who guessed right it goes in over his head
