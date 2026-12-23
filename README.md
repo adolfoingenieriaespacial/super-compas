@@ -22,7 +22,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 
 - `src/`: el juego por partes. El número de versión es la línea `const VERSION` de `core.js`.
 - `figuras/`: el futbolista en tres dimensiones del que salen los 191 cuadros. Dentro de esa carpeta, `gcc -O3 -march=native -ffast-math -fopenmp figura.c -o figura -lm` lo compila y `python3 pack.py` escribe `src/sprites.js`.
-- `pruebas/`: el juego se prueba solo. Necesitan Playwright (`npm install playwright`).
+- `pruebas/`: el juego se prueba solo, con Playwright (`npm install playwright`).
 
 | Prueba | Qué revisa |
 |---|---|
