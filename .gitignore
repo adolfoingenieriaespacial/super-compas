@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+/figuras/figura
+/figuras/frames.pkl
+e_*.png

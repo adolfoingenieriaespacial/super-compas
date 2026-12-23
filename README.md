@@ -1,0 +1,31 @@
+# SÚPER COMPAS ’26
+
+Fútbol de recreativa con los diez clubes de la primera división de Costa Rica: escogés club, jugás con los dos pulgares y vas por la copa.
+
+**Jugar: https://adolfoingenieriaespacial.github.io/super-compas/**
+
+Es gratis y se juega en el navegador, en el teléfono o en la computadora. Tiene copa, torneo y partidos amistosos, con cuatro niveles de dificultad. El avance se guarda en el aparato de cada quien; no hay cuentas ni servidor.
+
+Juego de aficionados, sin relación con los clubes, la UNAFUT ni sus patrocinadores. Los jugadores, los uniformes y los escudos están dibujados para el juego: no son los oficiales.
+
+## Versiones
+
+El número se ve en la portada del juego. Cada versión queda guardada, con lo que trae, en [Releases](https://github.com/adolfoingenieriaespacial/super-compas/releases).
+
+## Para quien quiera tocar el código
+
+`index.html` es el juego completo y lo que se publica. No se edita a mano: lo arma `python3 src/build.py` con los archivos de `src/`. Lo que se sube a la rama `main` queda en línea en cerca de un minuto.
+
+- `src/`: el juego por partes. El número de versión es la línea `const VERSION` de `core.js`.
+- `figuras/`: el futbolista en tres dimensiones del que salen los 191 cuadros. Dentro de esa carpeta, `gcc -O3 -march=native -ffast-math -fopenmp figura.c -o figura -lm` lo compila y `python3 pack.py` escribe `src/sprites.js`.
+- `pruebas/`: el juego se prueba solo. Necesitan Playwright (`npm install playwright`).
+
+| Prueba | Qué revisa |
+|---|---|
+| `node pruebas/e2e.js` | Todo el juego a punta de toques, en ocho tamaños de pantalla |
+| `node pruebas/rules.js` | Sesenta partidos en busca de reglas rotas |
+| `node pruebas/soak.js` | Partidos sin parar, por si algo se traba |
+| `node pruebas/bots.js` | La dificultad, con tres jugadores simulados |
+| `node pruebas/piernas.js` | Que las piernas vayan con el cuerpo |
+
+Letra: Barlow Condensed, licencia SIL OFL 1.1 (ver `LICENCIA-letra-Barlow-Condensed.txt`).

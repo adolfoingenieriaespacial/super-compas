@@ -1,0 +1,76 @@
+/* ---------- 17b. LEAGUE SEASON ---------- */
+function roundRobin(list){
+  const n=list.length, fixed=list[0], out=[];
+  let rot=list.slice(1);
+  for(let r=0;r<n-1;r++){
+    const line=[fixed].concat(rot), pairs=[];
+    for(let i=0;i<n/2;i++){
+      let a=line[i], b=line[n-1-i];
+      if(r%2===1){ const t=a; a=b; b=t; }
+      pairs.push([a,b]);
+    }
+    out.push(pairs);
+    rot=[rot[rot.length-1]].concat(rot.slice(0,rot.length-1));
+  }
+  return out;
+}
+function newLiga(){
+  const table={};
+  for(const t of TEAMS) table[t.id]={t,pj:0,g:0,e:0,p:0,gf:0,gc:0,pts:0};
+  liga={user:userTeam, round:0, stage:'regular', table, rounds:roundRobin(TEAMS.slice()), semi:null, final:null, champion:null};
+}
+function ligaRow(t){ return liga.table[t.id]; }
+function applyResult(a,b,ga,gb){
+  const ra=ligaRow(a), rb=ligaRow(b);
+  ra.pj++; rb.pj++; ra.gf+=ga; ra.gc+=gb; rb.gf+=gb; rb.gc+=ga;
+  if(ga>gb){ ra.g++; rb.p++; ra.pts+=3; }
+  else if(gb>ga){ rb.g++; ra.p++; rb.pts+=3; }
+  else { ra.e++; rb.e++; ra.pts++; rb.pts++; }
+}
+function simGoals(att, def){
+  const lam=clamp(0.75 + att*0.24 - def*0.16, 0.25, 2.6);
+  let g=0; for(let i=0;i<6;i++) if(Math.random()<lam/6) g++;
+  return g;
+}
+function simMatch(a,b){ return [simGoals(a.atk,b.def), simGoals(b.atk,a.def)]; }
+function tableSorted(){
+  return Object.values(liga.table).sort((x,y)=>
+    y.pts-x.pts || ((y.gf-y.gc)-(x.gf-x.gc)) || y.gf-x.gf || (x.t.short<y.t.short?-1:1));
+}
+function userFixture(){
+  if(liga.stage==='semi') return liga.semi;
+  if(liga.stage==='final') return liga.final;
+  const pairs=liga.rounds[liga.round];
+  for(const pr of pairs) if(pr[0]===userTeam||pr[1]===userTeam) return pr;
+  return null;
+}
+function ligaAfterMatch(){
+  const f=userFixture();
+  const ug=M.score[0], og=M.score[1], rival=M.away.team;
+  if(liga.stage==='regular'){
+    applyResult(f[0], f[1], f[0]===userTeam?ug:og, f[0]===userTeam?og:ug);
+    for(const pr of liga.rounds[liga.round]){
+      if(pr[0]===userTeam||pr[1]===userTeam) continue;
+      const r=simMatch(pr[0],pr[1]); applyResult(pr[0],pr[1],r[0],r[1]);
+    }
+    liga.round++;
+    if(liga.round>=liga.rounds.length){
+      const top=tableSorted().slice(0,4).map(r=>r.t);
+      liga.top=top;
+      if(top.indexOf(userTeam)<0){ liga.stage='out'; return; }
+      liga.stage='semi';
+      liga.semi = (top[0]===userTeam||top[3]===userTeam) ? [top[0],top[3]] : [top[1],top[2]];
+      liga.otherSemi = (top[0]===userTeam||top[3]===userTeam) ? [top[1],top[2]] : [top[0],top[3]];
+    }
+    return;
+  }
+  const won = ug>og || (ug===og && pens && pens.done && pens.winner===0);
+  if(liga.stage==='semi'){
+    if(!won){ liga.stage='out'; liga.eliminated=rival; return; }
+    const o=liga.otherSemi, r=simMatch(o[0],o[1]);
+    liga.otherWinner = r[0]>=r[1]?o[0]:o[1];
+    liga.final=[userTeam, liga.otherWinner]; liga.stage='final';
+    return;
+  }
+  if(liga.stage==='final'){ liga.stage='done'; liga.champion = won?userTeam:rival; }
+}

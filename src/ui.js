@@ -1,0 +1,296 @@
+/* ---------- 16. SCREENS ----------
+   Menus are ordinary buttons on the page, not drawings: big, readable and tappable. */
+const app=$('app'), view=$('view'), menu=$('menu'), toast=$('toast'), ctl=$('ctl'), wheel=$('wheel'), knob=$('knob'), bA=$('bA'), bB=$('bB'), dirEl=$('dir');
+let scene='TITLE', picking=0, seen=false, result=null, afterHelp='title', clock=0;
+let touchUI=matchMedia('(pointer:coarse)').matches;
+
+$('rueda').innerHTML=(()=>{               // the painted oxcart wheel: logo, steering wheel and trophy
+  let s='<circle r="99" fill="#0b1f55"/><circle r="93" fill="#e8542a"/>';
+  for(let i=0;i<12;i++) s+='<g transform="rotate('+i*30+')"><path d="M0-90 14-70 0-52-14-70z" fill="'+(i%2?'#ffc72c':'#fff')+'"/><path d="M0-56C13-42 10-26 0-16-10-26-13-42 0-56z" fill="'+(i%2?'#8fd3ff':'#ffc72c')+'"/><circle cx="21" cy="-77" r="5.5" fill="#0b1f55"/></g>';
+  return s+'<circle r="21" fill="#0b1f55"/><circle r="15" fill="#fff"/><circle r="8" fill="#c8202f"/>';
+})();
+const wheelSVG='<svg viewBox="-100 -100 200 200" aria-hidden="true"><use href="#rueda"/></svg>';
+
+function crest(t,s){
+  const a=t.kit.shirt, b=t.kit.alt, bg={
+    stripes:`repeating-linear-gradient(90deg,${a} 0 16.6%,${b} 16.6% 33.3%)`, hoops:`repeating-linear-gradient(${a} 0 20%,${b} 20% 40%)`,
+    halves:`linear-gradient(90deg,${a} 50%,${b} 50%)`, sash:`linear-gradient(135deg,${a} 38%,${b} 38% 60%,${a} 60%)`, solid:a }[t.kit.pattern];
+  return `<span class="crest" style="--s:${s}px;background:${bg}" aria-hidden="true"><b>${t.id}</b></span>`;
+}
+const btn=(act,label,cls,small,arg)=>`<button type="button" class="btn ${cls||''}" data-do="${act}"${arg?` data-arg="${arg}"`:''}><b>${label}</b>${small?`<small>${small}</small>`:''}</button>`;
+const cupGame=()=> tour.stage==='grupo'?tour.idx+1:tour.stage==='semi'?5:6;
+const cupRound=()=> tour.stage==='grupo'?'Grupo':tour.stage==='semi'?'Semifinal':'Final';
+const ligaRound=()=> liga.stage==='regular'?'Jornada '+(liga.round+1)+' de 9':liga.stage==='semi'?'Semifinal':'Final';
+function ligaRival(){ const f=userFixture(); return f[0]===userTeam?f[1]:f[0]; }
+function versus(a,b){
+  const row=(n,k)=>`<li><i style="--v:${a[k]*20}%"></i><span>${n}</span><i class="r" style="--v:${b[k]*20}%"></i></li>`;
+  return `<div class="versus"><p>${crest(a,74)}<b>${a.short}</b></p><em>contra</em><p>${crest(b,74)}<b>${b.short}</b></p></div>
+    <ul class="bars">${row('Ataque','atk')}${row('Defensa','def')}${row('Velocidad','spd')}${row('Técnica','tec')}</ul>`;
+}
+const seg=(name,label,list,cur,cls)=>`<fieldset class="${cls||''}"><legend>${label}</legend>${list.map(([v,t])=>`<button type="button" data-do="opt" data-arg="${name}:${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</fieldset>`;
+const levels=()=>seg('diff','Dificultad',DIFFS.map((d,i)=>[i,d]),diff,'lvl');
+const VIEWS={
+  TITLE(){
+    const c=tour?`Seguís con ${tour.user.short}, partido ${cupGame()} de 6`:'Ganá 6 partidos y sos campeón';
+    const l=liga&&liga.stage!=='out'&&liga.stage!=='done'?`Seguís con ${liga.user.short}, ${ligaRound().toLowerCase()}`:'Todos contra todos, 9 jornadas';
+    return `<div class="hero"><h1 class="logo" aria-label="Súper Compas 26"><small>Súper</small><span>C${wheelSVG}MPAS</span><i>’26</i></h1></div>
+      <div class="panel">${btn('play',tour?'Seguir la copa':'Jugar la copa','main',c,'copa')}${btn('play','Torneo Apertura','',l,'liga')}${btn('play','Partido amistoso','','Vos elegís los dos equipos','amistoso')}
+      <p class="pair">${btn('help','Cómo jugar','low')}${btn('opts','Opciones','low')}</p>
+      <p class="fine">Juego de aficionados. No tiene relación oficial con los clubes ni con la liga. Versión ${VERSION}.</p></div>`;
+  },
+  PICK(){
+    return `<h2>${picking?'Elegí el rival':'Elegí tu equipo'}</h2><div class="teams">${TEAMS.map(t=>
+      `<button type="button" data-do="team" data-arg="${t.id}"${picking&&t===userTeam?' disabled':''}>${crest(t,40)}<span><b>${t.short}</b><small>${t.city}</small></span></button>`).join('')}</div>${btn('back','Volver','low back')}`;
+  },
+  VS(){ return `<h2>Partido amistoso</h2>${versus(userTeam,oppTeam)}${levels()}${btn('kickoff','Jugar','main')}${btn('back','Volver','low back')}`; },
+  CUP(){
+    const n=cupGame(), foes=tour.group.concat(tour.semiOpp,tour.finalOpp);
+    return `<h2>Copa: partido ${n} de 6</h2><p class="lead">${cupRound()}</p>${versus(userTeam,cupOpponent())}
+      <ol class="steps">${foes.map((t,i)=>`<li class="${i+1<n?'won':i+1===n?'now':''}"><b>${i+1<=n||i<4?t.id:'?'}</b><small>${i<4?(i+1<n?'ganado':'grupo'):i===4?'semi':'final'}</small></li>`).join('')}</ol>
+      ${levels()}${btn('kickoff','Jugar','main')}<p class="pair">${btn('title','Volver','low back')}${btn('again',n>1?'Empezar otra copa':'Cambiar equipo','low')}</p>`;
+  },
+  LIGA(){
+    const over=liga.stage==='out'||liga.stage==='done', rows=tableSorted().map((r,i)=>{ const d=r.gf-r.gc;
+      return `<tr class="${r.t===userTeam?'me':''}${i===3?' cut':''}"><td>${i+1}</td><td><span style="background:${r.t.kit.shirt}"></span>${r.t.short}</td><td>${+r.pj}</td><td>${d>0?'+':''}${+d}</td><td>${+r.pts}</td></tr>`; }).join('');
+    const next=over?`<p class="lead">${liga.stage==='done'?`El campeón es ${liga.champion.short}.`:liga.eliminated?`Te eliminó ${liga.eliminated.short}.`:'Quedaste fuera de los cuatro primeros.'}</p>`
+      :`<p class="lead">${ligaRound()}: ${userTeam.short} contra ${ligaRival().short}</p>`;
+    return `<h2>Torneo Apertura</h2>${next}<table><thead><tr><th></th><th>Equipo</th><th>PJ</th><th>DG</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="fine">Los cuatro primeros van a semifinales.</p>${over?btn('again','Empezar otro torneo','main'):levels()+btn('kickoff','Jugar','main')}
+      <p class="pair">${btn('title','Volver','low back')}${over?'':btn('again','Empezar otro torneo','low')}</p>`;
+  },
+  HELP(){
+    const row=(pic,t)=>`<li><span class="pic">${pic}</span><p>${t}</p></li>`, key=(...k)=>k.map(x=>`<kbd>${x}</kbd>`).join('');
+    const rows=touchUI?
+      row(`<i class="w">${wheelSVG}</i>`,'<b>Pulgar izquierdo:</b> con la rueda corrés y apuntás los pases.')+
+      row('<i class="a">Tirar</i>','<b>Botón amarillo:</b> cerca del marco, tira. Lejos, manda un pase largo. Sin la bola, se barre.')+
+      row('<i class="b">Pasar</i>','<b>Botón celeste:</b> pasa al compañero que marca la flecha. Sin la bola, se la quita al rival.')
+      :row(key('←','↑','↓','→'),'<b>Flechas:</b> corrés y apuntás los pases.')+
+      row(key('K'),'<b>K:</b> cerca del marco, tira. Lejos, manda un pase largo. Sin la bola, se barre.')+
+      row(key('J'),'<b>J:</b> pasa al compañero que marca la flecha. Sin la bola, se la quita al rival.');
+    return `<h2>Cómo jugar</h2><ul class="how">${rows}${row('<i class="v">VOS</i>','Tu jugador lleva esta marca; en el mapa es el punto amarillo. Siempre manejás al que está más cerca de la bola.')}</ul>${btn('helped',afterHelp==='kickoff'?'¡A jugar!':'Entendido','main back')}`;
+  },
+  OPTS(){
+    return `<h2>Opciones</h2>${seg('half','Duración de cada tiempo',PERIODS.map(s=>[s,Math.floor(s/60)+':'+String(s%60).padStart(2,'0')]),halfLen)}
+      ${levels()}${seg('mute','Sonido',[[0,'Con sonido'],[1,'Sin sonido']],muted?1:0)}${btn('title','Listo','main back')}`;
+  },
+  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${btn('quit','Salir del partido','low',mode==='amistoso'?'':'Este partido no se guarda')}</div>`; },
+  CHOICE(){ return `<div class="card"><h2>Empate ${M.score[0]} a ${M.score[1]}</h2><p class="lead">¿Cómo lo definen?</p>${btn('pens','Penales','main')}${btn('extra','Tiempo extra','','El que mete gol, gana')}</div>`; },
+  OVER(){
+    const r=result, p=r.pens?`<p class="lead">Penales: ${r.pens[0]} a ${r.pens[1]}</p>`:'';
+    return `<div class="card${r.champ?' champ':''}">${r.champ?`<div class="cup">${wheelSVG}${crest(userTeam,96)}</div>`:''}<h2>${r.head}</h2>
+      <p class="score"><span>${crest(M.home.team,44)}</span><b>${r.score[0]} – ${r.score[1]}</b><span>${crest(M.away.team,44)}</span></p>${p}<p class="lead">${r.sub}</p>${r.buttons.replace('</button>','</button>'+(r.step===undefined?'':r.step===diff?`<p class="fine">Ahora jugás en ${DIFFS[diff]}.</p>`:btn('level',(r.step>diff?'Subir a ':'Bajar a ')+DIFFS[r.step],'low','',String(r.step))))}</div>`;
+  }
+};
+function go(name){
+  scene=name; releaseAll(); app.dataset.s=name; menu.hidden=name==='MATCH';
+  if(name!=='MATCH'){ menu.className='m-'+name.toLowerCase(); menu.innerHTML=VIEWS[name](); menu.scrollTop=0; }
+  else menu.innerHTML='';
+  fit(); last=0;
+}
+function startDemo(){                     // two clubs play by themselves behind the title
+  const a=TEAMS[Math.floor(Math.random()*TEAMS.length)], b=TEAMS[(TEAMS.indexOf(a)+1+Math.floor(Math.random()*(TEAMS.length-1)))%TEAMS.length];
+  inDemo=true; newMatch(a,b,false,2,true); M.pt=0.2; inDemo=false;
+}
+function startMatch(){
+  const foe=mode==='copa'?cupOpponent():mode==='liga'?ligaRival():oppTeam;
+  newMatch(userTeam, foe, mode==='copa'||(mode==='liga'&&liga.stage!=='regular'), diff, false, mode==='copa'?cupStep():mode==='liga'&&liga.stage!=='regular'?0.3:0);
+  prevPass=prevShoot=true;                // the tap that opened the match is not a kick
+  $('hT').innerHTML=chip(M.home); $('aT').innerHTML=chip(M.away);
+  go('MATCH'); show('Atacás hacia la '+attackWord(), '', 2.4);
+}
+const chip=s=>`<i style="background:linear-gradient(90deg,${s.kit.shirt} 62%,${s.kit.alt} 62%)"></i><b>${s.team.id}</b>`;
+const attackWord=()=> M.home.dir<0?'derecha':'izquierda';
+function matchEnded(){
+  const [a,b]=M.score, pk=pens&&pens.done?[pens.a.filter(Boolean).length,pens.b.filter(Boolean).length]:null, won=a>b||(a===b&&pk&&pens.winner===0);
+  const home=btn('title','Menú principal','low'); let head=won?'¡Ganaste!':a===b&&!pk?'Empate':'Perdiste', sub='', buttons='', champ=false;
+  if(mode==='copa'){
+    if(won){ champ=tour.stage==='final'; cupAfterWin(); if(champ) tour=null;
+      sub=champ?`${userTeam.short} gana la copa.`:tour.stage==='semi'?'¡Pasaste a la semifinal!':tour.stage==='final'?'¡Estás en la final!':`Faltan ${7-cupGame()} para ser campeón.`;
+      buttons=champ?btn('title','Terminar','main'):btn('cup','Siguiente partido','main')+home; }
+    else { sub='No pasa nada: podés jugarlo otra vez.'; buttons=btn('kickoff','Jugar otra vez','main')+home; }
+  } else if(mode==='liga'){
+    ligaAfterMatch(); champ=liga.stage==='done'&&liga.champion===userTeam;
+    sub=champ?`${userTeam.short} gana el torneo.`:liga.stage==='final'?'¡Estás en la final!':liga.stage==='semi'?'¡Clasificaste a la semifinal!':liga.stage==='out'?'Se acabó el torneo para vos.':liga.stage==='done'?`El campeón es ${liga.champion.short}.`:'Mirá cómo quedó la tabla.';
+    buttons=btn('table','Ver la tabla','main')+home;
+  } else { sub=`${M.home.team.short} contra ${M.away.team.short}`; buttons=btn('kickoff','Revancha','main')+btn('play','Cambiar equipos','low','','amistoso')+home; }
+  if(champ) head='¡Campeón!';
+  const step=won&&(a-b>=3||champ)&&diff<3?diff+1:!won&&b-a>=2&&diff>0?diff-1:undefined;              // one-sided? offer the next level up or down
+  result={head,sub,buttons,champ,score:[a,b],pens:pk,step}; save(); go('OVER');
+}
+const DO={
+  title(){ startDemo(); go('TITLE'); },
+  play(m){ mode=m; picking=0;
+    if(m==='copa'&&tour){ userTeam=tour.user; go('CUP'); } else if(m==='liga'&&liga){ userTeam=liga.user; go('LIGA'); } else go('PICK'); },
+  team(id){ const t=TEAMS.find(x=>x.id===id); if(!t) return;
+    if(picking){ oppTeam=t; go('VS'); return; }
+    userTeam=t;
+    if(mode==='copa'){ newCup(); save(); go('CUP'); } else if(mode==='liga'){ newLiga(); save(); go('LIGA'); } else { picking=1; go('PICK'); } },
+  back(){ if(scene==='VS'){ picking=1; go('PICK'); } else if(picking){ picking=0; go('PICK'); } else DO.title(); },
+  again(){ if(mode==='copa') tour=null; else liga=null; save(); picking=0; go('PICK'); },
+  cup(){ go('CUP'); }, table(){ go('LIGA'); },
+  kickoff(){ if(!seen){ afterHelp='kickoff'; go('HELP'); } else startMatch(); },
+  help(){ afterHelp=scene==='PAUSE'?'PAUSE':'title'; go('HELP'); },
+  helped(){ seen=true; save(); if(afterHelp==='kickoff') startMatch(); else if(afterHelp==='PAUSE') go('PAUSE'); else DO.title(); },
+  opts(){ go('OPTS'); },
+  opt(a){ const [k,v]=a.split(':'); if(k==='half') halfLen=+v; if(k==='diff') diff=+v; if(k==='mute') muted=v==='1'; save(); const y=menu.scrollTop, key=menu.contains(document.activeElement); go(scene); menu.scrollTop=y; if(key){ const b=menu.querySelector(`[data-arg="${a}"]`); if(b) b.focus({preventScroll:true}); } },
+  level(v){ diff=+v; save(); go('OVER'); },
+  sound(){ muted=!muted; save(); go('PAUSE'); },
+  resume(){ go('MATCH'); }, quit(){ DO.title(); },
+  pens(){ startPens(); go('MATCH'); }, extra(){ extraTime(); go('MATCH'); }
+};
+menu.addEventListener('click',e=>{ const b=e.target.closest('[data-do]'); if(b&&!b.disabled){ unlock(); sfx.ui(); DO[b.dataset.do](b.dataset.arg); } });
+function pause(){ if(scene==='MATCH') go('PAUSE'); }
+$('bP').addEventListener('click',pause);
+
+/* --- messages over the pitch --- */
+function show(t,sub,dur,cls){
+  if(M&&M.demo) return;
+  msgT=dur||1.6; toast.className=cls||''; toast.innerHTML='<b></b><span></span>';
+  toast.firstChild.textContent=t; toast.lastChild.textContent=sub||''; toast.hidden=false;
+}
+function hideMsg(){ msgT=0; toast.hidden=true; }
+const put=(el,v)=>{ if(el.dataset.v!==v){ el.dataset.v=v; el.textContent=v; } };
+function minute(){ const base=M.half===2?45:M.half===3?90:0; return Math.min(base+45,base+Math.floor(M.clock/halfLen*45))+"'"; }
+function refresh(){                       // scoreboard and button names, touched only when they change
+  const pk=M.phase==='pens', s=pk?pens.a.filter(Boolean).length+' – '+pens.b.filter(Boolean).length:M.score[0]+' – '+M.score[1];
+  put($('hS'),s); put($('hC'),pk?'Penales':minute()); app.classList.toggle('pens',pk);
+  if(pk){
+    const aim=pens.phase==='aim'; app.classList.toggle('aim',aim);
+    put($('ask'),aim?(penUserKicks()?'Te toca patear. ¿A qué lado?':'Te toca atajar. ¿A qué lado te tirás?'):pens.phase==='anim'&&pens.anim>PEN_KICK+PEN_FLY?(pens.res?'¡Gol!':pens.kdir===pens.dir?'¡Atajada!':'¡Al palo!'):pens.done?'¡Pasa '+(pens.winner?M.away:M.home).team.short+'!':'');
+    const dots=(el,l)=>{ const h=Array.from({length:Math.max(5,pens.a.length)},(_,i)=>'<i'+(l[i]===undefined?'':l[i]?' class="g"':' class="m"')+'></i>').join(''); if(el.dataset.v!==h){ el.dataset.v=h; el.innerHTML=h; } };
+    dots($('pa'),pens.a); dots($('pb'),pens.b); return;
+  }
+  const p=M.control, has=ball.owner===p, near=has&&inShootRange(p);
+  put(bA.lastChild,has?(near?'Tirar':inTheBox(p)?'Centrar':'Pase largo'):'Barrer'); put(bB.lastChild,has?'Pasar':'Quitar');
+  bA.classList.toggle('hot',near);
+  dirEl.className=(M.home.dir<0?'der':'izq')+(M.phase==='kickoff'||M.clock<5?' big':'');
+}
+
+/* ---------- 17. LAYOUT ----------
+   Upright phone: pitch above, thumbs below. Lying down: pitch in the middle, thumbs at the sides. */
+let rest={x:0,y:0}, reach=50;
+function fit(){
+  const cs=getComputedStyle(app), px=k=>parseFloat(cs[k])||0;
+  const w=app.clientWidth-px('paddingLeft')-px('paddingRight'), h=app.clientHeight-px('paddingTop')-px('paddingBottom'); if(w<=0||h<=0) return;
+  const tall=h>w*1.05, home=scene==='TITLE', hud=tall&&!home?56:0;
+  app.classList.toggle('tall',tall); app.classList.toggle('touch',touchUI);
+  const side=!tall&&touchUI&&!home?clamp(w*0.15,96,150):0, below=tall&&!home?(touchUI?200:84):0, nw=tall?256:320;
+  const s=home?(tall?w/nw:Math.max(h/208,(w-340)/nw)):Math.min((w-side*2)/nw,(h-hud-below)/208);
+  const nv=tall&&!home?clamp(Math.floor((h-hud-(touchUI?236:84))/s),208,300):208;            // a long phone shows more of the pitch
+  if(cv.width!==nw*R||cv.height!==nv*R){ W=nw; VH=nv; H=TOP+VH; cv.width=W*R; cv.height=VH*R; if(M){ cam.x=camClamp(cam.x); cam.y=camClampY(ball.x); } }
+  const cw=Math.floor(nw*s), ch=Math.floor(VH*s); cv.style.width=cw+'px'; cv.style.height=ch+'px'; view.style.width=cw+'px'; view.style.height=ch+'px';
+  app.style.setProperty('--k',s.toFixed(3)); app.style.setProperty('--low',(hud+ch+14)+'px');
+  const at=(el,x,y,d)=>{ el.style.left=x+'px'; el.style.top=y+'px'; el.style.width=el.style.height=d+'px'; };
+  if(touchUI){
+    let wd, a, b;
+    if(tall){ const top=hud+ch, area=h-top; wd=clamp(Math.min(area*0.66,w*0.38),92,190); a=clamp(Math.min(area*0.5,w*0.29),84,132); b=a*0.84;
+      rest={x:Math.max(wd/2+14,w*0.25), y:top+area*0.52}; at(bA,w-a/2-16,h-a/2-Math.max(16,area*0.1),a);
+      const d=(a+b)/2+8; at(bB,w-a/2-16-d*0.8,h-a/2-Math.max(16,area*0.1)-d*0.6,b); }
+    else { const g=(w-cw)/2; wd=clamp(Math.min(g-10,h*0.46),84,180); a=clamp(Math.min(g-16,h*0.33),72,124); b=a*0.86;
+      rest={x:Math.max(wd/2+4,g/2), y:h-wd/2-Math.max(14,h*0.1)}; at(bA,w-Math.max(a/2+6,g/2),h-a/2-14,a); at(bB,w-Math.max(a/2+6,g/2),h-a-b/2-24,b); }
+    reach=wd*0.3; wheel.style.width=wheel.style.height=wd+'px'; placeWheel(rest.x,rest.y);
+  } else for(const el of [bA,bB]) el.removeAttribute('style');
+  draw();
+}
+function placeWheel(x,y){ wheel.style.left=x+'px'; wheel.style.top=y+'px'; }
+let fitT=0;
+function refit(){ fit(); clearTimeout(fitT); fitT=setTimeout(fit,250); }        // phones report the new size a moment late
+addEventListener('resize',refit); addEventListener('orientationchange',refit);
+if(window.visualViewport) visualViewport.addEventListener('resize',refit);
+
+/* ---------- 18. THUMBS AND KEYS ----------
+   Left half: the wheel appears where the thumb lands. Right half: the nearer button. */
+let stick=null; const held=new Map();
+addEventListener('pointerdown',e=>{ if(e.pointerType==='touch'&&!touchUI){ touchUI=true; fit(); } },true);   // a finger anywhere brings up the thumb controls
+function local(e){ const r=ctl.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top, w:r.width}; }
+function steerTo(p){
+  let dx=p.x-stick.x, dy=p.y-stick.y; const d=Math.hypot(dx,dy);
+  if(d>reach){ const k=1-reach/d; stick.x+=dx*k; stick.y+=dy*k; dx-=dx*k; dy-=dy*k; placeWheel(stick.x,stick.y); }   // the wheel follows a long drag
+  const f=d<7?0:Math.min(1,d/(reach*0.7))/(Math.hypot(dx,dy)||1);
+  touch.jx=dx*f; touch.jy=dy*f; knob.style.transform='translate('+dx+'px,'+dy+'px)';
+}
+function buttons(){ touch.A=touch.B=false; for(const k of held.values()) touch[k]=true; bA.classList.toggle('on',touch.A); bB.classList.toggle('on',touch.B); }
+function letGo(id){
+  if(stick&&stick.id===id){ stick=null; touch.jx=touch.jy=0; knob.style.transform=''; wheel.classList.remove('on'); placeWheel(rest.x,rest.y); }
+  if(held.delete(id)) buttons();
+}
+function releaseAll(){ if(stick) letGo(stick.id); held.clear(); buttons(); latch.A=latch.B=false; for(const k in keys) keys[k]=false; }
+ctl.addEventListener('pointerdown',e=>{
+  if(scene!=='MATCH'||M.phase==='pens'||(e.pointerType==='mouse'&&e.button)) return;
+  const p=local(e); try{ ctl.setPointerCapture(e.pointerId); }catch(_){}
+  if(touchUI&&p.x<p.w/2){ if(!stick){ stick={id:e.pointerId,x:p.x,y:p.y}; wheel.classList.add('on'); placeWheel(p.x,p.y); } return; }
+  const far=el=>{ const r=el.getBoundingClientRect(); return Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/r.width; }, a=far(bA), b=far(bB);
+  if(Math.min(a,b)>1.1) return;
+  const k=a<=b?'A':'B'; held.set(e.pointerId,k); latch[k]=true; buttons();
+});
+ctl.addEventListener('pointermove',e=>{ if(stick&&stick.id===e.pointerId) steerTo(local(e)); });
+for(const ev of ['pointerup','pointercancel','lostpointercapture']) ctl.addEventListener(ev,e=>letGo(e.pointerId));
+ctl.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});       // no zoom, no magnifier, no swipe-back while playing
+ctl.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{    // in a shoot-out you can tap the goal itself
+  if(scene!=='MATCH'||M.phase!=='pens') return;
+  const r=cv.getBoundingClientRect(), x=((e.clientX-r.left)/r.width-0.5)*W; penPick(x<-33?-1:x>33?1:0);
+});
+$('tri').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&scene==='MATCH') penPick(+b.value); });
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const c=e.code, game=c in MOVE||KA.includes(c)||KB.includes(c);
+  if(scene==='MATCH'){
+    if(c==='Escape'||c==='KeyP'){ pause(); return; }
+    if(!game) return;
+    e.preventDefault(); if(touchUI){ touchUI=false; fit(); }
+    if(!e.repeat){ if(KA.includes(c)) latch.A=true; if(KB.includes(c)) latch.B=true; }
+    keys[c]=true; return;
+  }
+  const all=[...menu.querySelectorAll('button:not([disabled])')], cur=all.indexOf(document.activeElement), main=menu.querySelector('.main')||all[0];
+  if(c in MOVE){
+    e.preventDefault(); if(cur<0){ (main||all[0]).focus(); return; }
+    const a=all[cur].getBoundingClientRect(), [mx,my]=MOVE[c]; let best=null, bs=1e9;
+    for(const b of all){ if(b===all[cur]) continue; const r=b.getBoundingClientRect(), dx=r.left+r.width/2-a.left-a.width/2, dy=r.top+r.height/2-a.top-a.height/2, f=dx*mx+dy*my, s=Math.abs(dx*my)+Math.abs(dy*mx);
+      if(f>4&&f+s*2<bs){ bs=f+s*2; best=b; } }
+    if(best) best.focus();
+  } else if((c==='Enter'||c==='NumpadEnter'||c==='Space')&&cur<0){ if(main){ e.preventDefault(); main.click(); } }
+  else if(c==='Escape'){ const b=menu.querySelector('.back'); if(b) b.click(); }
+});
+addEventListener('keyup',e=>{ keys[e.code]=false; });
+addEventListener('blur',()=>{ releaseAll(); pause(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
+
+/* ---------- 19. SAVED PROGRESS ----------
+   Kept on this phone or computer only. Everything works without it. */
+const KEY='super-compas-26';
+const pack=()=>JSON.stringify({v:2,halfLen,diff,muted,seen,tour,liga},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
+function save(){ try{ localStorage.setItem(KEY,pack()); }catch(e){} }
+function load(text){
+  try{
+    const s=JSON.parse(text,(k,v)=>{ if(v&&v.T){ const t=TEAMS.find(x=>x.id===v.T); if(!t) throw 0; return t; } return v; });
+    if(s.v===1){ if(s.halfLen===60) s.halfLen=90; if(s.diff===0) s.diff=1; s.seen=false; }        // the bigger pitch came with new starting values and new controls to explain
+    else if(s.v!==2) return;
+    if(PERIODS.includes(s.halfLen)) halfLen=s.halfLen; if(DIFFS[s.diff]) diff=s.diff; muted=!!s.muted; seen=!!s.seen;
+    const c=s.tour, l=s.liga;
+    if(c&&c.user.kit&&c.group.length===4&&c.semiOpp.kit&&c.finalOpp.kit&&['grupo','semi','final'].includes(c.stage)&&c.idx>=0&&c.idx<=4) tour=c;
+    if(l&&l.user.kit&&l.rounds.length===9&&l.round>=0&&l.round<=9&&['regular','semi','final','out','done'].includes(l.stage)&&TEAMS.every(t=>l.table[t.id].t===t)) liga=l;
+  }catch(e){}
+}
+
+/* ---------- 20. MAIN LOOP ---------- */
+let acc=0, last=0;
+function frame(now){
+  requestAnimationFrame(frame);           // first, so one bad frame can never freeze the game
+  const live=scene==='MATCH'||scene==='TITLE', dt=last?Math.min(0.25,(now-last)/1000):0; last=now;
+  if(!live||!M) return;
+  acc=Math.min(acc+dt,DT*5);              // a slow phone plays a little slower instead of jumping ahead
+  const s=scene;
+  while(acc>=DT&&scene===s){ acc-=DT; clock+=DT; inDemo=M.demo; updateMatch(); inDemo=false; latch.A=latch.B=false; }
+  if(scene!==s) return;
+  draw(); if(s==='MATCH') refresh();
+}
+document.documentElement.lang='es';
+if(document.fonts&&document.fonts.load) document.fonts.load('700 10px Compas').then(()=>{ if(M) paintStadium(); }).catch(()=>{});
+{
+  let s=null; const hot=window.claude&&window.claude.hot;
+  try{ s=localStorage.getItem(KEY); }catch(e){}
+  try{ if(hot&&hot.snapshot) hot.snapshot(()=>({save:pack()})); if(!s&&hot&&hot.data) s=hot.data.save; }catch(e){}
+  if(s) load(s);
+}
+DO.title(); requestAnimationFrame(frame);

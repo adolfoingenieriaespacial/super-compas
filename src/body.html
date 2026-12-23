@@ -1,0 +1,25 @@
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false">
+  <defs><g id="rueda"></g>
+  <g id="bola"><circle r="49" fill="#0b1f55"/><circle r="44" fill="#fff"/><path fill="#0b1f55" d="M0-15 14-5 9 12-9 12-14-5zM-9-43H9L0-32zM41-14 43 6 31-4zM24 37 33 22 36 35zM-24 37-33 22-36 35zM-41-14-43 6-31-4z"/><path stroke="#0b1f55" stroke-width="3" d="M0-15V-32M14-5 31-4M9 12 24 30M-9 12-24 30M-14-5-31-4"/></g></defs>
+</svg>
+<div id="app" data-s="TITLE">
+  <div id="hud"><span id="hT"></span><b id="hS">0 – 0</b><span id="aT"></span><span id="hC"></span></div>
+  <div id="view">
+    <canvas id="cv" width="1280" height="832"></canvas>
+    <div id="dir"><span>Atacás</span><svg viewBox="0 0 30 20" aria-hidden="true"><path d="M3 2l8 8-8 8M16 2l8 8-8 8"/></svg></div>
+    <div id="toast" role="status" hidden></div>
+  </div>
+  <div id="ctl">
+    <div id="wheel"><svg viewBox="-100 -100 200 200" aria-hidden="true"><use href="#rueda"/></svg><div id="knob"><svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#bola"/></svg></div></div>
+    <div id="bB" class="ab"><kbd>J</kbd><span></span></div>
+    <div id="bA" class="ab"><kbd>K</kbd><span></span></div>
+  </div>
+  <div id="duel">
+    <div id="tally"><span>Vos<span id="pa"></span></span><span>Rival<span id="pb"></span></span></div>
+    <b id="ask"></b>
+    <div id="tri"><button type="button" value="-1">Izquierda</button><button type="button" value="0">Centro</button><button type="button" value="1">Derecha</button></div>
+  </div>
+  <button type="button" id="bP" aria-label="Pausa"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2h5v16H3zM12 2h5v16h-5z"/></svg></button>
+  <main id="menu"></main>
+  <noscript>Para jugar hay que activar JavaScript en el navegador.</noscript>
+</div>
