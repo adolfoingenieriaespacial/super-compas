@@ -289,7 +289,7 @@ function drawRadar(){
   ctx.save(); ctx.beginPath(); ctx.rect(x0-2,y0-2,w+4,h+4); ctx.clip(); ctx.strokeStyle='#ffc72c'; ctx.lineWidth=0.7;
   ctx.strokeRect(x0+(cam.x-W/2)/KX*kx2, y0+(TOP-TOPY+cam.y)/KY*ky2, W/KX*kx2, VH/KY*ky2); ctx.restore();
   const dot=(p,c,r)=>{ const [x,y]=at(p.x,p.y); ctx.fillStyle=c; ctx.fillRect(x-r,y-r,r*2,r*2); };
-  const tone=s=>{ const c=hex2rgb(s.kit.shirt), l=c[0]*0.3+c[1]*0.59+c[2]*0.11; return l<45?s.kit.alt:l<85?shade(s.kit.shirt,1.45):s.kit.shirt; };       // dark shirts would not show on the map
+  const tone=s=>{ const c=hex2rgb(s.kit.shirt), l=c[0]*0.3+c[1]*0.59+c[2]*0.11; return l<45?(kitClash(s.kit.alt,other(s).kit.shirt)?'#f2f2f2':s.kit.alt):l<85?shade(s.kit.shirt,1.45):s.kit.shirt; };       // dark shirts would not show on the map
   for(const s of [M.away,M.home]){ const c=tone(s); for(const p of s.list) dot(p,p.role==='GK'?s.gkPal.base:c,1.15); }
   if(M.control) { dot(M.control,'#12307c',2); dot(M.control,'#ffc72c',1.45); }
   dot(ball,'#ffffff',1.1);

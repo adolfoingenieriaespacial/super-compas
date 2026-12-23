@@ -50,7 +50,7 @@ function buildPal(side){
 }
 function kitClash(a,b){
   const A=hex2rgb(a), B=hex2rgb(b);
-  return Math.hypot(A[0]-B[0], A[1]-B[1], A[2]-B[2]) < 118;
+  return Math.hypot(A[0]-B[0], A[1]-B[1], A[2]-B[2]) < 125;
 }
 function makeSide(team, dir, isUser){
   const side={team, dir, isUser, list:[], kit:Object.assign({}, team.kit)};

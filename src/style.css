@@ -126,7 +126,6 @@ td:last-child{font-size:22px}
 fieldset{border:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px}
 legend{font-size:21px;margin-bottom:8px}
 .lvl{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}.lvl legend{font-size:18px;margin-bottom:5px}.lvl button{min-height:44px;font-size:clamp(16px,4.5vw,19px);padding:0 2px}
-.btn+fieldset{margin-top:16px}
 fieldset button{min-height:52px;border-radius:12px;background:var(--noche);font-size:20px}fieldset button[aria-pressed=true]{background:var(--sol);color:var(--noche)}
 
 #menu.m-pause,#menu.m-choice,#menu.m-over{background:rgba(11,31,85,.8)}

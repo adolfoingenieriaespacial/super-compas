@@ -134,7 +134,6 @@ td:last-child{font-size:22px}
 fieldset{border:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px}
 legend{font-size:21px;margin-bottom:8px}
 .lvl{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}.lvl legend{font-size:18px;margin-bottom:5px}.lvl button{min-height:44px;font-size:clamp(16px,4.5vw,19px);padding:0 2px}
-.btn+fieldset{margin-top:16px}
 fieldset button{min-height:52px;border-radius:12px;background:var(--noche);font-size:20px}fieldset button[aria-pressed=true]{background:var(--sol);color:var(--noche)}
 
 #menu.m-pause,#menu.m-choice,#menu.m-over{background:rgba(11,31,85,.8)}
@@ -194,13 +193,13 @@ const TEAMS = [
    kit:{shirt:'#f2751f', alt:'#111111', shorts:'#111111', socks:'#f2751f', pattern:'hoops', num:'#111111'},
    gk:{shirt:'#3fd07a', shorts:'#111111'}, atk:3, def:3, spd:4, tec:3},
   {id:'PZ',  name:'Municipal Pérez Zeledón',   short:'Pérez Zeledón', city:'San Isidro',
-   kit:{shirt:'#0f8a3d', alt:'#ffffff', shorts:'#ffffff', socks:'#0f8a3d', pattern:'sash', num:'#ffffff'},
+   kit:{shirt:'#4fa8dc', alt:'#0b3c7e', shorts:'#0b3c7e', socks:'#4fa8dc', pattern:'sash', num:'#ffffff'},
    gk:{shirt:'#e8e030', shorts:'#112233'}, atk:3, def:4, spd:3, tec:3},
   {id:'SPO', name:'Sporting FC',               short:'Sporting', city:'Grecia',
-   kit:{shirt:'#3aa7e0', alt:'#ffffff', shorts:'#111111', socks:'#3aa7e0', pattern:'solid', num:'#ffffff'},
-   gk:{shirt:'#e04f9a', shorts:'#111111'}, atk:3, def:3, spd:4, tec:4},
+   kit:{shirt:'#141414', alt:'#f2f2f2', shorts:'#141414', socks:'#141414', pattern:'solid', num:'#ffffff'},
+   crest:'halves', gk:{shirt:'#e04f9a', shorts:'#111111'}, atk:3, def:3, spd:4, tec:4},
   {id:'SC',  name:'AD San Carlos',             short:'San Carlos', city:'Ciudad Quesada',
-   kit:{shirt:'#f2c11a', alt:'#1b3a93', shorts:'#1b3a93', socks:'#f2c11a', pattern:'halves', num:'#1b3a93'},
+   kit:{shirt:'#0e4fa8', alt:'#d22730', shorts:'#0e4fa8', socks:'#d22730', pattern:'sash', num:'#ffffff'},
    gk:{shirt:'#7a3fd0', shorts:'#112233'}, atk:3, def:3, spd:3, tec:3},
   {id:'INT', name:'Inter San Carlos',          short:'Inter San Carlos', city:'Pital',
    kit:{shirt:'#1b3a93', alt:'#ffffff', shorts:'#111111', socks:'#1b3a93', pattern:'stripes', num:'#ffffff'},
@@ -215,13 +214,11 @@ const TEAMS = [
 const $=id=>document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const R=4;                                // canvas pixels per view unit
-const VERSION='2, en prueba';             // shown on the title screen; it goes up with every version worth keeping
+const VERSION='2';                        // shown on the title screen; it goes up with every version worth keeping
 let W=320, VH=208, H=224;                 // the view: 320 by 208 units lying down; 256 wide and taller on an upright phone
 const TOP=16;                             // the view starts at y 16
 const RT=1/60;                            // seconds in one step of the game
-let PACE=0.78, DT=RT*PACE;                // legs and ball live a little slower than the clock on the wall: DT is how much time passes for them
-const TRY=[[0.68,'Más lento'],[0.78,'Nuevo'],[1,'Versión 1']];      // only while the pace is being tried out: to change it in the middle of a match
-function setPace(v){ PACE=v; DT=RT*v; }
+const DT=RT*0.78;                         // legs and ball live a little slower than the clock on the wall: this is how much time passes for them
 const q=v=>Math.round(v*R)/R;             // snap to a canvas pixel
 const PITCH={x0:60, x1:1000, y0:70, y1:2030};            // 40 by 84 metres: one unit is 4.28 cm
 const CX=(PITCH.x0+PITCH.x1)/2, CY=(PITCH.y0+PITCH.y1)/2;
@@ -330,7 +327,7 @@ function buildPal(side){
 }
 function kitClash(a,b){
   const A=hex2rgb(a), B=hex2rgb(b);
-  return Math.hypot(A[0]-B[0], A[1]-B[1], A[2]-B[2]) < 118;
+  return Math.hypot(A[0]-B[0], A[1]-B[1], A[2]-B[2]) < 125;
 }
 function makeSide(team, dir, isUser){
   const side={team, dir, isUser, list:[], kit:Object.assign({}, team.kit)};
@@ -1290,7 +1287,7 @@ function drawRadar(){
   ctx.save(); ctx.beginPath(); ctx.rect(x0-2,y0-2,w+4,h+4); ctx.clip(); ctx.strokeStyle='#ffc72c'; ctx.lineWidth=0.7;
   ctx.strokeRect(x0+(cam.x-W/2)/KX*kx2, y0+(TOP-TOPY+cam.y)/KY*ky2, W/KX*kx2, VH/KY*ky2); ctx.restore();
   const dot=(p,c,r)=>{ const [x,y]=at(p.x,p.y); ctx.fillStyle=c; ctx.fillRect(x-r,y-r,r*2,r*2); };
-  const tone=s=>{ const c=hex2rgb(s.kit.shirt), l=c[0]*0.3+c[1]*0.59+c[2]*0.11; return l<45?s.kit.alt:l<85?shade(s.kit.shirt,1.45):s.kit.shirt; };       // dark shirts would not show on the map
+  const tone=s=>{ const c=hex2rgb(s.kit.shirt), l=c[0]*0.3+c[1]*0.59+c[2]*0.11; return l<45?(kitClash(s.kit.alt,other(s).kit.shirt)?'#f2f2f2':s.kit.alt):l<85?shade(s.kit.shirt,1.45):s.kit.shirt; };       // dark shirts would not show on the map
   for(const s of [M.away,M.home]){ const c=tone(s); for(const p of s.list) dot(p,p.role==='GK'?s.gkPal.base:c,1.15); }
   if(M.control) { dot(M.control,'#12307c',2); dot(M.control,'#ffc72c',1.45); }
   dot(ball,'#ffffff',1.1);
@@ -1448,7 +1445,7 @@ const wheelSVG='<svg viewBox="-100 -100 200 200" aria-hidden="true"><use href="#
 function crest(t,s){
   const a=t.kit.shirt, b=t.kit.alt, bg={
     stripes:`repeating-linear-gradient(90deg,${a} 0 16.6%,${b} 16.6% 33.3%)`, hoops:`repeating-linear-gradient(${a} 0 20%,${b} 20% 40%)`,
-    halves:`linear-gradient(90deg,${a} 50%,${b} 50%)`, sash:`linear-gradient(135deg,${a} 38%,${b} 38% 60%,${a} 60%)`, solid:a }[t.kit.pattern];
+    halves:`linear-gradient(90deg,${a} 50%,${b} 50%)`, sash:`linear-gradient(135deg,${a} 38%,${b} 38% 60%,${a} 60%)`, solid:a }[t.crest||t.kit.pattern];
   return `<span class="crest" style="--s:${s}px;background:${bg}" aria-hidden="true"><b>${t.id}</b></span>`;
 }
 const btn=(act,label,cls,small,arg)=>`<button type="button" class="btn ${cls||''}" data-do="${act}"${arg?` data-arg="${arg}"`:''}><b>${label}</b>${small?`<small>${small}</small>`:''}</button>`;
@@ -1507,7 +1504,7 @@ const VIEWS={
     return `<h2>Opciones</h2>${seg('half','Duración de cada tiempo',PERIODS.map(s=>[s,Math.floor(s/60)+':'+String(s%60).padStart(2,'0')]),halfLen)}
       ${levels()}${seg('mute','Sonido',[[0,'Con sonido'],[1,'Sin sonido']],muted?1:0)}${btn('title','Listo','main back')}`;
   },
-  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${seg('pace','Ritmo, para comparar',TRY,PACE)}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${btn('quit','Salir del partido','low',mode==='amistoso'?'':'Este partido no se guarda')}</div>`; },
+  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${btn('quit','Salir del partido','low',mode==='amistoso'?'':'Este partido no se guarda')}</div>`; },
   CHOICE(){ return `<div class="card"><h2>Empate ${M.score[0]} a ${M.score[1]}</h2><p class="lead">¿Cómo lo definen?</p>${btn('pens','Penales','main')}${btn('extra','Tiempo extra','','El que mete gol, gana')}</div>`; },
   OVER(){
     const r=result, p=r.pens?`<p class="lead">Penales: ${r.pens[0]} a ${r.pens[1]}</p>`:'';
@@ -1566,7 +1563,7 @@ const DO={
   help(){ afterHelp=scene==='PAUSE'?'PAUSE':'title'; go('HELP'); },
   helped(){ seen=true; save(); if(afterHelp==='kickoff') startMatch(); else if(afterHelp==='PAUSE') go('PAUSE'); else DO.title(); },
   opts(){ go('OPTS'); },
-  opt(a){ const [k,v]=a.split(':'); if(k==='half') halfLen=+v; if(k==='diff') diff=+v; if(k==='pace') setPace(+v); if(k==='mute') muted=v==='1'; save(); const y=menu.scrollTop, key=menu.contains(document.activeElement); go(scene); menu.scrollTop=y; if(key){ const b=menu.querySelector(`[data-arg="${a}"]`); if(b) b.focus({preventScroll:true}); } },
+  opt(a){ const [k,v]=a.split(':'); if(k==='half') halfLen=+v; if(k==='diff') diff=+v; if(k==='mute') muted=v==='1'; save(); const y=menu.scrollTop, key=menu.contains(document.activeElement); go(scene); menu.scrollTop=y; if(key){ const b=menu.querySelector(`[data-arg="${a}"]`); if(b) b.focus({preventScroll:true}); } },
   level(v){ diff=+v; save(); go('OVER'); },
   sound(){ muted=!muted; save(); go('PAUSE'); },
   resume(){ go('MATCH'); }, quit(){ DO.title(); },
