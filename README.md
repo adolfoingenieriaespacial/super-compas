@@ -10,7 +10,11 @@ Juego de aficionados, sin relación con los clubes, la UNAFUT ni sus patrocinado
 
 ## Versiones
 
-El número se ve en la portada del juego. Cada versión queda guardada, con lo que trae, en [Releases](https://github.com/adolfoingenieriaespacial/super-compas/releases).
+El número se ve en la portada del juego. Cada versión queda guardada completa; el número lleva a sus archivos.
+
+| Versión | Fecha | Qué trae |
+|---|---|---|
+| [1](https://github.com/adolfoingenieriaespacial/super-compas/tree/ec87be1579e21763e6f282127c21116dfb5e3189) | 23 de diciembre de 2026 | Once contra once en cancha grande, figuras realistas y cuatro niveles de dificultad |
 
 ## Para quien quiera tocar el código
 
