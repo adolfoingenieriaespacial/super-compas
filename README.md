@@ -14,6 +14,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 
 | Versión | Fecha | Qué trae |
 |---|---|---|
+| [2](https://github.com/adolfoingenieriaespacial/super-compas/tree/85b417b0cefb4e8ccd83746d8d16df46e30a389a) | 23 de diciembre de 2026 | Los pies ya no se deslizan, el juego va un 22 % más pausado y Pérez Zeledón, San Carlos y Sporting llevan sus colores |
 | [1](https://github.com/adolfoingenieriaespacial/super-compas/tree/ec87be1579e21763e6f282127c21116dfb5e3189) | 23 de diciembre de 2026 | Once contra once en cancha grande, figuras realistas y cuatro niveles de dificultad |
 
 ## Para quien quiera tocar el código
