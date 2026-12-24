@@ -12,7 +12,7 @@ let bad=0; const ok=(c,t,x)=>{ if(!c) bad++; console.log((c?'  ok   ':'  FAIL ')
   console.log('1. Two thumbs at once');
   let [c,p]=await open(dev('Pixel 7')); await start(p); ok(await sc(p)==='MATCH','four taps from opening the link to playing');
   const cdp=await c.newCDPSession(p), T=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id])=>({x,y,id}))});
-  await p.waitForTimeout(2700); const vp=p.viewportSize(), box=id=>ev(p,i=>{ const r=document.getElementById(i).getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width}; },id);
+  await p.waitForFunction(()=>M.phase==='play',null,{timeout:15000}); const vp=p.viewportSize(), box=id=>ev(p,i=>{ const r=document.getElementById(i).getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width}; },id);
   const wh=await box('wheel'), A=await box('bA'), B=await box('bB');
   for(const [n,dx,dy] of [['right',1,0],['left',-1,0],['down',0,1],['up',0,-1]]){
     await ev(p,()=>{ const q=M.control; q.x=CX; q.y=CY; ball.to=null; q.vx=q.vy=0; q.slide=q.charge=q.down=0; ball.owner=q; ball.last=q; for(const r of M.away.list) if(r.role!=='GK'){ r.x=PITCH.x0+5; r.y=PITCH.y1-30; } window.p0=[ax(q.y),SY(q.x)+cam.y]; window.me=q; });

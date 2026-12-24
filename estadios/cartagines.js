@@ -8,7 +8,7 @@ estadio({
   franja: 1,                                      // la gradería queda lejos de la cancha: se pensó como estadio olímpico
 
   gradas: [                                       // Sombra
-    { desde: 6, hasta: 78, pisos: [3, 4], techo: true, palcos: [28, 56],
+    { desde: 6, hasta: 78, pisos: [3, 4, 'palcos'], techo: true, palcos: [28, 56],
       letreros: ['ESTADIO FELLO MEZA', 'CARTAGINÉS'], muro: 'CARTAGINÉS' },
   ],
   cabeceras: [
