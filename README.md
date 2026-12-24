@@ -33,6 +33,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/rules.js` | Sesenta partidos en busca de reglas rotas |
 | `node pruebas/soak.js` | Partidos sin parar, por si algo se traba |
 | `node pruebas/bots.js` | La dificultad, con tres jugadores simulados |
+| `node pruebas/empates.js` | Los empates: qué partidos se definen, el tiempo extra y los penales |
 | `node pruebas/piernas.js` | Que el pie de apoyo se quede donde pisó |
 | `node pruebas/kits.js` | Que en los noventa cruces, en las dos canchas, se distingan los dos equipos y sus porteros, también en el mapa |
 | `node pruebas/estadios.js` | Que las fichas estén bien llenas, que la gradería se mueva con la cancha y que cada partido se juegue donde el local |

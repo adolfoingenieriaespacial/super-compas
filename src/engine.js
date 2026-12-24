@@ -3,6 +3,9 @@ let halfLen=90;              // seconds per half
 const PERIODS=[30,60,90,120,180];
 const DIFFS=['Fácil','Normal','Difícil','Experto'];
 let diff=1;
+let tie=1;                   // a drawn friendly: 1, extra time and penalties; 0, it stays a draw
+const MINUTES=[[0,45],[45,45],[90,15],[105,15]];            // the periods of a match: the minute each one starts at and how many it lasts. The last two are extra time
+const periodLen=()=>M.half<3?halfLen:Math.max(20,halfLen/3);                         // and the seconds it takes to play it
 /* How the other team plays at each level. In between, everything is a blend, so a cup can climb in small steps.
    speed: how fast they run    tackle: how often they win a duel    think: seconds between decisions
    wild: how far off their shots go    read: how soon they see a pass and cut it out    mark: how close they stay to your players
@@ -75,10 +78,10 @@ function slotPos(p){
   const x=CX+(fx-0.5)*Wd*(att?0.96:0.66)+(ball.x-CX)*(att?0.16:0.42);
   return {x:clamp(x,PITCH.x0+22,PITCH.x1-22), y:p.dir<0?PITCH.y1-fy*L:PITCH.y0+fy*L};
 }
-function newMatch(home, away, knockout, level, demo, step, host){          // host: whose ground it is, the user's unless he is the visitor
+function newMatch(home, away, knockout, level, demo, step, host){          // knockout: a draw has to be settled; host: whose ground it is, the user's unless he is the visitor
   M={host:host||home, ground:groundOf(host||home), home:makeSide(home,-1,true), away:makeSide(away,1,false),
      score:[0,0], clock:0, half:1, knockout:!!knockout, lv:levelAt(level+(step||0)),
-     phase:'kickoff', pt:2.4, golden:false, over:false, dead:null, box:0, idle:0, demo:!!demo, scorer:null, has:null, mate:null,
+     phase:'kickoff', pt:2.4, over:false, dead:null, box:0, idle:0, demo:!!demo, scorer:null, has:null, mate:null,
      weather:demo?'seca':(Math.random()<0.2?'lluvia':(Math.random()<0.25?'sintética':'seca'))};
   if(M.ground.cesped&&M.weather!=='lluvia') M.weather=M.ground.cesped==='sintetico'?'sintética':'seca';       // a ground that is known has the turf it has
   if(M.ground.nombre&&!demo){ M.phase='sede'; M.pt=LOOK; }
@@ -586,11 +589,13 @@ function updateMatch(){
   }
   if(M.phase==='half'){
     M.pt-=RT;
-    if(M.pt<=0){ M.half=2; M.clock=0; swapEnds(); resetPositions(M.away);
-      M.phase='kickoff'; M.pt=2.2; sfx.whistle(); show('Segundo tiempo', 'Ahora atacás hacia la '+attackWord(), 2.2); }
+    if(M.pt<=0){
+      if(M.half===4){ startPens(); return; }
+      M.half++; M.clock=0; swapEnds(); resetPositions(M.half%2?M.home:M.away);
+      M.phase='kickoff'; M.pt=2.2; sfx.whistle(); show(['Segundo tiempo','Tiempo extra','Segundo tiempo extra'][M.half-2], 'Ahora atacás hacia la '+attackWord(), 2.2); }
     return;
   }
-  if(M.phase==='ft'){ M.pt-=RT; if(M.pt<=0) endMatch(); return; }
+  if(M.phase==='ft'){ M.pt-=RT; if(M.pt<=0) finishMatch(M.score[0]>M.score[1]); return; }
   if(M.phase==='pens'){ updatePens(); return; }
 
   if(M.box>0 && (!M.kicker || ball.owner!==M.kicker)){ M.box-=DT; M.kicker=null; }        // they wait in front of the goal until the corner is taken
@@ -630,11 +635,12 @@ function updateMatch(){
 
   if(M.phase!=='play') return;
   M.clock+=RT;
-  if(M.clock>=halfLen){
-    if(M.half===1){ M.phase='half'; M.pt=2.4; show('Medio tiempo', '', 2.4); sfx.whistle(); }
-    else { M.phase='ft'; M.pt=2.4; show(M.golden?'Fin del tiempo extra':'Final del partido', '', 2.4); sfx.whistle(); }
+  if(M.clock>=periodLen()){                              // a draw that has to be settled goes on: extra time, all of it, and then penalties
+    const level=M.score[0]===M.score[1], on=M.half%2===1||(M.knockout&&level);
+    M.phase=on?'half':'ft'; M.pt=2.4; sfx.whistle();
+    if(!on) show('Final del partido','',2.4); else if(M.half%2) show(M.half===1?'Medio tiempo':'Cambio de lado','',2.4);
+    else show('Empate '+M.score.join(' a '),M.half===2?'Se juega tiempo extra':'Se define en penales',2.4);
   }
-  if(M.golden && M.score[0]!==M.score[1]){ M.phase='ft'; M.pt=2.2; }
 }
 const LOOK=4.2;                                          // seconds of opening shot
 function openingShot(){                                  // along the stand to the middle, and then down to the pitch
@@ -645,18 +651,6 @@ function cameraUpdate(){                                 // follows the ball, an
   const f=M.phase==='goal'&&M.pt<=2.2?M.hero:ball, o=ball.owner, ahead=M.phase!=='play'||!o||o.role==='GK'?0:-o.dir*W*0.13;
   cam.x=lerp(cam.x, camClamp(ax(f.y)+ahead-(o||M.phase!=='play'?0:ball.vy*0.2*KX)), 0.09);
   cam.y=lerp(cam.y, camClampY(f.x), 0.09);
-}
-function endMatch(){
-  if(M.score[0]===M.score[1] && M.knockout){
-    if(M.golden){ startPens(); return; }
-    M.phase='choice'; go('CHOICE');              // the player says how to settle it
-    return;
-  }
-  finishMatch(M.score[0]>M.score[1]);
-}
-function extraTime(){
-  M.golden=true; M.half=3; M.clock=0; resetPositions(M.home);
-  M.phase='kickoff'; M.pt=2.2; show('Tiempo extra','El que mete gol, gana',2.2);
 }
 function finishMatch(won){
   M.over=true; M.won=won;
@@ -717,10 +711,9 @@ function updatePens(){
     if(at(PEN_KICK+PEN_FLY)){ (penUserKicks()?pens.a:pens.b).push(pens.res); pens.res?sfx.goal():sfx.save(); }
     pens.anim+=DT;
     if(pens.t<=0){
-      pens.turn++;
       const w=penSettled();
-      if(w!==null){ pens.done=true; pens.winner=w; pens.t=2.4; return; }
-      pens.phase='ready'; pens.t=1.0;
+      if(w!==null){ pens.done=true; pens.winner=w; pens.t=2.4; return; }           // the last kicker and the last keeper stay in the picture
+      pens.turn++; pens.phase='ready'; pens.t=1.0;
     }
     prevShoot=IN.shoot();
   }

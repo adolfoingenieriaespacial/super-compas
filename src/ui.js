@@ -43,7 +43,7 @@ const VIEWS={
     return `<h2>${picking?'Elegí el rival':'Elegí tu equipo'}</h2><div class="teams">${TEAMS.map(t=>
       `<button type="button" data-do="team" data-arg="${t.id}"${picking&&t===userTeam?' disabled':''}>${crest(t,40)}<span><b>${t.short}</b><small>${t.city}</small></span></button>`).join('')}</div>${btn('back','Volver','low back')}`;
   },
-  VS(){ return `<h2>Partido amistoso</h2>${versus(userTeam,oppTeam)}${venue()}${levels()}${btn('kickoff','Jugar','main')}${btn('back','Volver','low back')}`; },
+  VS(){ return `<h2>Partido amistoso</h2>${versus(userTeam,oppTeam)}${venue()}${levels()}${seg('tie','Si empatan',[[1,'Tiempo extra y penales'],[0,'Queda empate']],tie,'lvl two')}${btn('kickoff','Jugar','main')}${btn('back','Volver','low back')}`; },
   CUP(){
     const n=cupGame(), foes=tour.group.concat(tour.semiOpp,tour.finalOpp);
     return `<h2>Copa: partido ${n} de 6</h2><p class="lead">${cupRound()}</p>${versus(userTeam,cupOpponent())}${venue()}
@@ -75,9 +75,8 @@ const VIEWS={
       ${levels()}${seg('mute','Sonido',[[0,'Con sonido'],[1,'Sin sonido']],muted?1:0)}${btn('title','Listo','main back')}`;
   },
   PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${btn('quit','Salir del partido','low',mode==='amistoso'?'':'Este partido no se guarda')}</div>`; },
-  CHOICE(){ return `<div class="card"><h2>Empate ${M.score[0]} a ${M.score[1]}</h2><p class="lead">¿Cómo lo definen?</p>${btn('pens','Penales','main')}${btn('extra','Tiempo extra','','El que mete gol, gana')}</div>`; },
   OVER(){
-    const r=result, p=r.pens?`<p class="lead">Penales: ${r.pens[0]} a ${r.pens[1]}</p>`:'';
+    const r=result, p=r.pens?`<p class="lead">Penales: ${r.pens[0]} a ${r.pens[1]}</p>`:r.extra?'<p class="lead">En tiempo extra</p>':'';
     return `<div class="card${r.champ?' champ':''}">${r.champ?`<div class="cup">${wheelSVG}${crest(userTeam,96)}</div>`:''}<h2>${r.head}</h2>
       <p class="score"><span>${crest(M.home.team,44)}</span><b>${r.score[0]} – ${r.score[1]}</b><span>${crest(M.away.team,44)}</span></p>${p}<p class="lead">${r.sub}</p>${r.buttons.replace('</button>','</button>'+(r.step===undefined?'':r.step===diff?`<p class="fine">Ahora jugás en ${DIFFS[diff]}.</p>`:btn('level',(r.step>diff?'Subir a ':'Bajar a ')+DIFFS[r.step],'low','',String(r.step))))}</div>`;
   }
@@ -99,7 +98,7 @@ function hostTeam(){                       // whose ground: in the league the fi
 }
 function startMatch(){
   const foe=mode==='copa'?cupOpponent():mode==='liga'?ligaRival():oppTeam;
-  newMatch(userTeam, foe, mode==='copa'||(mode==='liga'&&liga.stage!=='regular'), diff, false, mode==='copa'?cupStep():mode==='liga'&&liga.stage!=='regular'?0.3:0, hostTeam());
+  newMatch(userTeam, foe, mode==='amistoso'?tie:mode==='copa'||liga.stage!=='regular', diff, false, mode==='copa'?cupStep():mode==='liga'&&liga.stage!=='regular'?0.3:0, hostTeam());
   prevPass=prevShoot=true;                // the tap that opened the match is not a kick
   $('hT').innerHTML=chip(M.home); $('aT').innerHTML=chip(M.away);
   go('MATCH'); if(M.phase==='sede') show(M.ground.nombre, M.ground.ciudad, 3, 'sede'); else show('Atacás hacia la '+attackWord(), '', 2.4);
@@ -121,7 +120,7 @@ function matchEnded(){
   } else { sub=`${M.home.team.short} contra ${M.away.team.short}`; buttons=btn('kickoff','Revancha','main')+btn('play','Cambiar equipos','low','','amistoso')+home; }
   if(champ) head='¡Campeón!';
   const step=won&&(a-b>=3||champ)&&diff<3?diff+1:!won&&b-a>=2&&diff>0?diff-1:undefined;              // one-sided? offer the next level up or down
-  result={head,sub,buttons,champ,score:[a,b],pens:pk,step}; save(); go('OVER');
+  result={head,sub,buttons,champ,score:[a,b],pens:pk,extra:M.half>2,step}; save(); go('OVER');
 }
 const DO={
   title(){ startDemo(); go('TITLE'); },
@@ -138,11 +137,10 @@ const DO={
   help(){ afterHelp=scene==='PAUSE'?'PAUSE':'title'; go('HELP'); },
   helped(){ seen=true; save(); if(afterHelp==='kickoff') startMatch(); else if(afterHelp==='PAUSE') go('PAUSE'); else DO.title(); },
   opts(){ go('OPTS'); },
-  opt(a){ const [k,v]=a.split(':'); if(k==='half') halfLen=+v; if(k==='diff') diff=+v; if(k==='mute') muted=v==='1'; save(); const y=menu.scrollTop, key=menu.contains(document.activeElement); go(scene); menu.scrollTop=y; if(key){ const b=menu.querySelector(`[data-arg="${a}"]`); if(b) b.focus({preventScroll:true}); } },
+  opt(a){ const [k,v]=a.split(':'); if(k==='half') halfLen=+v; if(k==='diff') diff=+v; if(k==='tie') tie=+v; if(k==='mute') muted=v==='1'; save(); const y=menu.scrollTop, key=menu.contains(document.activeElement); go(scene); menu.scrollTop=y; if(key){ const b=menu.querySelector(`[data-arg="${a}"]`); if(b) b.focus({preventScroll:true}); } },
   level(v){ diff=+v; save(); go('OVER'); },
   sound(){ muted=!muted; save(); go('PAUSE'); },
-  resume(){ go('MATCH'); }, quit(){ DO.title(); },
-  pens(){ startPens(); go('MATCH'); }, extra(){ extraTime(); go('MATCH'); }
+  resume(){ go('MATCH'); }, quit(){ DO.title(); }
 };
 menu.addEventListener('click',e=>{ const b=e.target.closest('[data-do]'); if(b&&!b.disabled){ unlock(); sfx.ui(); DO[b.dataset.do](b.dataset.arg); } });
 function pause(){ if(scene==='MATCH') go('PAUSE'); }
@@ -156,13 +154,13 @@ function show(t,sub,dur,cls){
 }
 function hideMsg(){ msgT=0; toast.hidden=true; }
 const put=(el,v)=>{ if(el.dataset.v!==v){ el.dataset.v=v; el.textContent=v; } };
-function minute(){ const base=M.half===2?45:M.half===3?90:0; return Math.min(base+45,base+Math.floor(M.clock/halfLen*45))+"'"; }
+function minute(){ const [from,n]=MINUTES[M.half-1]; return from+Math.min(n,Math.floor(M.clock/periodLen()*n))+"'"; }
 function refresh(){                       // scoreboard and button names, touched only when they change
   const pk=M.phase==='pens', s=pk?pens.a.filter(Boolean).length+' – '+pens.b.filter(Boolean).length:M.score[0]+' – '+M.score[1];
   put($('hS'),s); put($('hC'),pk?'Penales':minute()); app.classList.toggle('pens',pk);
   if(pk){
     const aim=pens.phase==='aim'; app.classList.toggle('aim',aim);
-    put($('ask'),aim?(penUserKicks()?'Te toca patear. ¿A qué lado?':'Te toca atajar. ¿A qué lado te tirás?'):pens.phase==='anim'&&pens.anim>PEN_KICK+PEN_FLY?(pens.res?'¡Gol!':pens.kdir===pens.dir?'¡Atajada!':'¡Al palo!'):pens.done?'¡Pasa '+(pens.winner?M.away:M.home).team.short+'!':'');
+    put($('ask'),aim?(penUserKicks()?'Te toca patear. ¿A qué lado?':'Te toca atajar. ¿A qué lado te tirás?'):pens.done?'¡Gana '+(pens.winner?M.away:M.home).team.short+'!':pens.phase==='anim'&&pens.anim>PEN_KICK+PEN_FLY?(pens.res?'¡Gol!':pens.kdir===pens.dir?'¡Atajada!':'¡Al palo!'):'');
     const dots=(el,l)=>{ const h=Array.from({length:Math.max(5,pens.a.length)},(_,i)=>'<i'+(l[i]===undefined?'':l[i]?' class="g"':' class="m"')+'></i>').join(''); if(el.dataset.v!==h){ el.dataset.v=h; el.innerHTML=h; } };
     dots($('pa'),pens.a); dots($('pb'),pens.b); return;
   }
@@ -266,14 +264,14 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); 
 /* ---------- 19. SAVED PROGRESS ----------
    Kept on this phone or computer only. Everything works without it. */
 const KEY='super-compas-26';
-const pack=()=>JSON.stringify({v:2,halfLen,diff,muted,seen,tour,liga},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
+const pack=()=>JSON.stringify({v:2,halfLen,diff,tie,muted,seen,tour,liga},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
 function save(){ try{ localStorage.setItem(KEY,pack()); }catch(e){} }
 function load(text){
   try{
     const s=JSON.parse(text,(k,v)=>{ if(v&&v.T){ const t=TEAMS.find(x=>x.id===v.T); if(!t) throw 0; return t; } return v; });
     if(s.v===1){ if(s.halfLen===60) s.halfLen=90; if(s.diff===0) s.diff=1; s.seen=false; }        // the bigger pitch came with new starting values and new controls to explain
     else if(s.v!==2) return;
-    if(PERIODS.includes(s.halfLen)) halfLen=s.halfLen; if(DIFFS[s.diff]) diff=s.diff; muted=!!s.muted; seen=!!s.seen;
+    if(PERIODS.includes(s.halfLen)) halfLen=s.halfLen; if(DIFFS[s.diff]) diff=s.diff; if(s.tie===0) tie=0; muted=!!s.muted; seen=!!s.seen;
     const c=s.tour, l=s.liga;
     if(c&&c.user.kit&&c.group.length===4&&c.semiOpp.kit&&c.finalOpp.kit&&['grupo','semi','final'].includes(c.stage)&&c.idx>=0&&c.idx<=4) tour=c;
     if(l&&l.user.kit&&l.rounds.length===9&&l.round>=0&&l.round<=9&&['regular','semi','final','out','done'].includes(l.stage)&&TEAMS.every(t=>l.table[t.id].t===t)) liga=l;

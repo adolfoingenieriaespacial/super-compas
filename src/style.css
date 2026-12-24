@@ -126,10 +126,10 @@ td:last-child{font-size:22px}
 .pic .a{background:var(--sol)}.pic .b{background:var(--cielo)}.pic .v{background:var(--sol);border-radius:8px;height:36px}
 fieldset{border:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px}
 legend{font-size:21px;margin-bottom:8px}
-.lvl{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}.lvl legend{font-size:18px;margin-bottom:5px}.lvl button{min-height:44px;font-size:clamp(16px,4.5vw,19px);padding:0 2px}
+.lvl{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}.lvl legend{font-size:18px;margin-bottom:5px}.lvl button{min-height:44px;font-size:clamp(16px,4.5vw,19px);padding:0 2px}.two{grid-template-columns:3fr 2fr}.m-vs .bars{margin:12px 0 10px;row-gap:4px}.m-vs .lvl{margin-bottom:6px}
 fieldset button{min-height:52px;border-radius:12px;background:var(--noche);font-size:20px}fieldset button[aria-pressed=true]{background:var(--sol);color:var(--noche)}
 
-#menu.m-pause,#menu.m-choice,#menu.m-over{background:rgba(11,31,85,.8)}
+#menu.m-pause,#menu.m-over{background:rgba(11,31,85,.8)}
 #menu:not(.m-title)>.card{max-width:430px}.card{background:var(--azul);border-radius:20px;padding:20px 18px;box-shadow:0 0 0 4px #fff}
 .score{display:flex;align-items:center;justify-content:center;gap:20px;margin:4px 0 12px}.score>b{font-size:58px;line-height:1;font-variant-numeric:tabular-nums}
 .cup{position:relative;width:min(230px,38vh);margin:0 auto 12px;display:grid;place-items:center}.cup svg{animation:gira 14s linear infinite}.cup .crest{position:absolute}
