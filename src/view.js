@@ -11,7 +11,7 @@ function XA(a,wx){ return (a-cam.x)*kx(wx)+W/2; }
 function SX(wy,wx){ return XA(ax(wy),wx); }
 function SY(wx){ return TOPY+(wx-PITCH.x0)*KY-cam.y; }
 function camClamp(v){ return clamp(v, W*0.5-60, LEN-W*0.5+60); }
-function camClampY(wx){ return clamp((wx-PITCH.x0)*KY+TOPY-TOP-VH*0.56, M&&M.ground?-RISE:0, Math.max(0,TOPY+(ACROSS+34)*KY+8.6-H)); }       // up to the stand, down to the near hoardings
+function camClampY(wx){ return clamp((wx-PITCH.x0)*KY+TOPY-TOP-VH*0.56, -RISE, Math.max(0,TOPY+(ACROSS+34)*KY+8.6-H)); }       // up to the stand, down to the near hoardings
 function onScreen(p){ const x=SX(p.y,p.x), y=SY(p.x); return x>-14&&x<W+14&&y>TOP-4&&y<H+38; }
 function hash(i,j){ const n=Math.sin(i*12.9898+j*78.233)*43758.5453; return n-Math.floor(n); }
 function pt(a,wx){ return [XA(a,wx), SY(wx)]; }
@@ -24,52 +24,24 @@ function quad(pts, fill, stroke, lw){
 }
 function chain(pts,c,lw){ path(pts); ctx.strokeStyle=c; ctx.lineWidth=lw; ctx.stroke(); }
 
-/* --- stand and hoardings: painted at kick-off, in the colours of the two clubs --- */
+/* --- the hoardings --- */
 const SKINS=['#f0c59a','#c98a5e','#e2ab7c','#8d5a3b'];
 const ADS=[['PURA VIDA','#ffffff','#c8202f'],['SÚPER COMPAS','#12307c','#ffc72c'],['¡QUÉ GOLAZO!','#ffc72c','#12307c'],
            ['MEJENGA','#e8542a','#ffffff'],['¡VAMOS!','#ffffff','#12307c'],['BUENA NOTA','#1d7a46','#ffffff']];
-let crowd=null, boards=null;
+let boards=null;
 const ADW=62;
-/* a spectator is 7 cells wide: h hair, s skin, c shirt, w a scarf in the colours of a club */
-const FANS=['..hhh.. ..hss.. ..sss.. .ccccc. ccccccc ccccccc ccccccc', '..hhh.. ..ssh.. ..sss.. .ccccc. ccccccc ccccccc ccccccc',
-            's.hhh.s s.sss.s c.sss.c ccccccc .ccccc. .ccccc. .ccccc.', 'wwwwwww s.hhh.s s.sss.s ccccccc .ccccc. .ccccc. .ccccc.'].map(f=>f.split(' '));
 const HAIR=['#2a1c14','#17120f','#5a3b22','#3c281a','#8c8c90'];
 function paintStadium(){
-  const guest=(M.host===M.home.team?M.away:M.home).team;                 // the public wears the first colours of its club, whatever the players have on
-  if(M.ground) paintGround(M.ground,M.host,guest,M.weather==='lluvia'); else paintCrowd(M.host.kit,guest.kit);
+  paintGround(M.ground,M.host,(M.host===M.home.team?M.away:M.home).team,M.weather==='lluvia');
+}
+function paintBoards(){
   boards=mk(ADS.length*ADW*R,8*R); const c=boards.getContext('2d'); c.scale(R,R);
   c.textAlign='center'; c.textBaseline='middle'; c.font='700 6.6px Compas,sans-serif';
   ADS.forEach((d,i)=>{ c.fillStyle=d[1]; c.fillRect(i*ADW,0,ADW,8); c.fillStyle=d[2]; c.fillText(d[0],i*ADW+ADW/2,4.4);
     c.fillStyle='rgba(0,0,0,.28)'; c.fillRect(i*ADW,7.2,ADW,0.8); c.fillRect((i+1)*ADW-0.6,0,0.6,8); });
 }
-function paintCrowd(a,b){                                 // the stand of a ground without a sheet
-  const w=1480, h=44, rgb=l=>l.map(hex2rgb), of=(l,t)=>l[Math.floor(t*l.length)];
-  const shirts=rgb([a.shirt,a.shirt,a.alt,a.shirt,b.shirt,b.alt,'#e9e4d8','#3c4a6e','#c9b08a','#23305a']), skins=rgb(SKINS), hairs=rgb(HAIR), scarf=rgb([a.shirt,a.alt]);
-  crowd=mk(w,h); const c=crowd.getContext('2d'), im=c.createImageData(w,h), px=im.data;
-  for(let i=0;i<px.length;i+=4){ px[i]=10; px[i+1]=17; px[i+2]=40; px[i+3]=255; }
-  for(let r=0;r<9;r++) for(let x=-3*(r%2),n=0; x<w; n++){       // back rows first, in the shade of the roof
-    const t=hash(n,r+1), y=r*5-1+Math.round(hash(n,r+40)), shirt=of(shirts,hash(n,r+11)), skin=of(skins,hash(n,r+21)), hair=of(hairs,hash(n,r+31));
-    if(t>0.06) FANS[t<0.5?0:t<0.86?1:t<0.95?2:3].forEach((line,j)=>{ for(let i=0;i<7;i++){
-      const k=line[i], X=x+i, Y=y+j; if(k==='.'||X<0||X>=w||Y<0||Y>=h) continue;
-      const col=k==='h'?hair:k==='s'?skin:k==='w'?scarf[(i>>1)&1]:shirt, f=(0.46+0.06*r)*(1.18-i*0.06)*(j>4?0.82:1), o=(Y*w+X)*4;
-      px[o]=col[0]*f; px[o+1]=col[1]*f; px[o+2]=col[2]*f; } });
-    x+=6+Math.round(hash(n,r+7)*2);
-  }
-  c.putImageData(im,0,0);
-}
-function drawBoards(y,par){
-  const w=ADS.length*ADW, off=((cam.x*par)%w+w)%w;
-  for(let x=-off; x<W; x+=w) ctx.drawImage(boards,q(x),q(y),w,8);
-}
-function drawStand(up){
-  if(up>30) return;
-  if(M.ground){
-    const off=cam.x-LEN/2; ctx.drawImage(land,q((W-LANDW)/2-off*FARL),q(GTOP-up),LANDW,GDEEP); ctx.drawImage(stand,q((W-STANDW)/2-off*FARS),q(GTOP-up),STANDW,GDEEP);
-    drawBoards(37.4-up,0.95); return;
-  }
-  ctx.fillStyle='#0a1330'; ctx.fillRect(0,-up,W,40);
-  ctx.drawImage(crowd,q(-cam.x*0.26),q(TOP-up),740,22);
-  drawBoards(37.4-up,0.95);
+function drawBoards(y,x){                                 // x: a point they are fixed to, so that they never slide over the ground
+  if(!boards) paintBoards(); const w=ADS.length*ADW; for(let p=x-Math.ceil(x/w)*w; p<W; p+=w) ctx.drawImage(boards,q(p),q(y),w,8);
 }
 
 /* --- goals: 124 wide and 46 high, so a player reaches three quarters of the bar --- */
@@ -96,9 +68,9 @@ function drawFlag(wy,wx){
 }
 const GRASS=Array.from({length:64},(_,i)=>[hash(i,3)*32,hash(i,8),i%3?1:0]);        // where a tuft sits in its patch, and whether it is in shade
 const TURF={ seca:['#37a24c','#2e9143'], lluvia:['#2b8544','#247539'], 'sintética':['#2a9a72','#238763'], mojada:['#21805f','#1b7053'] };
-const turf=()=>TURF[M.weather==='lluvia'&&M.ground&&M.ground.turf?'mojada':M.weather];
+const turf=()=>TURF[M.weather==='lluvia'&&M.ground.cesped==='sintetico'?'mojada':M.weather];
 function drawPitch(){
-  drawStand(cam.y);
+  drawStand(cam.y,cam.x);
   const xT=PITCH.x0-18, xB=PITCH.x1+34, t=turf(), band=62, white='#f2f7f2';
   ctx.fillStyle=t[1]; ctx.fillRect(0,SY(xT),W,SY(xB)-SY(xT)+1);
   ctx.fillStyle=t[0]; ctx.beginPath();
@@ -117,6 +89,7 @@ function drawPitch(){
     }
   }
   ctx.fillStyle='rgba(0,0,0,.20)'; ctx.fillRect(0,SY(xT),W,2);
+  drawEnds();
   const aMid=ax(CY);
   quad([pt(0,PITCH.x0),pt(LEN,PITCH.x0),pt(LEN,PITCH.x1),pt(0,PITCH.x1)],null,white,1);
   chain([pt(aMid,PITCH.x0),pt(aMid,PITCH.x1)],white,1);
@@ -134,7 +107,7 @@ function drawPitch(){
     drawFlag(gy,PITCH.x0);
   }
   drawGoal(PITCH.y0,1); drawGoal(PITCH.y1,-1);
-  drawBoards(SY(xB)+0.6,1.05);
+  drawBoards(SY(xB)+0.6,W/2-cam.x*kx(xB));
 }
 
 /* ---------- 15. PLAYERS ----------
@@ -307,7 +280,7 @@ function drawRadar(){
 /* --- penalties, seen from behind the kicker --- */
 function drawPenScene(){
   const mine=penUserKicks(), g0=W/2-100, g1=W/2+100, gy=62, gh=62, line=gy+gh;
-  drawStand(M.ground?-22:0);
+  drawStand(-22,LEN/2);
   ctx.fillStyle=turf()[1]; ctx.fillRect(0,45,W,H);
   ctx.fillStyle=turf()[0]; for(let y=45,h=8;y<H;y+=h*2,h*=1.35) ctx.fillRect(0,y,W,h);
   ctx.fillStyle='#f2f7f2'; ctx.fillRect(0,line,W,1.4);

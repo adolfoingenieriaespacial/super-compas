@@ -27,7 +27,7 @@ function versus(a,b){
   return `<div class="versus"><p>${crest(a,74)}<b>${a.short}</b></p><em>contra</em><p>${crest(b,74)}<b>${b.short}</b></p></div>
     <ul class="bars">${row('Ataque','atk')}${row('Defensa','def')}${row('Velocidad','spd')}${row('Técnica','tec')}</ul>`;
 }
-const venue=()=>{ const h=hostTeam(), g=GROUNDS[h.id]; return g?`<p class="lead">${h===userTeam?'En casa':'De visita'}: ${g.name}</p>`:''; };
+const venue=()=>{ const h=hostTeam(), g=groundOf(h); return g.nombre?`<p class="lead">${h===userTeam?'En casa':'De visita'}: ${g.nombre}</p>`:''; };
 const seg=(name,label,list,cur,cls)=>`<fieldset class="${cls||''}"><legend>${label}</legend>${list.map(([v,t])=>`<button type="button" data-do="opt" data-arg="${name}:${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</fieldset>`;
 const levels=()=>seg('diff','Dificultad',DIFFS.map((d,i)=>[i,d]),diff,'lvl');
 const VIEWS={
@@ -102,7 +102,7 @@ function startMatch(){
   newMatch(userTeam, foe, mode==='copa'||(mode==='liga'&&liga.stage!=='regular'), diff, false, mode==='copa'?cupStep():mode==='liga'&&liga.stage!=='regular'?0.3:0, hostTeam());
   prevPass=prevShoot=true;                // the tap that opened the match is not a kick
   $('hT').innerHTML=chip(M.home); $('aT').innerHTML=chip(M.away);
-  go('MATCH'); if(M.phase==='sede') show(M.ground.name, M.ground.city, 3, 'sede'); else show('Atacás hacia la '+attackWord(), '', 2.4);
+  go('MATCH'); if(M.phase==='sede') show(M.ground.nombre, M.ground.ciudad, 3, 'sede'); else show('Atacás hacia la '+attackWord(), '', 2.4);
 }
 const chip=s=>`<i style="background:linear-gradient(90deg,${s.kit.shirt} 62%,${s.kit.alt} 62%)"></i><b>${s.team.id}</b>`;
 const attackWord=()=> M.home.dir<0?'derecha':'izquierda';
@@ -293,7 +293,7 @@ function frame(now){
   draw(); if(s==='MATCH') refresh();
 }
 document.documentElement.lang='es';
-if(document.fonts&&document.fonts.load) document.fonts.load('700 10px Compas').then(()=>{ painted[1]=''; if(M) paintStadium(); }).catch(()=>{});
+if(document.fonts&&document.fonts.load) document.fonts.load('700 10px Compas').then(()=>{ LETTERS.clear(); paintBoards(); }).catch(()=>{});
 {
   let s=null; const hot=window.claude&&window.claude.hot;
   try{ s=localStorage.getItem(KEY); }catch(e){}

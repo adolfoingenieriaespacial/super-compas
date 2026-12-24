@@ -76,11 +76,12 @@ function slotPos(p){
   return {x:clamp(x,PITCH.x0+22,PITCH.x1-22), y:p.dir<0?PITCH.y1-fy*L:PITCH.y0+fy*L};
 }
 function newMatch(home, away, knockout, level, demo, step, host){          // host: whose ground it is, the user's unless he is the visitor
-  M={host:host||home, ground:GROUNDS[(host||home).id]||null, home:makeSide(home,-1,true), away:makeSide(away,1,false),
+  M={host:host||home, ground:groundOf(host||home), home:makeSide(home,-1,true), away:makeSide(away,1,false),
      score:[0,0], clock:0, half:1, knockout:!!knockout, lv:levelAt(level+(step||0)),
-     phase:GROUNDS[(host||home).id]&&!demo?'sede':'kickoff', pt:GROUNDS[(host||home).id]&&!demo?LOOK:2.4, golden:false, over:false, dead:null, box:0, idle:0, demo:!!demo, scorer:null, has:null, mate:null,
+     phase:'kickoff', pt:2.4, golden:false, over:false, dead:null, box:0, idle:0, demo:!!demo, scorer:null, has:null, mate:null,
      weather:demo?'seca':(Math.random()<0.2?'lluvia':(Math.random()<0.25?'sintética':'seca'))};
-  if(M.ground&&M.weather!=='lluvia') M.weather=M.ground.turf||'seca';       // a ground that is known has the turf it has
+  if(M.ground.cesped&&M.weather!=='lluvia') M.weather=M.ground.cesped==='sintetico'?'sintética':'seca';       // a ground that is known has the turf it has
+  if(M.ground.nombre&&!demo){ M.phase='sede'; M.pt=LOOK; }
   players=M.home.list.concat(M.away.list);
   buildPal(M.home); buildPal(M.away);
   const own=M.host===M.home.team?M.home:M.away, guest=other(own);
@@ -94,7 +95,7 @@ function newMatch(home, away, knockout, level, demo, step, host){          // ho
   M.control=M.home.list[1+ACE];
   resetPositions(M.home);
   cam.x=camClamp(ax(ball.y)); cam.y=camClampY(ball.x);
-  pens=null; msgT=0; SPR.clear(); KITS.clear(); paintStadium(); if(M.phase==='sede') openingShot(); else sfx.whistle();
+  pens=null; msgT=0; SPR.clear(); KITS.clear(); if(demo) setTimeout(()=>{ if(M.demo) paintStadium(); },300); else paintStadium(); if(M.phase==='sede') openingShot(); else sfx.whistle();
 }
 function resetPositions(kickSide){
   Object.assign(ball,{x:CX,y:CY,z:0,vx:0,vy:0,vz:0,owner:null,last:null,to:null,age:9,cool:0.3});
@@ -636,9 +637,9 @@ function updateMatch(){
   if(M.golden && M.score[0]!==M.score[1]){ M.phase='ft'; M.pt=2.2; }
 }
 const LOOK=4.2;                                          // seconds of opening shot
-function openingShot(){                                  // from the corner to the middle of the stand, and then down to the pitch
+function openingShot(){                                  // along the stand to the middle, and then down to the pitch
   const t=1-M.pt/LOOK, ease=v=>{ v=clamp(v,0,1); return v*v*(3-2*v); };
-  cam.x=LEN/2-(LEN/2-W/2+60)*0.95*(1-ease(t/0.76)); cam.y=lerp(-SHOT,camClampY(CX),ease((t-0.76)/0.24));
+  cam.x=LEN/2-380*(1-ease(t/0.76)); cam.y=lerp(-SHOT,camClampY(CX),ease((t-0.76)/0.24));
 }
 function cameraUpdate(){                                 // follows the ball, and shows a little more of where the play is going
   const f=M.phase==='goal'&&M.pt<=2.2?M.hero:ball, o=ball.owner, ahead=M.phase!=='play'||!o||o.role==='GK'?0:-o.dir*W*0.13;

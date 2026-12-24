@@ -19,8 +19,9 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 
 ## Para quien quiera tocar el código
 
-`index.html` es el juego completo y lo que se publica. No se edita a mano: lo arma `python3 src/build.py` con los archivos de `src/`. Lo que se sube a la rama `main` queda en línea en cerca de un minuto.
+`index.html` es el juego completo y lo que se publica. No se edita a mano: lo arma `python3 src/build.py` con los archivos de `src/` y de `estadios/`. Lo que se sube a la rama `main` queda en línea en cerca de un minuto.
 
+- `estadios/`: un archivo por estadio, solo con datos. Agregar uno es agregar un archivo, sin tocar nada más: ver [estadios/LEEME.md](estadios/LEEME.md).
 - `src/`: el juego por partes. El número de versión es la línea `const VERSION` de `core.js`.
 - `figuras/`: el futbolista en tres dimensiones del que salen los 499 cuadros, y la posición del pie de apoyo en cada uno. Dentro de esa carpeta, `gcc -O3 -march=native -ffast-math -fopenmp figura.c -o figura -lm` lo compila y `python3 pack.py` escribe `src/sprites.js` en unos diez minutos.
 - `pruebas/`: el juego se prueba solo, con Playwright (`npm install playwright`).
@@ -33,6 +34,6 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/bots.js` | La dificultad, con tres jugadores simulados |
 | `node pruebas/piernas.js` | Que el pie de apoyo se quede donde pisó |
 | `node pruebas/kits.js` | Que en los noventa cruces, en las dos canchas, se distingan los dos equipos y sus porteros, también en el mapa |
-| `node pruebas/estadios.js` | Que cada partido se juegue donde el equipo local y que los estadios no tengan huecos |
+| `node pruebas/estadios.js` | Que las fichas estén bien llenas, que la gradería se mueva con la cancha y que cada partido se juegue donde el local |
 
 Letra: Barlow Condensed, licencia SIL OFL 1.1 (ver `LICENCIA-letra-Barlow-Condensed.txt`).
