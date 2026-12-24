@@ -6,7 +6,7 @@ function roundRobin(list){
     const line=[fixed].concat(rot), pairs=[];
     for(let i=0;i<n/2;i++){
       let a=line[i], b=line[n-1-i];
-      if(r%2===1){ const t=a; a=b; b=t; }
+      if((i?i:r)%2===1){ const t=a; a=b; b=t; }          // the first of the two plays at home: four or five times each club
       pairs.push([a,b]);
     }
     out.push(pairs);

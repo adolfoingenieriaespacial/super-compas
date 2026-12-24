@@ -11,7 +11,7 @@ function XA(a,wx){ return (a-cam.x)*kx(wx)+W/2; }
 function SX(wy,wx){ return XA(ax(wy),wx); }
 function SY(wx){ return TOPY+(wx-PITCH.x0)*KY-cam.y; }
 function camClamp(v){ return clamp(v, W*0.5-60, LEN-W*0.5+60); }
-function camClampY(wx){ return clamp((wx-PITCH.x0)*KY+TOPY-TOP-VH*0.56, 0, Math.max(0,TOPY+(ACROSS+34)*KY+8.6-H)); }       // up to the stand, down to the near hoardings
+function camClampY(wx){ return clamp((wx-PITCH.x0)*KY+TOPY-TOP-VH*0.56, M&&M.ground?-RISE:0, Math.max(0,TOPY+(ACROSS+34)*KY+8.6-H)); }       // up to the stand, down to the near hoardings
 function onScreen(p){ const x=SX(p.y,p.x), y=SY(p.x); return x>-14&&x<W+14&&y>TOP-4&&y<H+38; }
 function hash(i,j){ const n=Math.sin(i*12.9898+j*78.233)*43758.5453; return n-Math.floor(n); }
 function pt(a,wx){ return [XA(a,wx), SY(wx)]; }
@@ -35,9 +35,17 @@ const FANS=['..hhh.. ..hss.. ..sss.. .ccccc. ccccccc ccccccc ccccccc', '..hhh.. 
             's.hhh.s s.sss.s c.sss.c ccccccc .ccccc. .ccccc. .ccccc.', 'wwwwwww s.hhh.s s.sss.s ccccccc .ccccc. .ccccc. .ccccc.'].map(f=>f.split(' '));
 const HAIR=['#2a1c14','#17120f','#5a3b22','#3c281a','#8c8c90'];
 function paintStadium(){
-  const w=1480, h=44, a=M.home.kit, b=M.away.kit, rgb=l=>l.map(hex2rgb), of=(l,t)=>l[Math.floor(t*l.length)];
+  const guest=(M.host===M.home.team?M.away:M.home).team;                 // the public wears the first colours of its club, whatever the players have on
+  if(M.ground) paintGround(M.ground,M.host,guest,M.weather==='lluvia'); else paintCrowd(M.host.kit,guest.kit);
+  boards=mk(ADS.length*ADW*R,8*R); const c=boards.getContext('2d'); c.scale(R,R);
+  c.textAlign='center'; c.textBaseline='middle'; c.font='700 6.6px Compas,sans-serif';
+  ADS.forEach((d,i)=>{ c.fillStyle=d[1]; c.fillRect(i*ADW,0,ADW,8); c.fillStyle=d[2]; c.fillText(d[0],i*ADW+ADW/2,4.4);
+    c.fillStyle='rgba(0,0,0,.28)'; c.fillRect(i*ADW,7.2,ADW,0.8); c.fillRect((i+1)*ADW-0.6,0,0.6,8); });
+}
+function paintCrowd(a,b){                                 // the stand of a ground without a sheet
+  const w=1480, h=44, rgb=l=>l.map(hex2rgb), of=(l,t)=>l[Math.floor(t*l.length)];
   const shirts=rgb([a.shirt,a.shirt,a.alt,a.shirt,b.shirt,b.alt,'#e9e4d8','#3c4a6e','#c9b08a','#23305a']), skins=rgb(SKINS), hairs=rgb(HAIR), scarf=rgb([a.shirt,a.alt]);
-  crowd=mk(w,h); let c=crowd.getContext('2d'); const im=c.createImageData(w,h), px=im.data;
+  crowd=mk(w,h); const c=crowd.getContext('2d'), im=c.createImageData(w,h), px=im.data;
   for(let i=0;i<px.length;i+=4){ px[i]=10; px[i+1]=17; px[i+2]=40; px[i+3]=255; }
   for(let r=0;r<9;r++) for(let x=-3*(r%2),n=0; x<w; n++){       // back rows first, in the shade of the roof
     const t=hash(n,r+1), y=r*5-1+Math.round(hash(n,r+40)), shirt=of(shirts,hash(n,r+11)), skin=of(skins,hash(n,r+21)), hair=of(hairs,hash(n,r+31));
@@ -48,10 +56,6 @@ function paintStadium(){
     x+=6+Math.round(hash(n,r+7)*2);
   }
   c.putImageData(im,0,0);
-  boards=mk(ADS.length*ADW*R,8*R); c=boards.getContext('2d'); c.scale(R,R);
-  c.textAlign='center'; c.textBaseline='middle'; c.font='700 6.6px Compas,sans-serif';
-  ADS.forEach((d,i)=>{ c.fillStyle=d[1]; c.fillRect(i*ADW,0,ADW,8); c.fillStyle=d[2]; c.fillText(d[0],i*ADW+ADW/2,4.4);
-    c.fillStyle='rgba(0,0,0,.28)'; c.fillRect(i*ADW,7.2,ADW,0.8); c.fillRect((i+1)*ADW-0.6,0,0.6,8); });
 }
 function drawBoards(y,par){
   const w=ADS.length*ADW, off=((cam.x*par)%w+w)%w;
@@ -59,6 +63,10 @@ function drawBoards(y,par){
 }
 function drawStand(up){
   if(up>30) return;
+  if(M.ground){
+    const off=cam.x-LEN/2; ctx.drawImage(land,q((W-LANDW)/2-off*FARL),q(GTOP-up),LANDW,GDEEP); ctx.drawImage(stand,q((W-STANDW)/2-off*FARS),q(GTOP-up),STANDW,GDEEP);
+    drawBoards(37.4-up,0.95); return;
+  }
   ctx.fillStyle='#0a1330'; ctx.fillRect(0,-up,W,40);
   ctx.drawImage(crowd,q(-cam.x*0.26),q(TOP-up),740,22);
   drawBoards(37.4-up,0.95);
@@ -87,10 +95,11 @@ function drawFlag(wy,wx){
   ctx.fillStyle='#ffc72c'; ctx.fillRect(x+1,y-15,7,4.5);
 }
 const GRASS=Array.from({length:64},(_,i)=>[hash(i,3)*32,hash(i,8),i%3?1:0]);        // where a tuft sits in its patch, and whether it is in shade
-const TURF={ seca:['#37a24c','#2e9143'], lluvia:['#2b8544','#247539'], 'sintética':['#2a9a72','#238763'] };
+const TURF={ seca:['#37a24c','#2e9143'], lluvia:['#2b8544','#247539'], 'sintética':['#2a9a72','#238763'], mojada:['#21805f','#1b7053'] };
+const turf=()=>TURF[M.weather==='lluvia'&&M.ground&&M.ground.turf?'mojada':M.weather];
 function drawPitch(){
   drawStand(cam.y);
-  const xT=PITCH.x0-18, xB=PITCH.x1+34, t=TURF[M.weather], band=62, white='#f2f7f2';
+  const xT=PITCH.x0-18, xB=PITCH.x1+34, t=turf(), band=62, white='#f2f7f2';
   ctx.fillStyle=t[1]; ctx.fillRect(0,SY(xT),W,SY(xB)-SY(xT)+1);
   ctx.fillStyle=t[0]; ctx.beginPath();
   for(let i=Math.floor((cam.x-W)/band/2)*2; i*band<cam.x+W; i+=2){
@@ -232,7 +241,7 @@ function shadow(x,y,w){ ctx.fillStyle='rgba(4,24,16,.36)'; ctx.beginPath(); ctx.
 /* --- who you are, and who a pass would reach --- */
 function ring(x,y,c){ ctx.strokeStyle=c; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(x,y,11,4.4,0,0,Math.PI*2); ctx.stroke(); }
 function drawMarks(){
-  const p=M.control; if(!p || M.demo || M.phase==='goal') return;
+  const p=M.control; if(!p || M.demo || M.phase==='goal' || M.phase==='sede') return;
   const bx=clamp(SX(p.y,p.x),12,W-12), y=Math.max(TOP+13,SY(p.x)-39)+Math.sin(clock*6)*1.2;
   ctx.font='700 9px Compas,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillStyle='#12307c'; ctx.beginPath(); ctx.moveTo(bx-10,y-11); ctx.lineTo(bx+10,y-11); ctx.lineTo(bx+10,y); ctx.lineTo(bx+4.5,y); ctx.lineTo(bx,y+5); ctx.lineTo(bx-4.5,y); ctx.lineTo(bx-10,y); ctx.closePath(); ctx.fill();
@@ -271,14 +280,14 @@ function drawMatchScene(){
   for(const p of players){ const x=SX(p.y,p.x), y=SY(p.x); if(x>-40&&x<W+40&&y>TOP-6&&y<H+42) { const at=poseOf(p), on=!at[2]&&at[0]<F.stand; ents.push({p, d:p.x, x, y, at, ex:on?p.ex:0, ey:on?p.ey*KY/KX:0}); } }
   for(const e of ents) cast(e.at[0],e.x,e.y,e.at[1],e.at[2],1,e.ex,e.ey);                          // everything lying on the grass first
   if(!held) shadow(bx,by,7/(1+ball.z*0.012));
-  if(!M.demo&&M.control&&M.phase!=='goal') ring(SX(M.control.y,M.control.x),SY(M.control.x),'#ffc72c');
+  if(!M.demo&&M.control&&M.phase!=='goal'&&M.phase!=='sede') ring(SX(M.control.y,M.control.x),SY(M.control.x),'#ffc72c');
   roll((ball3d.y-ball.y)*KX,(ball.x-ball3d.x)*KX); ball3d.x=ball.x; ball3d.y=ball.y;
   let depth=o?o.x+0.5:ball.x, up=ball.z*ZK+BALL_R;
   if(held){ const a=(o.look||0)*Math.PI/4; bx=SX(o.y,o.x)+Math.cos(a)*5; by=SY(o.x)+Math.sin(a)*1.8; up=21.5; depth=o.x+(Math.sin(a)<-0.1?-0.5:0.5); }      // in his hands
   ents.push({d:depth}); ents.sort((a,b)=>a.d-b.d);                                       // far touchline first
   for(const e of ents){ if(!e.p){ ballAt(bx,by-up,BALL_R); continue; } const [f,m,up2]=e.at, p=e.p; stamp(figure(p.side,p.role==='GK',p.num,f,m),f,e.x,e.y-up2,m,1,e.ex,e.ey); }
   if(M.weather==='lluvia') drawRain();
-  drawMarks(); if(!M.demo) drawRadar();
+  drawMarks(); if(!M.demo&&M.phase!=='sede') drawRadar();
 }
 /* --- the whole pitch at a glance, with what you are looking at --- */
 function drawRadar(){
@@ -298,9 +307,9 @@ function drawRadar(){
 /* --- penalties, seen from behind the kicker --- */
 function drawPenScene(){
   const mine=penUserKicks(), g0=W/2-100, g1=W/2+100, gy=62, gh=62, line=gy+gh;
-  drawStand(0);
-  ctx.fillStyle='#2e9143'; ctx.fillRect(0,45,W,H);
-  ctx.fillStyle='#37a24c'; for(let y=45,h=8;y<H;y+=h*2,h*=1.35) ctx.fillRect(0,y,W,h);
+  drawStand(M.ground?-22:0);
+  ctx.fillStyle=turf()[1]; ctx.fillRect(0,45,W,H);
+  ctx.fillStyle=turf()[0]; for(let y=45,h=8;y<H;y+=h*2,h*=1.35) ctx.fillRect(0,y,W,h);
   ctx.fillStyle='#f2f7f2'; ctx.fillRect(0,line,W,1.4);
   ctx.fillStyle='rgba(12,30,60,.42)'; ctx.fillRect(g0,gy,200,gh);
   ctx.beginPath(); for(let x=g0+8;x<g1;x+=8){ ctx.moveTo(x,gy); ctx.lineTo(x,line); } for(let y=gy+8;y<line;y+=8){ ctx.moveTo(g0,y); ctx.lineTo(g1,y); }

@@ -75,24 +75,26 @@ function slotPos(p){
   const x=CX+(fx-0.5)*Wd*(att?0.96:0.66)+(ball.x-CX)*(att?0.16:0.42);
   return {x:clamp(x,PITCH.x0+22,PITCH.x1-22), y:p.dir<0?PITCH.y1-fy*L:PITCH.y0+fy*L};
 }
-function newMatch(home, away, knockout, level, demo, step){
-  M={home:makeSide(home,-1,true), away:makeSide(away,1,false),
+function newMatch(home, away, knockout, level, demo, step, host){          // host: whose ground it is, the user's unless he is the visitor
+  M={host:host||home, ground:GROUNDS[(host||home).id]||null, home:makeSide(home,-1,true), away:makeSide(away,1,false),
      score:[0,0], clock:0, half:1, knockout:!!knockout, lv:levelAt(level+(step||0)),
-     phase:'kickoff', pt:2.4, golden:false, over:false, dead:null, box:0, idle:0, demo:!!demo, scorer:null, has:null, mate:null,
+     phase:GROUNDS[(host||home).id]&&!demo?'sede':'kickoff', pt:GROUNDS[(host||home).id]&&!demo?LOOK:2.4, golden:false, over:false, dead:null, box:0, idle:0, demo:!!demo, scorer:null, has:null, mate:null,
      weather:demo?'seca':(Math.random()<0.2?'lluvia':(Math.random()<0.25?'sintética':'seca'))};
+  if(M.ground&&M.weather!=='lluvia') M.weather=M.ground.turf||'seca';       // a ground that is known has the turf it has
   players=M.home.list.concat(M.away.list);
   buildPal(M.home); buildPal(M.away);
-  if(kitClash(M.home.kit.shirt, M.away.kit.shirt)){        // visitor changes strip
-    const k=M.away.kit, base=M.away.team.kit;
+  const own=M.host===M.home.team?M.home:M.away, guest=other(own);
+  if(kitClash(own.kit.shirt, guest.kit.shirt)){            // visitor changes strip
+    const k=guest.kit, base=guest.team.kit;
     k.shirt=base.alt; k.alt=base.shirt; k.shorts=base.alt; k.num=base.shirt;
-    if(kitClash(k.shirt, M.home.kit.shirt)){ k.shirt='#f2f2f2'; k.alt=base.shirt; k.shorts='#f2f2f2'; k.num=base.shirt; }
+    if(kitClash(k.shirt, own.kit.shirt)){ k.shirt='#f2f2f2'; k.alt=base.shirt; k.shorts='#f2f2f2'; k.num=base.shirt; }
     buildPal(M.home); buildPal(M.away);
   }
   ball={x:CX,y:CY,z:0,vx:0,vy:0,vz:0,owner:null,last:null,to:null,age:9,cool:0,px:CX,py:CY};
   M.control=M.home.list[1+ACE];
   resetPositions(M.home);
   cam.x=camClamp(ax(ball.y)); cam.y=camClampY(ball.x);
-  pens=null; msgT=0; SPR.clear(); KITS.clear(); paintStadium(); sfx.whistle();
+  pens=null; msgT=0; SPR.clear(); KITS.clear(); paintStadium(); if(M.phase==='sede') openingShot(); else sfx.whistle();
 }
 function resetPositions(kickSide){
   Object.assign(ball,{x:CX,y:CY,z:0,vx:0,vy:0,vz:0,owner:null,last:null,to:null,age:9,cool:0.3});
@@ -555,6 +557,12 @@ function updateBall(){
 /* ---------- 12. MATCH UPDATE ---------- */
 function updateMatch(){
   if(msgT>0 && (msgT-=RT)<=0) hideMsg();
+  if(M.phase==='sede'){                                  // first a look at the ground; any button goes on
+    const A=IN.shoot()||IN.pass(); if(A&&!prevShoot) M.pt=0; prevShoot=prevPass=A; M.pt-=RT;
+    for(const p of players) legs(p);
+    if(M.pt>0) openingShot(); else { M.phase='kickoff'; M.pt=1.8; sfx.whistle(); show('Atacás hacia la '+attackWord(),'',2.2); }
+    return;
+  }
   if(M.phase==='kickoff'){
     M.pt-=RT;
     if(M.pt<=0){ M.phase='play'; take(M.kickSide.list[1+ACE]); }
@@ -626,6 +634,11 @@ function updateMatch(){
     else { M.phase='ft'; M.pt=2.4; show(M.golden?'Fin del tiempo extra':'Final del partido', '', 2.4); sfx.whistle(); }
   }
   if(M.golden && M.score[0]!==M.score[1]){ M.phase='ft'; M.pt=2.2; }
+}
+const LOOK=4.2;                                          // seconds of opening shot
+function openingShot(){                                  // from the corner to the middle of the stand, and then down to the pitch
+  const t=1-M.pt/LOOK, ease=v=>{ v=clamp(v,0,1); return v*v*(3-2*v); };
+  cam.x=LEN/2-(LEN/2-W/2+60)*0.95*(1-ease(t/0.76)); cam.y=lerp(-SHOT,camClampY(CX),ease((t-0.76)/0.24));
 }
 function cameraUpdate(){                                 // follows the ball, and shows a little more of where the play is going
   const f=M.phase==='goal'&&M.pt<=2.2?M.hero:ball, o=ball.owner, ahead=M.phase!=='play'||!o||o.role==='GK'?0:-o.dir*W*0.13;

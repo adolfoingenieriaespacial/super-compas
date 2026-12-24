@@ -32,6 +32,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/soak.js` | Partidos sin parar, por si algo se traba |
 | `node pruebas/bots.js` | La dificultad, con tres jugadores simulados |
 | `node pruebas/piernas.js` | Que el pie de apoyo se quede donde pisó |
-| `node pruebas/kits.js` | Que en los noventa cruces se distingan los dos equipos y sus porteros, también en el mapa |
+| `node pruebas/kits.js` | Que en los noventa cruces, en las dos canchas, se distingan los dos equipos y sus porteros, también en el mapa |
+| `node pruebas/estadios.js` | Que cada partido se juegue donde el equipo local y que los estadios no tengan huecos |
 
 Letra: Barlow Condensed, licencia SIL OFL 1.1 (ver `LICENCIA-letra-Barlow-Condensed.txt`).
