@@ -181,7 +181,7 @@ function fit(){
   app.classList.toggle('tall',tall); app.classList.toggle('touch',touchUI);
   const side=!tall&&touchUI&&!home?clamp(w*0.15,96,150):0, below=tall&&!home?(touchUI?200:84):0, nw=tall?256:320;
   const s=home?(tall?w/nw:Math.max(h/208,(w-340)/nw)):Math.min((w-side*2)/nw,(h-hud-below)/208);
-  const nv=tall&&!home?clamp(Math.floor((h-hud-(touchUI?236:84))/s),208,300):208;            // a long phone shows more of the pitch
+  const nv=tall?clamp(Math.floor((h-hud-(home?menu.querySelector('.panel').offsetHeight-px('paddingBottom')-6:touchUI?236:84))/s),208,300):208;            // a long phone shows more of the pitch
   if(cv.width!==nw*R||cv.height!==nv*R){ W=nw; VH=nv; H=TOP+VH; cv.width=W*R; cv.height=VH*R; if(M){ cam.x=camClamp(cam.x); cam.y=camClampY(ball.x); } }
   const cw=Math.floor(nw*s), ch=Math.floor(VH*s); cv.style.width=cw+'px'; cv.style.height=ch+'px'; view.style.width=cw+'px'; view.style.height=ch+'px';
   app.style.setProperty('--k',s.toFixed(3)); app.style.setProperty('--low',(hud+ch+14)+'px');
@@ -260,7 +260,17 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{ keys[e.code]=false; });
 addEventListener('blur',()=>{ releaseAll(); pause(); });
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); else newest(); });
+
+/* An installed game can stay open for days, and a phone may keep an old copy for some minutes. So when it opens, and when you
+   come back to it, it asks for the version that is online and starts again if it is another one: never with a match under way. */
+const between=()=>!['MATCH','PAUSE','HELP'].includes(scene);
+function newest(){
+  if(between()&&location.protocol!=='file:') fetch(location.pathname,{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{
+    const v=(t.match(/const VERSION='(.+?)'/)||[])[1];
+    if(v&&v!==VERSION&&between()&&sessionStorage.getItem('asked')!==v){ sessionStorage.setItem('asked',v); location.reload(); }        // once for each version, whatever the server answers
+  }).catch(()=>{});
+}
 
 /* ---------- 19. SAVED PROGRESS ----------
    Kept on this phone or computer only. Everything works without it. */
@@ -300,4 +310,4 @@ if(document.fonts&&document.fonts.load) document.fonts.load('700 10px Compas').t
   try{ if(hot&&hot.snapshot) hot.snapshot(()=>({save:pack()})); if(!s&&hot&&hot.data) s=hot.data.save; }catch(e){}
   if(s) load(s);
 }
-DO.title(); requestAnimationFrame(frame);
+DO.title(); requestAnimationFrame(frame); newest();

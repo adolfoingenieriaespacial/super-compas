@@ -1,0 +1,17 @@
+{
+  "name": "Súper Compas ’26",
+  "short_name": "Súper Compas",
+  "description": "Fútbol de recreativa con los diez clubes de la primera división de Costa Rica: escogés club, jugás con los dos pulgares y vas por la copa.",
+  "lang": "es-CR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1f55",
+  "theme_color": "#0b1f55",
+  "categories": ["games", "sports"],
+  "icons": [
+    {"src": "icono-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icono-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
