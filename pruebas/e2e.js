@@ -47,11 +47,11 @@ let bad=0; const ok=(c,t,x)=>{ if(!c) bad++; console.log((c?'  ok   ':'  FAIL ')
   await ev(p,()=>{ tour.stage='final'; tour.idx=4; go('CUP'); }); await tap(p,'.main'); await win(); ok(/Campeón/.test(await p.locator('h2').innerText()),'winning the final makes you champion'); await p.screenshot({path:'e_champ.png'}); await tap(p,'text=Terminar'); ok(await sc(p)==='TITLE'&&/Jugar la copa/.test(await p.locator('.main').innerText()),'and a new cup can begin');
 
   console.log('4. League season');
-  await tap(p,'text=Torneo Apertura'); await tap(p,'text=Cartaginés'); await p.screenshot({path:'e_liga.png'}); let games=0;
+  await tap(p,'text=Torneo Apertura'); await tap(p,'#menu >> text=Cartaginés'); await p.screenshot({path:'e_liga.png'}); let games=0;
   while(games++<14){ if(await ev(p,()=>liga.stage==='out'||liga.stage==='done')) break; await tap(p,'.main'); await win(); await tap(p,'text=Ver la tabla'); }
   ok(await ev(p,()=>liga.stage==='done'&&liga.champion===userTeam&&Object.values(liga.table).every(r=>r.pj===9)&&Object.values(liga.table).reduce((s,r)=>s+r.gf-r.gc,0)===0),'nine rounds, semi-final and final; the table adds up',games-1+' matches');
 
-  console.log('5. Friendly'); await tap(p,'text=Volver'); await tap(p,'text=Partido amistoso'); await tap(p,'text=Herediano'); ok(await p.locator('button:disabled').count()===1,'you cannot pick the same club twice'); await tap(p,'text=Alajuelense'); await tap(p,'text=Queda empate'); await tap(p,'.main');
+  console.log('5. Friendly'); await tap(p,'text=Volver'); await tap(p,'text=Partido amistoso'); await tap(p,'#menu >> text=Herediano'); ok(await p.locator('button:disabled').count()===1,'you cannot pick the same club twice'); await tap(p,'#menu >> text=Alajuelense'); await tap(p,'text=Queda empate'); await tap(p,'.main');
   ok(await ev(p,()=>M.home.kit.shirt!==M.away.kit.shirt),'red against red: the visitor changes shirt'); await ev(p,()=>{ M.half=2; M.phase='play'; M.dead=null; M.score=[1,1]; M.clock=halfLen; }); await p.waitForFunction(()=>scene==='OVER',null,{timeout:9000}); ok((await p.locator('h2').innerText())==='Empate','a drawn friendly stays a draw if you say so'); await c.close();
 
   console.log('6. Layout on eight screens');
