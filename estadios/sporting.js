@@ -8,7 +8,7 @@ estadio({
   colores: { grada: '#33373e' },                  // butacas
 
   gradas: [                                       // una sola, con el nombre del club escrito en las butacas
-    { desde: 24, hasta: 64, pisos: [7], escaleras: 10, butacas: 'SPORTING', letreros: ['SPORTING FC'], muro: 'SPORTING FC' },
+    { desde: 24, hasta: 64, pisos: [7], escaleras: 20, butacas: 'SPORTING', letreros: ['SPORTING FC'], muro: 'SPORTING FC' },
   ],
   cabeceras: [{}, { filas: 4, visita: true }],    // Sur, la nueva
   torres: [18, 70],
