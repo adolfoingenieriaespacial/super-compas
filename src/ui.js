@@ -69,7 +69,8 @@ const VIEWS={
       ${row('<i class="w"><svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#bola"/></svg></i>','<b>De primera:</b> apretá antes de que te llegue la bola.')}
       ${row(but('a','Volea','K'),`<b>En el aire:</b> en un centro, ${T?'el botón amarillo':'la K'} dice cómo va a rematar. ${T?'Rueda':'Flecha'} hacia el marco, palomita; hacia atrás, chilena.`)}
       ${row('<i class="n">9</i><i class="n o">7</i>','<b>Número en el borde:</b> un compañero que no se ve. Celeste, está libre; oscuro, marcado.')}
-      ${row('<i class="v">VOS</i>'+STAR,'<b>VOS</b> es tu jugador. <b>La estrella</b> es el mejor de cada equipo: corre más y tira mejor.')}</ul>${btn('helped',afterHelp==='kickoff'?'¡A jugar!':'Entendido','main back')}`;
+      ${row('<i class="v">VOS</i>'+STAR,'<b>VOS</b> es tu jugador. <b>La estrella</b> es el mejor de cada equipo: corre más y tira mejor.')}
+      ${row(but('a','Patear','K'),`<b>Penales:</b> entre más sostenés ${T?'el botón':'la K'}, más fuerte. Al atajar, soltá cuando patee.`)}</ul>${btn('helped',afterHelp==='kickoff'?'¡A jugar!':'Entendido','main back')}`;
   },
   OPTS(){
     return `<h2>Opciones</h2>${seg('half','Duración de cada tiempo',PERIODS.map(s=>[s,Math.floor(s/60)+':'+String(s%60).padStart(2,'0')]),halfLen)}
@@ -166,9 +167,9 @@ function refresh(){                       // scoreboard and button names, touche
   const one=!!(pens&&pens.one), pk=M.phase==='pens', s=pk&&!one?pens.a.filter(Boolean).length+' – '+pens.b.filter(Boolean).length:M.score[0]+' – '+M.score[1];
   put($('hS'),s); put($('hC'),pk&&!one?'Penales':minute()); if(app.classList.contains('pens')!==pk){ app.classList.toggle('pens',pk); fit(); } $('tally').hidden=one;
   if(pk){
-    const aim=pens.phase==='aim'; app.classList.toggle('aim',aim);
-    put($('ask'),aim?(penUserKicks()?'Te toca patear. ¿A qué lado?':'Te toca atajar. ¿A qué lado te tirás?'):pens.done?'¡Gana '+(pens.winner?M.away:M.home).team.short+'!':pens.phase==='anim'&&pens.anim>PEN_KICK+PEN_FLY?(pens.res?'¡Gol!':pens.kdir===pens.dir?'¡Atajada!':'¡Al palo!'):'');
-    const dots=(el,l)=>{ const h=Array.from({length:Math.max(5,pens.a.length)},(_,i)=>'<i'+(l[i]===undefined?'':l[i]?' class="g"':' class="m"')+'></i>').join(''); if(el.dataset.v!==h){ el.dataset.v=h; el.innerHTML=h; } };
+    const mine=penUserKicks(), k=pens.phase==='anim'?pens.anim-PEN.run:-9, end=pens.shot&&k>=pens.shot.T?pens.end:''; put(bA.lastChild,mine?'Patear':'Atajar'); bA.classList.remove('hot','now'); bA.classList.toggle('on',touch.A);
+    put($('ask'),pens.done?'¡Gana '+(pens.winner?M.away:M.home).team.short+'!':end?{gol:'¡Gol!',ataja:'¡Atajada!',palo:'¡Al palo!','travesaño':'¡Al travesaño!',fuera:'¡Afuera!',arriba:'¡Por arriba!'}[end]:pens.phase==='ready'?(mine?'Te toca patear':'Te toca atajar'):k<0.1?(mine?'Apuntá y sostené: entre más, más fuerte':'Sostené, apuntá y soltá cuando patee'):'');
+    const dots=(el,l)=>{ const from=Math.max(0,pens.a.length-5), h=[0,1,2,3,4].map(i=>'<i'+(l[from+i]===undefined?'':l[from+i]?' class="g"':' class="m"')+'></i>').join(''); if(el.dataset.v!==h){ el.dataset.v=h; el.innerHTML=h; } };
     dots($('pa'),pens.a); dots($('pb'),pens.b); return;
   }
   const p=M.control, on=M.phase==='play', has=on&&(ball.owner===p||coming(p)||!!p.act), near=on&&(has||loose(p))&&inShootRange(p), air=on&&(p.act||M.up);
@@ -189,19 +190,19 @@ function fit(){
   const w=app.clientWidth-px('paddingLeft')-px('paddingRight'), h=app.clientHeight-px('paddingTop')-px('paddingBottom'); if(w<=0||h<=0) return;
   const tall=h>w*1.05, home=scene==='TITLE', hud=tall&&!home?56:0;
   app.classList.toggle('tall',tall); app.classList.toggle('touch',touchUI);
-  const side=!tall&&touchUI&&!home?clamp(w*0.15,96,150):0, below=tall&&!home?(touchUI?200:84):0, near=touchUI&&!home&&Math.min(w,h)<600&&!app.classList.contains('pens'), low=near?166:208;
+  const duel=app.classList.contains('pens'), side=!tall&&touchUI&&!home?clamp(w*0.15,96,150):0, below=tall&&!home?(touchUI?200:84):0, near=touchUI&&!home&&Math.min(w,h)<600&&!duel, low=near?166:208;
   const nw=tall?(near?clamp(Math.floor(w*low/(h-hud-below)),204,256):256):near?clamp(Math.floor((w-side*2)*low/h),240,300):320;
   const s=home?(tall?w/nw:Math.max(h/208,(w-340)/nw)):Math.min((w-side*2)/nw,(h-hud-below)/low);
   const nv=tall?clamp(Math.floor((h-hud-(home?menu.querySelector('.panel').offsetHeight-px('paddingBottom')-6:touchUI?236:84))/s),low,300):low;            // a long phone shows more of the pitch
   UI=near?Math.min((w-side*2)/(tall?256:320),(h-hud-below)/208)/s:1;                                             // as big as they would be with the camera in its usual place
   if(cv.width!==nw*R||cv.height!==nv*R){ VIEW=[nw,nv]; cv.width=nw*R; cv.height=nv*R; if(M&&M.phase==='sede') openingShot(); else { zoom(1); if(M){ cam.x=camClamp(cam.x); cam.y=camClampY(ball.x); } } }
   const cw=Math.floor(nw*s), ch=Math.floor(nv*s); cv.style.width=cw+'px'; cv.style.height=ch+'px'; view.style.width=cw+'px'; view.style.height=ch+'px';
-  app.style.setProperty('--k',(s*UI).toFixed(3)); app.style.setProperty('--low',(hud+ch+14)+'px');
+  app.style.setProperty('--k',(s*UI).toFixed(3)); app.style.setProperty('--low',(hud+ch+14)+'px'); app.style.setProperty('--cw',cw+'px'); app.style.setProperty('--ch',ch+'px');
   const at=(el,x,y,d)=>{ el.style.left=x+'px'; el.style.top=y+'px'; el.style.width=el.style.height=d+'px'; };
   if(touchUI){
     let wd, a, b, c;
-    if(tall){ const top=hud+ch, area=h-top; wd=clamp(Math.min(area*0.66,w*0.38),92,190); a=clamp(Math.min(area*0.5,w*0.29),84,132); b=a*0.84;
-      rest={x:Math.max(wd/2+14,w*0.25), y:top+area*0.52}; at(bA,w-a/2-16,h-a/2-Math.max(16,area*0.1),a);
+    if(tall){ const top=hud+ch, area=h-top, room=duel?area-clamp(w*0.051,17,24)*1.15-47:area; wd=clamp(Math.min(area*0.66,w*0.38,room),92,190); a=clamp(Math.min(area*0.5,w*0.29,room),84,132); b=a*0.84;
+      rest={x:Math.max(wd/2+14,w*0.25), y:duel?h-wd/2-Math.max(10,(room-wd)/2):top+area*0.52}; at(bA,w-a/2-(duel?w*0.09:16),duel?rest.y:h-a/2-Math.max(16,area*0.1),a);
       const d=(a+b)/2+8; at(bB,w-a/2-16-d*0.8,h-a/2-Math.max(16,area*0.1)-d*0.6,b); const free=area-a-Math.max(16,area*0.1)-9; c=clamp(a*0.7,58,Math.min(84,free-18)); at(bC,w-c/2-10,top+free-c/2,c); }
     else { const g=(w-cw)/2; wd=clamp(Math.min(g-10,h*0.46),84,180); a=clamp(Math.min(g-16,h*0.33),72,124); b=a*0.86;
       rest={x:Math.max(wd/2+4,g/2), y:h-wd/2-Math.max(14,h*0.1)}; at(bA,w-Math.max(a/2+6,g/2),h-a/2-14,a); at(bB,w-Math.max(a/2+6,g/2),h-a-b/2-24,b); c=clamp(a*0.7,58,80); at(bC,w-Math.max(a/2+6,g/2),h-a-b-c/2-34,c); }
@@ -229,27 +230,32 @@ function steerTo(p){
 function buttons(){ touch.A=touch.B=touch.C=false; for(const k of held.values()) touch[k]=true; bA.classList.toggle('on',touch.A); bB.classList.toggle('on',touch.B); bC.classList.toggle('on',touch.C); }
 function letGo(id){
   if(stick&&stick.id===id){ stick=null; touch.jx=touch.jy=0; knob.style.transform=''; wheel.classList.remove('on'); placeWheel(rest.x,rest.y); }
-  if(held.delete(id)) buttons();
+  if(held.delete(id)) buttons(); if(pens&&!held.size) pens.finger=null;
 }
-function releaseAll(){ if(stick) letGo(stick.id); held.clear(); buttons(); latch.A=latch.B=latch.C=false; for(const k in keys) keys[k]=false; }
+function releaseAll(){ if(stick) letGo(stick.id); held.clear(); if(pens) pens.finger=null; buttons(); latch.A=latch.B=latch.C=false; for(const k in keys) keys[k]=false; }
 ctl.addEventListener('pointerdown',e=>{
-  if(scene!=='MATCH'||M.phase==='pens'||(e.pointerType==='mouse'&&e.button)) return;
+  if(scene!=='MATCH'||(e.pointerType==='mouse'&&e.button)) return;
   if(M.phase==='sede') M.pt=0;             // a touch anywhere goes on to the match
   const p=local(e); try{ ctl.setPointerCapture(e.pointerId); }catch(_){}
+  if(M.phase==='pens' && onGoal(e)){ hold(e); return; }
   if(touchUI&&p.x<p.w/2){ if(!stick){ stick={id:e.pointerId,x:p.x,y:p.y}; wheel.classList.add('on'); placeWheel(p.x,p.y); } return; }
   const far=el=>{ const r=el.getBoundingClientRect(); return Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)/r.width; }, [d,k]=[[far(bA),'A'],[far(bB),'B'],[bC.hidden?9:far(bC),'C']].sort((a,b)=>a[0]-b[0])[0];
   if(d>1.1) return;
   held.set(e.pointerId,k); latch[k]=true; buttons();
 });
-ctl.addEventListener('pointermove',e=>{ if(stick&&stick.id===e.pointerId) steerTo(local(e)); });
+ctl.addEventListener('pointermove',e=>{ if(stick&&stick.id===e.pointerId) steerTo(local(e)); else if(pens&&held.has(e.pointerId)&&pens.finger) onGoal(e); });
 for(const ev of ['pointerup','pointercancel','lostpointercapture']) ctl.addEventListener(ev,e=>letGo(e.pointerId));
 ctl.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});       // no zoom, no magnifier, no swipe-back while playing
 ctl.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{    // in a shoot-out you can tap the goal itself
-  if(scene!=='MATCH'||M.phase!=='pens') return;
-  const r=cv.getBoundingClientRect(), x=((e.clientX-r.left)/r.width-0.5)*W; penPick(x<-33?-1:x>33?1:0);
-});
-$('tri').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&scene==='MATCH') penPick(+b.value); });
+/* In a penalty a finger or the mouse on the goal does both things at once: where it is, he aims; and while it is down, the button is. */
+function onGoal(e){
+  const r=cv.getBoundingClientRect(), x=((e.clientX-r.left)/r.width-0.5)*W, z=62+PEN.bar-TOP-(e.clientY-r.top)/r.height*VH; if(Math.abs(x)>W/2||z>PEN.bar+30||z<-VH) return false;
+  pens.finger={x,z}; return true;
+}
+function hold(e){ held.set(e.pointerId,'A'); latch.A=true; buttons(); }
+cv.addEventListener('pointerdown',e=>{ if(scene==='MATCH'&&M.phase==='pens'&&!e.button&&onGoal(e)){ try{ cv.setPointerCapture(e.pointerId); }catch(_){} hold(e); } });
+cv.addEventListener('pointermove',e=>{ if(pens&&M.phase==='pens'&&(e.pointerType==='mouse'||held.has(e.pointerId))) onGoal(e); });
+for(const ev of ['pointerup','pointercancel','lostpointercapture']) cv.addEventListener(ev,e=>letGo(e.pointerId));
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   const c=e.code, game=c in MOVE||KA.includes(c)||KB.includes(c)||KC.includes(c);
@@ -258,7 +264,7 @@ addEventListener('keydown',e=>{
     if(!game) return;
     e.preventDefault(); if(touchUI){ touchUI=false; fit(); }
     if(!e.repeat){ if(KA.includes(c)) latch.A=true; if(KB.includes(c)) latch.B=true; if(KC.includes(c)) latch.C=true; }
-    keys[c]=true; return;
+    keys[c]=true; if(pens) pens.finger=null; return;
   }
   const all=[...menu.querySelectorAll('button:not([disabled])')], cur=all.indexOf(document.activeElement), main=menu.querySelector('.main')||all[0];
   if(c in MOVE){

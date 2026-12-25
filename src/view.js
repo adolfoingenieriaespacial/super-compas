@@ -128,7 +128,7 @@ function kept(key){ const c=SPR.get(key); if(c){ SPR.delete(key); SPR.set(key,c)
 const ART_CELLS=inflate(Uint8Array.from(atob(ART),c=>c.charCodeAt(0)),ART_SIZE), FR=[];
 (()=>{ let a=FRAMES*4, b=a+CELLS;                       // where each frame starts in the three layers: cells, weave, number
   const s=v=>v>127?v-256:v, shirts=(ART_SIZE-b)/2;
-  for(let i=0;i<FRAMES;i++){ const [x,y,w,h]=ART_CELLS.subarray(i*4,i*4+4); FR.push({x:s(x),y:s(y),w,h,a,b,n:b+shirts}); for(const e=a+w*h;a<e;a++) if((ART_CELLS[a]-1)>>3===2) b++; }
+  for(let i=0;i<FRAMES;i++){ const [x,y,w,h]=ART_CELLS.subarray(i*4,i*4+4); FR.push({x:s(x),y:s(y),w,h,a,b,n:b+shirts}); for(const e=a+w*h;a<e;a++) if(((ART_CELLS[a]&127)-1)>>3===2) b++; }
 })();
 function inflate(src,size){                              // unpacks raw deflate, so that no browser feature is needed for it
   const out=new Uint8Array(size), LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258], LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
@@ -166,16 +166,17 @@ function dress(side, gk, num){                           // one ramp per materia
   const pal=gk?side.gkPal:side.pal, look=LOOKS[(num+(side===M.home?0:3))%LOOKS.length], skin=ramp(look[0]), shirt=ramp(pal.base), alt=ramp(pal.alt), glove=ramp('#f4f6fa');
   return {m:[skin,ramp(look[1]),shirt,ramp(pal.shorts),ramp(pal.socks),ramp(BOOTS[(num+side.team.atk)%BOOTS.length]),alt,gk?shirt:skin,gk?glove:skin,gk?shirt:skin,gk?shirt:alt], alt, num:ramp(pal.num), back:gk?null:backNumber(num), weave:WEAVE[pal.pattern]};
 }
-function figure(side, gk, num, f, flip){                 // a canvas with one pixel per cell
-  const who=(side===M.home?'h':'a')+num, key=who+'/'+f+(flip?'-':'+'); let c=kept(key); if(c) return c;
+function figure(side, gk, num, f, flip, over){           // a canvas with one pixel per cell. over: only what goes in front of the ball in his hands
+  const who=(side===M.home?'h':'a')+num, key=who+'/'+f+(flip?'-':'+')+(over?'!':''); let c=kept(key); if(c) return c;
   let d=KITS.get(who); if(!d) KITS.set(who,d=dress(side,gk,num));
   const {w,h,a,b,n}=FR[f], bit=flip&&d.weave===8?16:d.weave; let k=b, j=n;
   c=mk(w,h); const g=c.getContext('2d'), im=g.createImageData(w,h), px=im.data;
-  for(let i=0;i<w*h;i++){ const v=ART_CELLS[a+i]; if(!v) continue;
+  for(let i=0;i<w*h;i++){ const raw=ART_CELLS[a+i], v=raw&127; if(!v) continue;
     const m=(v-1)>>3; let r=d.m[m];
     if(m===2){ const x=ART_CELLS[k++], s=ART_CELLS[j++]-1; let on=!!(x&bit); if(flip&&bit===4) on=!on;
       if(s>=0&&d.back){ const k2=d.back[flip?s-s%12+11-s%12:s]; if(k2) on=k2===2?2:0; }
       if(on) r=on===2?d.num:d.alt; }
+    if(over&&raw<128) continue;
     const q=r[(v-1)&7], o=(flip?i-i%w+w-1-i%w:i)*4; px[o]=q[0]; px[o+1]=q[1]; px[o+2]=q[2]; px[o+3]=255; }
   g.putImageData(im,0,0); return keep(key,c);
 }
@@ -203,16 +204,27 @@ function facing(p, dx, dy, margin){                       // turns only when the
 const BEATS={over:[-0.17,-0.05,0.1,0.22], nod:[-0.04,0.08], fly:[-0.12,0.05,0.2], volley:[-0.05,0.04,0.14]};        // when each drawing of a finish in the air gives way to the next: 0 is when he hits it
 function poseOf(p){                                       // the frame a player is in, whether it is mirrored, and how high he is off the ground
   const gk=p.role==='GK', won=M.phase==='goal'&&M.scorer===p.side, still=(p.gait===0&&p.kickT<=0)||M.phase==='half'||M.phase==='ft'||M.phase==='choice', a=p.act;
+  if(gk){ const k=keeperPose(p,a,won); if(k) return k; }
   if(a) return [F[a.k]+BEATS[a.k].filter(t=>a.t>=t).length, a.left?1:0, a.up];
-  if(gk&&p.down>0) return [F.dive+(p.dive>0?0:2)+(p.leap>0||p.down>0.5?0:1), p.dir>0?1:0, 0];
   if(p.down>0) return [F.fall+(p.down<0.6?1:0), p.face.y>0?1:0, 0];
   if(p.slide>0){ const [d,m]=facing(p,p.face.x,p.face.y,0.62); return [F.slide+d,m,0]; }
   if(!still){ const [d,m]=viewOf(p.way); return p.kickT>0?[F.kick+d*4+p.f,m,0]:[[0,F.walk,F.jog,F.run][p.gait]+d*STEPS+p.f,m,0]; }
-  if(won&&!gk&&M.pt<PARTY-0.4){                                   // half of them leap with a fist in the air, the rest raise both arms
+  if(won&&M.pt<PARTY-0.4){                                   // half of them leap with a fist in the air, the rest raise both arms
     if(p.num%2){ const t=(clock*1.25+p.num*0.31)%1; return t<0.2?[F.cheer,0,0]:t<0.8?[F.cheer+1,p.num>5?1:0,34*((t-0.2)/0.6)*((0.8-t)/0.6)]:[F.cheer+2,0,0]; }
     return [F.cheer+2+Math.floor(clock*4+p.num)%2,0,0]; }
-  const has=ball.owner===p, [d,m]=gk&&has?facing(p,0,p.dir,0.62):has?facing(p,p.face.x,p.face.y,0.62):facing(p,ball.x-p.x,ball.y-p.y,1.15);      // a man standing still only turns for a good reason
-  return gk&&(has||M.phase==='play'&&dist(p,ball)<700)?[(has?F.hold:F.ready)+Math.min(d,3),m,0]:[F.stand+d,d===2||d===4?p.num%2:m,0];        // not everybody rests on the same leg
+  const [d,m]=ball.owner===p?facing(p,p.face.x,p.face.y,0.62):facing(p,ball.x-p.x,ball.y-p.y,1.15);      // a man standing still only turns for a good reason
+  return [F.stand+d,d===2||d===4?p.num%2:m,0];           // not everybody rests on the same leg
+}
+/* The goalkeeper has drawings of his own for almost everything: his moves, small steps facing the ball, the ball in his arms, and never quite still while he waits. */
+const viewOfKeeper=p=>{ const has=ball.owner===p, [d,m]=facing(p,has?0:ball.x-p.x,has?p.dir:ball.y-p.y,0.62); return d>3?[3,p.dir>0?1:0]:[d,m]; };
+function keeperPose(p, a, won){
+  if(a){ const l=a.t<0?a.on:a.got==='has'?a.has:a.not, t=a.t<0?a.t+(a.drop?0:a.air):a.t-a.air, e=l.find(e=>t<e[1]); return [e?e[0]:a.hit,a.m,a.up]; }
+  if(M.phase==='goal') return won||p.kickT>0||p.gait?null:[F.sad+(M.pt>PARTY-1.5?1:0),p.dir>0?1:0,0];
+  if(M.phase!=='play'||p.kickT>0||p.gait) return null;
+  const has=ball.owner===p, [v,m]=viewOfKeeper(p), far=dist(p,ball), beat=(clock*(far<330?1.7:1.05)+p.dir*0.2)%1;
+  if(p.step==='carry') return [F.carry+Math.floor(p.ph*8)%8,m,0]; if(has) return [F.hold+v*2+(p.hold%0.5<0.25?1:0),m,0];
+  if(p.step==='side') return [F.step+v*6+Math.floor(p.ph*6)%6,m,0]; if(p.step==='back'){ const [w,n]=viewOf(p.look*2); return [F.jog+w*STEPS+Math.floor(p.ph*STEPS)%STEPS,n,0]; }
+  return far>700?null:[F.ready+v*3+(p.hop>0?2:far<330?(beat<0.3?0:1):beat<0.62?0:1),m,0];
 }
 function shadow(x,y,w){ ctx.fillStyle='rgba(4,24,16,.36)'; ctx.beginPath(); ctx.ellipse(x,y,w/2,w*0.19,0,0,Math.PI*2); ctx.fill(); }
 /* --- who you are, and who a pass would reach --- */
@@ -227,6 +239,7 @@ function offMark(o){
   return {x, y, a:Math.atan2(dy,dx), free:nearestOpp(o).d>55};
 }
 function sign(x,y,draw){ ctx.save(); ctx.translate(x,y); ctx.scale(UI,UI); draw(); ctx.restore(); }                  // a mark has the same size on the screen wherever the camera is
+function sight(r,c){ for(const [k,l] of [['#0b1f55',3.4],[c,1.8]]){ ctx.strokeStyle=k; ctx.lineWidth=l; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){ ctx.moveTo(u*(r-1.6),v*(r-1.6)); ctx.lineTo(u*(r+3),v*(r+3)); } ctx.stroke(); } }       // where you aim
 function star(x,y,r){                                      // the best player of each team
   path(Array.from({length:10},(_,i)=>{ const a=i*Math.PI/5-Math.PI/2, k=i%2?r*0.44:r; return [x+Math.cos(a)*k,y+Math.sin(a)*k]; }),true); ctx.lineJoin='round'; ctx.strokeStyle='#0b1f55'; ctx.lineWidth=1.8; ctx.stroke(); ctx.fillStyle='#ffc72c'; ctx.fill(); ctx.lineJoin='miter';
 }
@@ -237,7 +250,7 @@ function drawMarks(){
   if(M.flash>0) ring(SX(p.y,p.x),SY(p.x),'#ffffff',11+M.flash*52);
   if((ball.owner===p||coming(p)||p.act) && inShootRange(p) && M.phase==='play'){                                     // the corner a shot would go to
     const g=goalMouth(p.dir), a=pointing(), keeper=other(p.side).gk, side=a&&Math.abs(a.x)>0.4?Math.sign(a.x):keeper.x>g.x?-1:1, wx=g.x+side*57, x=SX(g.y+p.dir*-8,wx), y=SY(wx)-GH*0.42, r=5.2+Math.sin(clock*9)*0.7;
-    if(x>-8&&x<W+8) sign(x,y,()=>{ for(const [c,l] of [['#0b1f55',3.4],['#ffc72c',1.8]]){ ctx.strokeStyle=c; ctx.lineWidth=l; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){ ctx.moveTo(u*(r-1.6),v*(r-1.6)); ctx.lineTo(u*(r+3),v*(r+3)); } ctx.stroke(); } });
+    if(x>-8&&x<W+8) sign(x,y,()=>sight(r,'#ffc72c'));
   }
   if(p.act) return;                                       // nothing over him while he does it
   ctx.font='700 9px Compas,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -275,16 +288,15 @@ function drawRain(){
 }
 function drawMatchScene(){
   drawPitch();
-  const ents=[], o=ball.owner, held=o&&o.role==='GK'; let bx=SX(ball.y,ball.x), by=SY(ball.x);
+  const ents=[], o=ball.owner, held=o&&o.role==='GK', bx=SX(ball.y,ball.x), by=SY(ball.x);
   for(const p of players){ const x=SX(p.y,p.x), y=SY(p.x); if(x>-40&&x<W+40&&y>TOP-6&&y<H+42) { const at=poseOf(p), on=!at[2]&&at[0]<F.stand; ents.push({p, d:p.x, x, y, at, ex:on?p.ex:0, ey:on?p.ey*KY/KX:0}); } }
   for(const e of ents) cast(e.at[0],e.x,e.y,e.at[1],e.at[2],1,e.ex,e.ey);                          // everything lying on the grass first
   if(!held) shadow(bx,by,7/(1+ball.z*0.012));
   if(!M.demo&&M.control&&M.phase!=='goal'&&M.phase!=='sede') ring(SX(M.control.y,M.control.x),SY(M.control.x),'#ffc72c');
   roll((ball3d.y-ball.y)*KX,(ball.x-ball3d.x)*KX); ball3d.x=ball.x; ball3d.y=ball.y;
-  let depth=o?o.x+0.5:ball.x, up=ball.z*ZK+BALL_R;
-  if(held){ const a=(o.look||0)*Math.PI/4; bx=SX(o.y,o.x)+Math.cos(a)*5; by=SY(o.x)+Math.sin(a)*1.8; up=21.5; depth=o.x+(Math.sin(a)<-0.1?-0.5:0.5); }      // in his hands
-  ents.push({d:depth}); ents.sort((a,b)=>a.d-b.d);                                       // far touchline first
-  for(const e of ents){ if(!e.p){ ballAt(bx,by-up,BALL_R); continue; } const [f,m,up2]=e.at, p=e.p; stamp(figure(p.side,p.role==='GK',p.num,f,m),f,e.x,e.y-up2,m,1,e.ex,e.ey); }
+  if(!held) ents.push({d:o?o.x+0.5:ball.x}); ents.sort((a,b)=>a.d-b.d);                                       // far touchline first
+  for(const e of ents){ if(!e.p){ ballAt(bx,by-ball.z-BALL_R,BALL_R); continue; } const [f,m,up]=e.at, p=e.p, gk=p.role==='GK', h=held&&p===o&&hands(f,m); stamp(figure(p.side,gk,p.num,f,m),f,e.x,e.y-up,m,1,e.ex,e.ey);
+    if(h){ ballAt(e.x-h.y*KX,e.y+h.x*KY-h.z-BALL_R-up,BALL_R); stamp(figure(p.side,gk,p.num,f,m,true),f,e.x,e.y-up,m,1,0,0); } }        // in his hands: the ball over him, and his gloves over the ball
   for(const b of M.bits){ const x=q(SX(b.y,b.x)), y=q(SY(b.x)-b.z); ctx.fillStyle=b.c; ctx.fillRect(x,y,1.25,b.g===0?1.75:1.25); }
   if(M.weather==='lluvia') drawRain();
   drawMarks(); if(!M.demo&&M.phase!=='sede') drawRadar();
@@ -306,35 +318,53 @@ function drawRadar(){
 }
 
 /* --- penalties, seen from behind the kicker --- */
+const BIG_GK=1.5;                                        // the size of the goalkeeper there
+function penMove(x, z){                                  // how he gets with his hands to a point of the goal: the move, where his body is for it, and where exactly the ball would be
+  const d=Math.abs(x), k=d<16||z>=40&&d<34?'':d<36?'lunge':'dive', A=k?MOVES[k](2,1,k==='lunge'?(z<14?0:1):z<13?0:z<34?1:2):MOVES[upright(z/BIG_GK-BALL_R)](2), [a,b,h]=HANDS[A.hit-F.ready].map(v=>v*BIG_GK), m=k&&x>0?1:0;
+  const hz=h-b*KY-3, up=clamp(z-hz,A.up[0]*BIG_GK,A.up[1]*BIG_GK); return {A, m, x:x-a*KX*(m?-1:1), up, at:{x,z:hz+up}};
+}
+function penKeeper(k){                                   // how he is drawn: which drawing, mirrored or not, where, how high, and whether he has the ball
+  const P=pens, T=P.shot?P.shot.T:9, got=P.end==='ataja', d=P.dive||(got?{at:T-0.2,D:0.2}:null), beat=(clock*1.4)%1; if(!d||k<d.at) return {f:F.wide+(P.load>0.15&&!penUserKicks()?2:beat<0.4?0:1), m:0, x:0, up:0};
+  const w=got?P.shot:d, v=penMove(w.x,w.z), A=v.A, there=got?T:d.at+d.D, D=Math.max(0.05,there-d.at), find=(l,t)=>{ const e=l.find(e=>t<e[1]); return e&&e[0]; };
+  if(k<there){ const e=(k-d.at)/D, rise=Math.max(0,v.up-GRAV/2*(there-k)**2*BIG_GK); return {f:find(A.on,(k-there)/D*0.34)||A.hit, m:v.m, x:v.x*e, up:A.drop?v.up*e:rise}; }
+  const t=k-there, air=Math.sqrt(Math.max(0,(A.drop||0)+v.up/BIG_GK)*2/GRAV), has=got&&P.shot.grip; return {f:find(has?A.has:A.not,t-air)||(has?F.hold+4:got?F.cheer+2+Math.floor(clock*4)%2:F.stand+2), m:v.m, x:v.x*(1+0.12*(1-Math.exp(-t*7))), up:t<air?v.up-GRAV/2*t*t*BIG_GK:0, has};
+}
 function drawPenScene(){
-  const mine=penUserKicks(), g0=W/2-100, g1=W/2+100, gy=62, gh=62, line=gy+gh;
+  const mine=penUserKicks(), g0=W/2-PEN.post, g1=W/2+PEN.post, gy=62, line=gy+PEN.bar, P=pens;
   const edge=78, near=1.25; ctx.save(); ctx.imageSmoothingEnabled=true; ctx.translate(W/2,TOP); ctx.scale(near,near); ctx.translate(-W/2,-TOP); drawStand(stand?stand.foot-TOP-(edge-TOP)/near:0,LEN/2); ctx.restore();         // the public at the size that goes with the keeper
   ctx.fillStyle=turf()[1]; ctx.fillRect(0,edge,W,H);
   ctx.fillStyle=turf()[0]; for(let y=edge,h=9;y<H;y+=h*2,h*=1.4) ctx.fillRect(0,y,W,h);
   ctx.fillStyle='rgba(0,0,0,.22)'; ctx.fillRect(0,edge,W,2.5);
   ctx.fillStyle='#f2f7f2'; ctx.fillRect(0,line,W,1.4);
-  ctx.fillStyle='rgba(12,30,60,.42)'; ctx.fillRect(g0,gy,200,gh);
+  ctx.fillStyle='rgba(12,30,60,.42)'; ctx.fillRect(g0,gy,PEN.post*2,PEN.bar);
   ctx.beginPath(); for(let x=g0+8;x<g1;x+=8){ ctx.moveTo(x,gy); ctx.lineTo(x,line); } for(let y=gy+8;y<line;y+=8){ ctx.moveTo(g0,y); ctx.lineTo(g1,y); }
   ctx.strokeStyle='rgba(255,255,255,.38)'; ctx.lineWidth=0.6; ctx.stroke();
-  const zone=d=>W/2+d*66;
-  if(pens.phase==='aim') for(const d of [-1,0,1]){
-    ctx.fillStyle=pens.sel===d?'rgba(255,199,44,.42)':'rgba(255,255,255,.13)'; ctx.fillRect(zone(d)-31,gy+4,62,gh-6);
-  }
+  const anim=P.phase==='anim'||P.done, k=anim?P.anim-PEN.run:-9, b=P.shot, o=b?k-b.T:-1, end=o>=0?P.end:'', sx=W/2, sy=Math.min(H-20,232), G=penKeeper(k); G.x=P.gx=k<-1?G.x:lerp(P.gx||0,G.x,0.6);
+  // the ball: on the spot, on its way, and what becomes of it
+  let bx=sx, by=sy-4, r=5.6, gone=false; const at=b&&(P.end==='ataja'?penMove(b.x,b.z).at:b);
+  if(b){ const u=Math.min(1,k/b.T), ex=W/2+at.x, ey=line-at.z, s=at.x<0?-1:1; bx=lerp(sx,ex,u); by=lerp(sy-4,ey,u)-Math.sin(u*Math.PI)*(3+13*(1-b.p)); r=lerp(5.6,3.6,u);
+    if(end==='gol') by=Math.min(line-3,by+230*o*o);                                                       // it drops off the net
+    else if(end==='fuera'||end==='arriba'){ const f=o/b.T; bx+=(ex-sx)*f; by+=(ey-sy+4)*f*0.6; r=Math.max(1.8,r-3*o); gone=o>0.32; }            // into the public
+    else if(end){ const v=Math.min(o,0.75), hit=end==='ataja'; bx+=s*(hit?95:-62)*v; by=Math.min(line+4+34*v,ey-(end==='travesaño'?70:hit?46:12)*v+190*v*v); r+=1.4*v; }       // off his gloves, or back off the frame
+    roll(0.6*s,-1.4); }
+  const inNet=end==='gol', ballNow=()=>{ if(!gone) ballAt(bx,by,r); };
+  if(inNet) ballNow();
   chain([[g0,line],[g0,gy],[g1,gy],[g1,line]],'#0d1a3a',5); chain([[g0,line],[g0,gy],[g1,gy],[g1,line]],'#ffffff',3.4);
-  const anim=pens.phase==='anim', t=anim?pens.anim-PEN_KICK:-1, k=clamp(t/PEN_FLY,0,1), gkSide=mine?M.away:M.home, kick=mine?M.home:M.away, dive=pens.kdir&&t>0;
-  const kxp=W/2+(dive?pens.kdir*(8+50*k):0), lift=dive?Math.sin(k*Math.PI*0.8)*10:0, kf=dive?F.pen+(k<0.25?0:t<0.62?1:2):F.ready+2, kflip=dive&&pens.kdir>0?1:0;
-  cast(kf,kxp,line+3,kflip,lift,1.5); stamp(figure(gkSide,true,1,kf,kflip),kf,kxp,line+3-lift,kflip,1.5);
-  const sx=W/2, sy=Math.min(H-20,232), run=clamp(pens.anim/PEN_KICK,0,1), px=sx-34+(anim?23*run:0), py=sy+9-(anim?6*run:0);
-  const f=!anim?F.stand+4:t<0?F.run+2*STEPS+Math.floor(pens.anim*27+5)%STEPS:t<0.36?F.kick+2*4+Math.min(3,Math.floor(t/0.09)):F.stand+4;
-  let bx=sx, by=sy-4, r=5.6;
-  if(t>0){ const u=Math.min(1,t/PEN_FLY);
-    const ty=pens.res?gy+gh*(pens.kdir===pens.dir?0.09:0.42):gy+gh*0.5;       // past a keeper who guessed right it goes in over his head
-    const wide=!pens.res&&pens.kdir!==pens.dir, tx=wide?W/2+pens.dir*99:zone(pens.dir);   // the keeper went the other way: it comes back off the frame
-    bx=lerp(sx,tx,u); by=lerp(sy-4,wide&&!pens.dir?gy:ty,u)-Math.sin(u*Math.PI)*10; r=lerp(5.6,3.6,u);
-    if(pens.res && u>=1) by=Math.min(line-3,by+230*(t-PEN_FLY)**2);            // drops off the net
-    if(!pens.res && u>=1){ const o=Math.min(1,(t-PEN_FLY)/0.6); bx+=(pens.dir||0.6)*34*o; by+=34*o; }
-    roll(0.6*(pens.dir||0.3),-1.4); } else shadow(bx+1,sy+1.4,13);
-  cast(f,px,py,0,0,2); if(t<=0.02) ballAt(bx,by,r); stamp(figure(kick,false,pens.one?9:7,f,0),f,px,py,0,2); if(t>0.02) ballAt(bx,by,r);
+  if(k<0&&P.phase!=='ready'&&mine){                       // where you aim, and how far from there it can go
+    const hot=P.load>0.75, c=hot?'#ff8a5c':'#ffc72c', q2=spread(Math.max(0.15,P.load)); ctx.fillStyle=hot?'rgba(255,110,60,.26)':'rgba(255,199,44,.24)'; ctx.strokeStyle=c; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(W/2+P.x,line-P.z,q2,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.translate(W/2+P.x,line-P.z); sight(4.4,c); ctx.restore(); }
+  const gk=mine?M.away:M.home, kick=mine?M.home:M.away, gx=W/2+G.x, gy2=line+3, img=figure(gk,true,1,G.f,G.m);
+  cast(G.f,gx,gy2,G.m,G.up,BIG_GK); stamp(img,G.f,gx,gy2-G.up,G.m,BIG_GK);
+  if(G.has){ const h=HANDS[G.f-F.ready]; if(h){ ballAt(gx+h[0]*KX*BIG_GK*(G.m?-1:1),gy2-G.up+(h[1]*KY-h[2])*BIG_GK,r); stamp(figure(gk,true,1,G.f,G.m,true),G.f,gx,gy2-G.up,G.m,BIG_GK); } }
+  if(!mine&&!P.dive&&P.phase!=='ready'&&k<(b?b.T:9)){     // where your goalkeeper would get to with his gloves
+    const c=reachOf(P.load,P.x,P.z); ctx.fillStyle='rgba(143,211,255,.30)'; ctx.strokeStyle='#8fd3ff'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(W/2+c.x,line-c.z,M.lv.glove,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+  // the kicker: his run-up is one stride, and in the last of it his body turns to where he is going to kick
+  const q2=anim?clamp(P.anim/PEN.run,0,1):0, e=0.35*q2+0.65*q2*q2, px=sx-62+51*e, py=sy+10-7*e, to=k<-0.32||!anim?0:mine?(b||P).x:P.plan.tells?P.plan.x:0, w=2+(to<0?-1:1)*(Math.abs(to)>58?2:Math.abs(to)>24?1:0), won=P.res&&o>0.2;
+  const f=!anim?F.stand+4:k<0?F.jog+w*STEPS+Math.floor(e*STEPS+5)%STEPS:k<0.36?F.kick+w*4+Math.min(3,Math.floor(k/0.09)):won?F.cheer+2+Math.floor(clock*4)%2:end&&!P.res&&o>0.25?F.sad+1:F.stand+4, m2=f===F.sad+1&&at.x<0?1:0;
+  if(k<=0) shadow(bx+1,sy+1.4,13);
+  cast(f,px,py,m2,0,2); if(!inNet&&!G.has) ballNow(); stamp(figure(kick,false,P.one?9:7,f,m2),f,px,py,m2,2);          // the ball is always further away than he is
+  if(mine&&k<0&&P.phase!=='ready'){                       // how hard
+    const x=sx+22, h=44, y=sy-h, v=P.load; ctx.fillStyle='#0b1f55'; ctx.fillRect(x-1.5,y-1.5,10,h+3); ctx.fillStyle='rgba(255,255,255,.22)'; ctx.fillRect(x,y,7,h); ctx.fillStyle=v>0.75?'#ff7a4a':'#ffc72c'; ctx.fillRect(x,y+h*(1-v),7,h*v); }
 }
 function draw(){
   if(!M) return;

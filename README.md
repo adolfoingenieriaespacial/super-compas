@@ -29,7 +29,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 - `estadios/`: un archivo por estadio, solo con datos. Agregar uno es agregar un archivo, sin tocar nada más: ver [estadios/LEEME.md](estadios/LEEME.md).
 - `src/`: el juego por partes. El número de versión es la línea `const VERSION` de `core.js`.
 - `manifest.webmanifest` y los cuatro `icono-*.png`: lo que pide un teléfono para instalar el juego, con su nombre y su ícono. Instalado o no, al abrirlo y al volver a él pregunta cuál versión está en línea y arranca con esa (`newest`, en `ui.js`); si hay un partido a medias, espera.
-- `figuras/`: el futbolista en tres dimensiones del que salen los 540 cuadros, contando los del público, y la posición del pie de apoyo en cada uno. Dentro de esa carpeta, `gcc -O3 -march=native -ffast-math -fopenmp figura.c -o figura -lm` lo compila y `python3 pack.py` escribe `src/sprites.js` en unos diez minutos.
+- `figuras/`: el futbolista en tres dimensiones del que salen los 674 cuadros, contando los del público, con la posición del pie de apoyo en cada paso y la de la bola en cada dibujo del portero que la toca. Dentro de esa carpeta, `gcc -O3 -march=native -ffast-math -fopenmp figura.c -o figura -lm` lo compila y `python3 pack.py` escribe `src/sprites.js` en unos doce minutos.
 - `pruebas/`: el juego se prueba solo, con Playwright (`npm install playwright`).
 
 | Prueba | Qué revisa |
@@ -41,6 +41,8 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/empates.js` | Los empates: qué partidos se definen, el tiempo extra y los penales |
 | `node pruebas/jugabilidad.js` | Las jugadas de primera, el número en el borde, los cinco niveles y que lo guardado con versiones anteriores siga abriendo |
 | `node pruebas/jugadas.js` | El botón «Cambiar», los cuatro remates en el aire, el momento de peligro, la estrella, el penal a media jugada, los goles contados y el público |
+| `node pruebas/portero.js` | El portero: que los guantes y la bola se encuentren en cada parada, que la tenga en las manos hasta soltarla, una jugada para cada tiro y que nunca se quede como estatua |
+| `node pruebas/penales.js` | Los penales: la rueda, el botón, las teclas, el mouse y el dedo sobre el marco, al patear y al atajar; que lo que se ve sea lo que pasa, y qué tan difíciles son en cada nivel |
 | `node pruebas/camara.js` | La cámara: más cerca en el teléfono e igual en la tableta y la computadora, su jugador siempre a la vista, la toma inicial y los penales |
 | `node pruebas/instalar.js` | Que se pueda instalar en un teléfono y que siempre abra la versión que está en línea |
 | `node pruebas/piernas.js` | Que el pie de apoyo se quede donde pisó |

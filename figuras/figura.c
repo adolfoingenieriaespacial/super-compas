@@ -159,12 +159,15 @@ static float setup(void){                                             /* joints 
 #define GH 100
 #define AX 60
 #define AY 86
-#define SS 5
+#ifndef SS
+#define SS 5                                           /* rays in a cell, each way */
+#endif
 int main(int argc,char**argv){
   float CM=argc>1?atof(argv[1]):2.55f; float el=(argc>2?atof(argv[2]):21)*D2R; int dry=argc>3; int n=(int)rd(); fwrite(&n,4,1,stdout);
   static unsigned char mat[GH][GW], pat[GH][GW], num[GH][GW]; static float sh[GH][GW], dep[GH][GW];
   v3 dir=V(0,cosf(el),-sinf(el)), up=V(0,sinf(el),cosf(el)), lt=norm(V(-0.40f,-0.58f,0.86f)), fill=norm(V(0.75f,-0.45f,0.25f));
-  for(int f=0;f<n;f++){ float z0=setup(); fwrite(&z0,4,1,stdout); if(dry){ for(int i=0;i<2;i++){ leg*g=&B.L[i]; float o[7]={g->ball.x,g->ball.y,g->ball.z,g->heel.x,g->heel.z,g->toe.x,g->toe.z}; fwrite(o,4,7,stdout); } continue; } v3 cen=mad(B.P,V(0,0,1),4);
+  for(int f=0;f<n;f++){ float z0=setup(); fwrite(&z0,4,1,stdout); if(dry){ for(int i=0;i<2;i++){ leg*g=&B.L[i]; float o[7]={g->ball.x,g->ball.y,g->ball.z,g->heel.x,g->heel.z,g->toe.x,g->toe.z}; fwrite(o,4,7,stdout); }
+    for(int i=0;i<2;i++){ arm*m=&B.M[i]; float o[6]={m->ha.x,m->ha.y,m->ha.z,m->e.x,m->e.y,m->e.z}; fwrite(o,4,6,stdout); } continue; } v3 cen=mad(B.P,V(0,0,1),4);
     #pragma omp parallel for schedule(dynamic,2)
     for(int y=0;y<GH;y++) for(int x=0;x<GW;x++){
       int cnt[NM]={0}, tot=0; float sum[NM]={0}, dsum=0; v3 pa=V(0,0,0); int pm=0; float dmin=1e9f;

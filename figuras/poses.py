@@ -42,7 +42,7 @@ def gait(yaw,t,z,G,gk=0):
 def dry(poses):
     txt=f"{len(poses)}\n"+"\n".join(" ".join(f"{v:.3f}" for v in p) for p in poses)
     raw=subprocess.run([HERE+"/figura","2.55","21","dry"],input=txt.encode(),stdout=subprocess.PIPE,check=True).stdout
-    return np.frombuffer(raw,np.float32,len(poses)*15,4).reshape(-1,15)       # height of the hips; then, for the left and the right foot: ball x, y, z, heel x, z, toe x, z
+    return np.frombuffer(raw,np.float32,len(poses)*27,4).reshape(-1,27)       # height of the hips; for the left and the right foot: ball x, y, z, heel x, z, toe x, z; and for each hand: where it is and which way the forearm points
 def height(t,G):                                       # hips: carried by the leg on the ground, then a short parabola
     s=t%0.5; off=G["off"]
     if s<=off: return float(dry([gait(0,t,-1,G)])[0][0])
@@ -90,19 +90,6 @@ def cheer(yaw,k):
     if k==2:                                           # both arms to the sky
         return pose(yaw,0,(0,0,-1),(0,0,2),(-8,0,0),(-20,0,0),(8,12,12,14,6,0),(8,12,12,14,6,0),(150,34,0,22),(150,34,0,22),0,60)
     return pose(yaw,0,(0,0,-1),(5,0,8),(4,0,0),(-14,0,0),(24,14,14,42,16,0),(24,14,14,42,16,0),(118,48,0,48),(118,48,0,48),0,200)
-def ready(yaw):                                        # goalkeeper on his toes
-    return pose(yaw,0,(0,0,-1),(0,0,18),(28,0,0),(-14,0,0),(50,16,18,62,16,0),(50,16,18,62,16,0),(22,40,14,46),(22,40,14,46),0,30,1)
-def hold(yaw):                                         # ball hugged to the chest
-    return pose(yaw,0,(0,0,-1),(0,0,4),(8,0,0),(6,0,0),(12,8,10,16,6,0),(4,8,12,12,8,0),(40,10,34,92),(40,10,34,92),0,30,1)
-def dive(side,k,yaw=-90):                              # goalkeeper; side +1 goes to his right
-    s=side
-    if k==0:                                           # push off
-        return pose(yaw,0,(0,-s*34,-1),(0,0,10),(16,0,-s*8),(-8,0,s*14),*((( 60,14,10,84,10,0),(14,30,10,22,-10,-10)) if s>0 else ((14,30,10,22,-10,-10),(60,14,10,84,10,0))),
-                    *(((40,112,0,20),(96,58,0,30)) if s>0 else ((96,58,0,30),(40,112,0,20))),2,50,1)
-    z=62 if k==1 else 20                               # full stretch, high or along the ground
-    return pose(yaw,0,(0,-s*(80 if k==1 else 88),z),(0,0,4),(6,0,-s*6),(-4,0,s*20),*(((34,2,8,58,-26,0),(-4,10,8,16,-34,0)) if s>0 else ((-4,10,8,16,-34,0),(34,2,8,58,-26,0))),
-                *(((24,164,0,10),(38,146,0,16)) if s>0 else ((38,146,0,16),(24,164,0,10))),2,90,1)
-
 # ---- finishing in the air, seen from the side and shooting to the right (the bicycle kick, to the left: his back is to the goal)
 # he heads it (the height of the leap is added by the game): drawn back like a bow, then the forehead through the ball
 def nod(yaw,k):
@@ -129,6 +116,110 @@ def over(yaw,k):
     if k==2: return pose(yaw,0,(-94,0,116),(0,0,8),(20,0,0),(36,0,0),(40,10,6,40,-26,0),(128,6,4,5,-34,0),(-24,78,0,16),(-36,76,0,20),4,160)
     if k==3: return pose(yaw,0,(-90,0,56),(0,0,4),(14,0,0),(30,0,0),(52,10,8,66,-20,0),(112,8,6,26,-30,0),(-52,54,0,24),(-58,52,0,28),3,210)
     return pose(yaw,0,(-86,0,15),(0,0,4),(10,0,0),(22,0,0),(62,14,14,96,-10,0),(38,10,10,58,-14,0),(-30,62,0,40),(-24,60,0,46),1,260)
+
+# ---- the goalkeeper. Every drawing in which he has the ball, or meets it, says where the ball is: in cm, to the right of the screen, away from the camera and up.
+# The arms of those are solved so that his hands are there, one on each side of it
+UP=(0,0,-1)
+def gkp(yaw,root,pel,ch,hd,L,R,l,r,flow=0,ph=30,lift=0): return pose(yaw,lift,root,pel,ch,hd,L,R,l,r,flow,ph,1)
+def face(p,yaw): return [yaw]+list(p[1:])              # the same, turned
+def spot(yaw,b): y=math.radians(yaw); return (b[0]*math.cos(y)-b[1]*math.sin(y),b[0]*math.sin(y)+b[1]*math.cos(y),b[2])           # from his own axes, ahead and to his left, to those of the screen
+def leg_to(out,h,fwd=0):                               # a leg whose ankle ends out cm to the side of the hip, h below it and fwd ahead; the knee bends whatever it has to
+    L=min(85.5,math.sqrt(out*out+h*h+fwd*fwd)); k=math.acos(max(-1,min(1,(L*L-43.5**2-42.5**2)/(2*43.5*42.5)))); a=math.asin(max(-1,min(1,42.5*math.sin(k)/L)))+math.atan2(fwd,h)
+    return (math.degrees(a),math.degrees(math.atan2(out,math.hypot(h,fwd))),8,math.degrees(k),math.degrees(k-a),0)
+def grab(p,ball,span=10,back=(5,0,0),only=None):       # the arms of pose p with the hands on the ball. span: how far to each side of it, or a function of the side; back: how far behind it; only: 0 just the left one, 1 just the right one
+    rng=np.random.default_rng(1); p=list(p); y=math.radians(p[0]); l=np.array([-math.sin(y),math.cos(y),0]); c=np.array(ball,float)-np.array(back,float); at=[c+(span(i) if callable(span) else l*span*i) for i in (1,-1)]
+    best=[np.array(p[26:30],float),np.array(p[30:34],float)]; first=[v.copy() for v in best]; lo=np.array([-90,-55,-60,2]); hi=np.array([185,170,100,140]); size=26.0
+    for _ in range(34):
+        c4=[np.clip(np.vstack([best[i]]+[best[i]+rng.normal(0,size,4) for _ in range(47)]),lo,hi) for i in (0,1)]; d=dry([p[:26]+list(a)+list(b)+p[34:] for a,b in zip(*c4)]); size*=0.86
+        for i in (0,1): best[i]=c4[i][int(np.argmin(((d[:,15+6*i:18+6*i]-at[i])**2).sum(1)+0.004*((c4[i]-first[i])**2).sum(1)))]
+    for i in (0,1):
+        if only is None or only==i: p[26+4*i:30+4*i]=[round(float(v),1) for v in best[i]]
+    return p
+# on his toes: upright, down, and the little hop with which he waits for the shot
+def ready(yaw,k):
+    if k==0: return gkp(yaw,UP,(0,0,8),(15,0,0),(-7,0,0),(26,13,16,34,8,0),(26,13,16,34,8,0),(20,30,12,58),(20,30,12,58))
+    if k==1: return gkp(yaw,UP,(0,0,18),(28,0,0),(-14,0,0),(50,16,18,62,16,0),(50,16,18,62,16,0),(22,40,14,46),(22,40,14,46))
+    return gkp(yaw,UP,(0,0,12),(22,0,0),(-11,0,0),(34,22,18,44,-14,0),(34,22,18,44,-14,0),(26,52,12,40),(26,52,12,40),0,30,5)
+# side steps that never cross, facing the ball. In this order he goes to his right; backwards, to his left
+SIDE_STEP=90                                           # cm of ground in a cycle of six
+def step(yaw,k):
+    t=(k+0.5)/6; h=71
+    def foot(on,lead):                                 # how far it is from the middle of his body, outwards, and how high
+        u=(t-on)%1
+        if u<0.42: return (46-SIDE_STEP*u if lead else 8.2+SIDE_STEP*u), 0
+        v=(u-0.42)/0.58; e=v*v*(3-2*v); return (8.2+37.8*e if lead else 46-37.8*e), 7*math.sin(math.pi*v)
+    (yr,zr),(yl,zl)=foot(0,True),foot(0.5,False); hop=2.2*math.sin(2*math.pi*(2*t-0.42)); sw=5*math.sin(2*math.pi*t)
+    return gkp(yaw,UP,(0,0,14),(24,0,-3),(-12,0,2),leg_to(yl-8.8,h-zl+hop,-2),leg_to(yr-8.8,h-zr+hop,-2),(22+sw,36+sw,12,50),(22-sw,36-sw,12,50),1,30+60*k)
+# straight at him: along the grass, at the waist, at the chest and over his head
+def scoop(k):
+    if k==0: return gkp(0,UP,(0,0,30),(48,0,0),(-26,0,0),(74,12,12,96,18,0),(52,10,8,82,22,0),(60,-3,8,16),(60,-3,8,16))
+    if k==1: return gkp(0,UP,(0,0,48),(82,0,0),(-34,0,0),(116,18,16,130,12,0),(70,10,4,130,30,-20),(86,-6,6,8),(86,-6,6,8),0,60)
+    return gkp(0,UP,(0,0,24),(36,0,0),(2,0,0),(66,12,12,82,14,0),(44,10,8,70,20,0),(44,10,34,96),(44,10,34,96))
+def catch(k):
+    if k==0: return gkp(0,UP,(0,0,24),(38,0,0),(-12,0,0),(54,12,12,64,12,0),(40,10,10,56,14,0),(50,-5,10,22),(50,-5,10,22))
+    return gkp(0,UP,(0,0,8),(8,0,0),(-4,0,0),(24,10,12,32,8,0),(8,8,12,20,12,0),(66,-3,18,32),(66,-3,18,32))
+def high(k):
+    if k==0: return gkp(0,UP,(0,0,18),(20,0,0),(-26,0,0),(58,10,10,78,18,0),(42,10,10,64,20,0),(104,16,10,62),(104,16,10,62))
+    if k==1: return gkp(0,UP,(0,0,-2),(-6,0,0),(-30,0,0),(62,6,6,96,-20,0),(-4,5,6,8,-28,-10),(168,-6,8,10),(168,-6,8,10),2)
+    return gkp(0,UP,(0,0,14),(16,0,0),(-4,0,0),(46,12,12,60,14,0),(34,12,12,52,16,0),(84,0,22,92),(84,0,22,92),1)
+def hold(look): return gkp(0,UP,(0,0,4),(8,0,0),(4,look,0),(12,8,10,16,6,0),(4,8,12,12,8,0),(40,10,34,92),(40,10,34,92))
+# to one side. s: 1 to his right, -1 to his left; near is the limb of that side
+def two(s,near,far): return (far,near) if s>0 else (near,far)
+def side(s,k,yaw):                                     # a step and both hands after it. k: 0 along the grass, 1 at half height
+    if k==0: near,far,ch,hd=(98,30,20,122,14,0),(14,56,8,16,2,0),(66,24),(-26,16)
+    else: near,far,ch,hd=(44,30,16,52,8,0),(6,28,8,12,6,0),(18,20),(-8,14)
+    return gkp(yaw,(0,-s*8,-1),(0,0,16),(ch[0],-s*14,-s*ch[1]),(hd[0],-s*20,s*hd[1]),*two(s,near,far),(60,30,10,20),(60,30,10,20),1,70)
+def dive(s,k,yaw):                                     # 0 push off; 1 2 along the grass, 3 4 at half height, 5 6 to the corner of the bar: on the way and at full stretch; 7 down with it, 8 curled round it
+    def P(roll,z,pit,ch,hd,near,far,an,af,flow=2,ph=90): return gkp(yaw,(pit,-s*roll,z),(0,0,4),(ch[0],s*ch[1],-s*ch[2]),(hd[0],s*hd[1],s*hd[2]),*two(s,near,far),*two(s,an,af),flow,ph)
+    if k==0: return P(32,-1,6,(18,0,10),(-10,-20,14),(62,14,10,86,8,0),(12,34,10,24,-10,-10),(70,40,6,40),(92,14,14,44),1,50)
+    if k==1: return P(62,46,10,(14,0,8),(-8,-10,20),(40,4,8,60,-20,0),(-2,14,8,30,-30,0),(122,14,4,24),(116,-4,14,26))
+    if k==2: return P(86,20,6,(10,0,4),(-6,-6,22),(20,0,8,34,-26,0),(24,16,8,48,-30,0),(148,-2,4,8),(140,2,10,18))
+    if k==3: return P(54,74,4,(10,0,8),(-8,-8,18),(12,2,8,30,-32,0),(48,10,8,78,-22,0),(134,10,4,20),(128,-2,12,22))
+    if k==4: return P(80,66,2,(6,0,4),(-6,-4,20),(-6,0,8,16,-34,0),(34,8,8,64,-26,0),(164,-4,4,8),(158,-6,8,10))
+    if k==5: return P(34,92,0,(4,0,8),(-14,-6,12),(-4,2,8,20,-34,-10),(56,8,8,88,-20,0),(146,6,4,18),(140,-4,12,20))
+    if k==6: return P(56,98,0,(0,0,6),(-14,-4,14),(-10,2,8,14,-36,0),(40,8,8,76,-24,0),(168,-4,4,8),(162,-8,8,8))
+    if k==7: return P(86,20,6,(22,0,2),(-2,0,10),(46,2,8,66,-20,0),(54,12,8,84,-20,0),(72,0,24,84),(66,4,30,88),1)
+    return P(74,20,16,(38,0,0),(22,0,4),(84,2,10,104,-14,0),(76,12,10,108,-14,0),(62,4,30,96),(58,6,32,96),0)
+def rise(s,k,yaw):                                     # and up again, with the ball in the other arm: on his hip and a hand, then on one knee
+    if k==0: return gkp(yaw,(4,-s*34,19),(0,0,6),(24,0,s*10),(-10,0,s*14),*two(s,(82,16,86,104,-20,0),(112,16,4,116,4,0)),*two(s,(-6,34,0,8),(50,8,34,98)),0)
+    return gkp(yaw,(8,0,-1),(0,0,12),(22,0,0),(-4,0,0),*two(s,(18,8,6,112,-20,0),(92,8,10,94,2,0)),*two(s,(44,12,34,96),(44,10,34,94)),0)
+# giving it back: along the ground with the hand, and off his right foot
+def bowl(k):
+    if k==0: return gkp(0,UP,(-14,0,14),(26,-24,0),(-12,20,0),(44,6,8,46,4,0),(-22,8,8,34,-20,0),(46,30,10,36),(-58,8,0,8),1)
+    if k==1: return gkp(0,UP,(8,0,34),(74,14,0),(-42,-10,0),(108,10,10,112,6,0),(-26,8,8,78,-4,-26),(26,48,10,30),(78,0,0,6),2)
+    return gkp(0,UP,(8,0,14),(28,22,0),(-14,-16,0),(56,6,8,60,6,0),(-24,8,8,44,-10,-20),(-14,38,10,34),(112,4,0,16),2)
+def punt(k):
+    if k==0: return gkp(0,UP,(0,0,8),(14,0,0),(4,0,0),(26,6,8,18,10,0),(-24,6,6,30,-22,-10),(58,-2,16,34),(58,-2,16,34),1)
+    if k==1: return gkp(0,UP,(-16,0,6),(6,16,0),(10,-8,0),(6,8,8,22,14,0),(-34,10,8,84,-30,0),(40,58,10,30),(-10,30,0,30),2)
+    if k==2: return gkp(0,UP,(14,0,-10),(4,-16,0),(12,10,0),(-2,8,8,14,10,0),(52,6,6,26,-30,0),(66,46,10,30),(-34,40,0,26),2)
+    return gkp(0,(-8,0,-1),(24,0,-20),(8,-22,0),(8,14,0),(-12,8,8,8,-20,-16),(112,4,6,8,-26,0),(74,40,10,30),(-46,48,0,20),3)
+def sad(k):                                            # it went in
+    if k==0: return gkp(0,UP,(0,0,4),(30,0,0),(30,0,0),(4,8,4,104,-34,0),(8,12,4,108,-34,0),(28,14,14,40),(28,14,14,40),0)
+    return gkp(0,UP,(0,0,4),(-4,0,0),(-16,0,0),(6,6,10,10,6,0),(10,10,12,16,8,0),(128,64,0,128),(128,64,0,128),0)
+def wide(k):                                           # waiting for a penalty, facing the kicker: arms wide, down and up again, and gathering himself to fly
+    if k==0: return gkp(-90,UP,(0,0,16),(24,0,0),(-14,0,0),(46,20,18,58,16,0),(46,20,18,58,16,0),(24,46,10,34),(24,46,10,34))
+    if k==1: return gkp(-90,UP,(0,0,8),(14,0,0),(-8,0,0),(26,20,18,34,8,0),(26,20,18,34,8,0),(20,62,8,26),(20,62,8,26))
+    return gkp(-90,UP,(0,0,26),(40,0,0),(-24,0,0),(72,20,18,92,20,0),(72,20,18,92,20,0),(-14,46,8,34),(-14,46,8,34))
+def keeper():                                          # name: the drawings, each with the place of the ball, if there is one
+    D4=(0,-45,-90,45); D3=(0,-45,45); V=lambda s,z=9.0,f=0:(lambda i:np.array([f,0,i*s*z])); o={}          # facing right, towards us, straight at us and away from us
+    turn=lambda ys,l:[(face(p,y),b and spot(y,b)) for y in ys for p,b in l]; got=lambda p,b,**k:(grab(p,b,**k),b); foot=dry([punt(2)])[0]
+    o["ready"]=[(ready(y,k),None) for y in D4 for k in range(3)]; o["step"]=[(step(y,k),None) for y in D4 for k in range(6)]
+    o["scoop"]=turn(D4,[(scoop(0),None),got(scoop(1),(56,0,12)),got(scoop(2),(34,0,92),back=(-6,0,2),span=8)])
+    o["waist"]=turn(D4,[got(catch(0),(52,0,68))]); o["chest"]=turn(D4,[got(catch(1),(50,0,122))])
+    o["high"]=turn(D4,[(high(0),None),got(high(1),(18,0,216),back=(6,0,4)),got(high(2),(32,0,140),back=(-4,0,2),span=9)])
+    hug=grab(hold(0),(29,0,116),back=(-6,0,3),span=8); o["hold"]=turn(D4,[(hug,(29,0,116)),(hug[:12]+[38]+hug[13:],(29,0,116))])
+    def lunge(s,y): return [got(side(s,k,y),spot(y,b),back=(0,0,0),span=V(s)) for k,b in ((0,(36,-64*s,14)),(1,(30,-66*s,96)))]
+    def flight(s,y):
+        l=[(dive(s,k,y),None) for k in range(9)]
+        for k,b in ((2,(14,-110*s,13)),(4,(10,-116*s,78)),(6,(4,-98*s,165))): l[k]=got(dive(s,k,y),spot(y,b),back=(0,0,0),span=V(s))
+        for k,b in ((7,(36,-52*s,14)),(8,(33,-44*s,13))): l[k]=got(dive(s,k,y),spot(y,b),back=(0,0,0),span=V(s,8.5,5))
+        return l
+    def getup(s,y): return [got(rise(s,0,y),spot(y,(26,6*s,44)),only=0 if s>0 else 1,back=(-8,0,2),span=0),got(rise(s,1,y),spot(y,(30,0,84)),back=(-6,0,3),span=8)]
+    o["lunge"]=lunge(1,14)+lunge(-1,-14); o["dive"]=flight(1,22)+flight(-1,-22); o["rise"]=getup(1,22)+getup(-1,-22)
+    run=[(p[:26]+hug[26:34]+p[34:]) for p in (gait(0,k/8,z,JOG,1) for k,z in enumerate(cycle(JOG,8)))]; o["carry"]=[(p,tuple((d[15:18]+d[21:24])/2+np.array((-6,0,3)))) for p,d in zip(run,dry(run))]
+    o["bowl"]=turn(D3,[got(bowl(0),(-58,-26,104),only=1,back=(-6,0,0),span=0),got(bowl(1),(52,-18,15),only=1,back=(7,0,3),span=0),(bowl(2),None)])
+    o["punt"]=turn(D3,[got(punt(0),(52,0,104)),(punt(1),(48,-8,58)),(punt(2),(float(foot[8])+9,float(foot[9]),float(foot[10])+9)),(punt(3),None)]); o["sad"]=[(sad(k),None) for k in (0,1)]
+    o["wide"]=[(wide(k),None) for k in range(3)]; o["flunge"]=lunge(1,-90); o["fdive"]=flight(1,-90); o["frise"]=getup(1,-90); return o          # penalties: facing us, and to his right, which is the left of the screen
 
 # ---- the public. Of those in front of the camera only what shows over the row before them is drawn, so they are standing men cut at the knees and brought down to the height of a seat
 def fan(kind,turn=0):                                  # turn: how far he looks to one side
