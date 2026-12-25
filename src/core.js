@@ -2,11 +2,13 @@
 const $=id=>document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const R=4;                                // canvas pixels per view unit
-const VERSION='5';                        // shown on the title screen; it goes up with every version worth keeping
+const VERSION='6, en prueba';             // shown on the title screen; it goes up with every version worth keeping
 let W=320, VH=208, H=224;                 // the view: 320 by 208 units lying down; 256 wide and taller on an upright phone
 const TOP=16;                             // the view starts at y 16
 const RT=1/60;                            // seconds in one step of the game
-const DT=RT*0.78;                         // legs and ball live a little slower than the clock on the wall: this is how much time passes for them
+const STEP=RT*0.78;                       // legs and ball live a little slower than the clock on the wall: this is how much time passes for them
+let DT=STEP, slow=1;                      // and slower still, for a moment, when there is a goal in the air
+function pace(v){ slow=v; DT=STEP*v; }
 const q=v=>Math.round(v*R)/R;             // snap to a canvas pixel
 const PITCH={x0:60, x1:1000, y0:70, y1:2030};            // 40 by 84 metres: one unit is 4.28 cm
 const CX=(PITCH.x0+PITCH.x1)/2, CY=(PITCH.y0+PITCH.y1)/2;
@@ -33,29 +35,60 @@ function unlock(){                        // phones only allow sound once a fing
   }catch(e){}
 }
 for(const ev of ['pointerup','touchend','click','keydown']) addEventListener(ev,unlock);
-const SOUNDS={                            // [pitch, length, shape, loudness, end pitch, delay]
+const SOUNDS={                            // [pitch, length, shape, loudness, end pitch, delay]. Of noise, the pitch is where it is cut off
   kick:[[190,0.06,'square',0.06,120]], pass:[[140,0.05,'triangle',0.05]], save:[[90,0.12,'sawtooth',0.05,60]],
   whistle:[[1500,0.14,'square',0.04,1700],[1400,0.16,'square',0.04,1600,0.16]],
-  goal:[[440,0.16,'square',0.06],[554,0.16,'square',0.06,0,0.09],[659,0.16,'square',0.06,0,0.18],[880,0.3,'square',0.06,0,0.3]],
+  goal:[[440,0.16,'square',0.04],[554,0.16,'square',0.04,0,0.09],[659,0.16,'square',0.04,0,0.18],[880,0.3,'square',0.04,0,0.3]],
+  shot:[[270,0.11,'triangle',0.24,80],[2600,0.05,'noise',0.3,500]], thud:[[150,0.17,'triangle',0.24,50],[900,0.12,'noise',0.4,160]], fall:[[120,0.15,'triangle',0.12,45],[600,0.14,'noise',0.2,120]],
   post:[[700,0.09,'square',0.05,400]], ui:[[520,0.05,'square',0.04]]
 };
 const sfx={};
 for(const name in SOUNDS) sfx[name]=()=>{
   if(muted||inDemo||!AC||AC.state!=='running') return;
   try{ for(const [f,d,shape,v,f2,at] of SOUNDS[name]){
-    const t=AC.currentTime+(at||0), o=AC.createOscillator(), g=AC.createGain();
-    o.type=shape; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.linearRampToValueAtTime(f2,t+d);
+    const t=AC.currentTime+(at||0), hiss=shape==='noise', o=hiss?AC.createBufferSource():AC.createOscillator(), g=AC.createGain(), k=hiss?AC.createBiquadFilter():o;
+    if(hiss){ o.buffer=murmur(); o.connect(k); } else o.type=shape;
+    k.frequency.setValueAtTime(f,t); if(f2) k.frequency.linearRampToValueAtTime(f2,t+d);
     g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
-    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+0.02);
+    k.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+0.02);
   } }catch(e){}
 };
+/* The public. Thousands of voices at once are noise with the shape of a mouth: two bands, lower for an «uuuh» and higher for a shout.
+   They are always there, get louder when a goal is near, and go quiet as soon as the match is not on the screen. */
+let noiseBuf=null, fans=null, shout=0, mouth=0;            // shout: what is left of it, 0 to 1; mouth: 0 a murmur, 1 «aaah», -1 «uuuh»
+function murmur(){
+  if(noiseBuf) return noiseBuf;
+  const n=AC.sampleRate*4, d=(noiseBuf=AC.createBuffer(1,n,AC.sampleRate)).getChannelData(0), wave=Array.from({length:33},()=>rnd(0.72,1.18)); wave[32]=wave[0];
+  for(let i=0;i<n;i++){ const k=i/n*32, j=Math.floor(k); d[i]=(Math.random()*2-1)*lerp(wave[j],wave[j+1],k-j); }
+  return noiseBuf;
+}
+function crowd(heat, on){                                // called with every picture
+  if(!AC||AC.state!=='running'||(!on&&!fans)) return;
+  try{
+    if(!fans){ const s=AC.createBufferSource(), g=AC.createGain(), far=AC.createBiquadFilter(); s.buffer=murmur(); s.loop=true; g.gain.value=0; far.frequency.value=2100; g.connect(far); far.connect(AC.destination);
+      const band=(f,q,v)=>{ const b=AC.createBiquadFilter(), a=AC.createGain(); b.type='bandpass'; b.frequency.value=f; b.Q.value=q; a.gain.value=v; s.connect(b); b.connect(a); a.connect(g); return b.frequency; };
+      fans={g:g.gain, low:band(430,1.1,1), high:band(980,1.6,0.6)}; band(2600,0.8,0.05); s.start(); }
+    shout*=0.988; if(shout<0.02) mouth=0; const t=AC.currentTime, up=Math.max(0,mouth), v=on?0.035+heat*0.075+shout*0.3:0;
+    fans.g.setTargetAtTime(v,t,on?0.09:0.04); fans.low.setTargetAtTime(430+heat*70+(up*270+Math.min(0,mouth)*120)*shout,t,0.08); fans.high.setTargetAtTime(980+heat*120+(up*330+Math.min(0,mouth)*260)*shout,t,0.08);
+  }catch(e){}
+}
+function roar(v, m){ if(!inDemo&&v>shout){ shout=v; mouth=m; } }
+function chant(v){                                       // and over the noise, some of them can be made out: «¡gooool!»
+  if(muted||inDemo||!AC||AC.state!=='running') return;
+  try{ const t=AC.currentTime+0.12, out=AC.createGain(); out.gain.setValueAtTime(0,t); out.gain.linearRampToValueAtTime(v,t+0.25); out.gain.setValueAtTime(v,t+1.3); out.gain.linearRampToValueAtTime(0,t+2.7); out.connect(AC.destination);
+    const mouths=[[480,5,1],[860,6,0.55]].map(([f,q,k])=>{ const b=AC.createBiquadFilter(), a=AC.createGain(); b.type='bandpass'; b.frequency.value=f; b.Q.value=q; a.gain.value=k; b.connect(a); a.connect(out); return b; });
+    for(let i=0;i<9;i++){ const o=AC.createOscillator(), f=[146,164,196,220,247][i%5]*rnd(0.975,1.025), at=t+rnd(0,0.14); o.type='sawtooth'; o.frequency.setValueAtTime(f*0.86,at); o.frequency.linearRampToValueAtTime(f,at+0.22); o.frequency.setValueAtTime(f,t+1.5); o.frequency.linearRampToValueAtTime(f*0.8,t+2.7); for(const m of mouths) o.connect(m); o.start(at); o.stop(t+2.8); }
+  }catch(e){}
+}
+const gasp=()=>roar(0.5,-1);
+function buzz(ms){ if(!muted&&!inDemo&&touchUI&&navigator.vibrate) try{ navigator.vibrate(ms); }catch(e){} }           // phones that can
 
 /* ---------- 4. INPUT ----------
    A press is latched until the next game step, so a quick tap is never lost on a slow phone. */
-const keys={}, touch={jx:0, jy:0, A:false, B:false}, latch={A:false, B:false};
-const KA=['KeyK','KeyX','Enter'], KB=['KeyJ','KeyZ','Space'];
+const keys={}, touch={jx:0, jy:0, A:false, B:false, C:false}, latch={A:false, B:false, C:false};
+const KA=['KeyK','KeyX','Enter'], KB=['KeyJ','KeyZ','Space'], KC=['KeyL','KeyC'];
 const MOVE={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]};
-const IN={ shoot:()=> latch.A||touch.A||KA.some(k=>keys[k]), pass:()=> latch.B||touch.B||KB.some(k=>keys[k]) };
+const IN={ shoot:()=> latch.A||touch.A||KA.some(k=>keys[k]), pass:()=> latch.B||touch.B||KB.some(k=>keys[k]), change:()=> latch.C||touch.C||KC.some(k=>keys[k]) };
 function axis(){
   let mx=touch.jx, my=touch.jy;
   for(const k in MOVE) if(keys[k]){ mx+=MOVE[k][0]; my+=MOVE[k][1]; }

@@ -7,7 +7,8 @@ SETS=[("run",moving(RUN)), ("jog",moving(JOG)), ("walk",moving(WALK)), ("kick",[
       ("slide",[slide(y) for y in D]), ("fall",[fall(0,0),fall(0,1)]), ("cheer",[cheer(-90,k) for k in range(4)]),
       ("ready",[ready(y) for y in D[:4]]), ("hold",[hold(y) for y in D[:4]]),
       ("dive",[dive(1,1,42),dive(1,2,42),dive(-1,1,-42),dive(-1,2,-42)]),              # match: towards the camera, then away from it
-      ("pen",[dive(1,k) for k in range(3)])]                                           # penalties: from the front, to the left of the screen
+      ("pen",[dive(1,k) for k in range(3)]),                                            # penalties: from the front, to the left of the screen
+      ("nod",[nod(0,k) for k in range(3)]), ("volley",[volley(0,k) for k in range(4)]), ("fly",[fly(0,k) for k in range(4)]), ("over",[over(0,k) for k in range(5)])]      # the four finishes in the air
 CACHE=os.environ.get("CACHE",HERE+"/frames.pkl"); LV=8; SHIRT=3; CM=5.1                # cm in a view unit
 def frames():                                          # only what changed is rendered again
     src=open(HERE+"/figura.c").read(); old={}

@@ -7,7 +7,7 @@ let bad=0; const ok=(c,t,x)=>{ if(!c) bad++; console.log((c?'  ok   ':'  FAIL ')
  await p.evaluate(()=>{ frame=()=>{}; seen=true; const id=x=>TEAMS.find(t=>t.id===x);
   window.set=(m,stage)=>{ mode=m; userTeam=id('CAR'); oppTeam=id('SAP'); if(m==='copa'){ newCup(); tour.stage=stage; tour.idx=stage==='grupo'?0:4; } if(m==='liga'){ newLiga(); if(stage!=='regular'){ liga.round=9; liga.top=[id('CAR'),id('SAP'),id('LDA'),id('HER')]; liga.stage=stage; liga.semi=[id('CAR'),id('HER')]; liga.otherSemi=[id('SAP'),id('LDA')]; liga.final=[id('CAR'),id('SAP')]; } } startMatch(); };
   window.step=(n,stop)=>{ let k=0; while(k++<n&&!(stop&&stop())){ updateMatch(); latch.A=latch.B=false; } return k<=n; };
-  window.still=()=>{ const o=scoreGoal; window.putBack=()=>{ scoreGoal=o; }; scoreGoal=()=>{ resetPositions(M.home); }; };          // nobody scores while the clock is being looked at
+  window.still=()=>{ const o=scoreGoal, f=maybeFoul; window.putBack=()=>{ scoreGoal=o; maybeFoul=f; }; scoreGoal=()=>{ resetPositions(M.home); }; maybeFoul=()=>false; };          // nobody scores and there are no penalties while the clock is being looked at
   window.jump=(a,b)=>{ step(1200,()=>M.phase==='play'); M.dead=null; M.score=[a,b]; M.half=2; M.clock=halfLen; }; });
 
  console.log('1. Which matches have to be settled');

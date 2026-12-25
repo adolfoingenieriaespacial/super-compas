@@ -15,7 +15,7 @@ const ENDW=64, ENDIN=37, ENDY=-24, ENDH=370;             // a stand behind a goa
 const BEND=2.46;                                         // how much wider the same lane looks across the screen than into it
 const ROW=8;                                             // cells from one row of people to the next
 const SOIL='#3f8046', CONCRETE='#99a19c';                // the ground around and the terraces, when the sheet says nothing
-let land=null, stand=null, painted=['',''];
+let land=null, stand=null, party=null, painted=['',''];
 
 const NOISE=Float32Array.from({length:4096},(_,i)=>hash(i%64+3,Math.floor(i/64)+11));
 function noise(x,y){                                     // smooth, 0 to 1
@@ -159,7 +159,7 @@ function spell(t,mid,rows){                              // a word written with 
 function paintStand(G,host,guest,wet){
   const w=Math.ceil(SPAN*2), s=cells(w,line(GLOW)), h=s.h, day=wet?0.8:1, C=G.colores||{}, full=G.lleno||0.85;
   const main=hex2rgb(C.muro||host.kit.shirt), second=hex2rgb(host.kit.alt), tones=rgbs([].concat(C.grada||CONCRETE)), GREY=tones[1]?hex2rgb(CONCRETE):tones[0], RAIL=hex2rgb('#f2c14e'), STEEL=hex2rgb('#d5dde2'), ZINC=hex2rgb(C.techo||'#d5dde2'), DARK=hex2rgb('#101a2b');
-  const ours=publicOf(host), theirs=publicOf(guest,true), P=G.paisaje||{}, signs=[];
+  const ours=publicOf(host), theirs=publicOf(guest,true), P=G.paisaje||{}, signs=[], people=[];
   const low=line(37.4-(G.franja||0)*7), wall=low-11;                                                     // the foot and the top of the wall in front of the public
   const tall=T=>T.pisos.reduce((a,b,i)=>a+(b==='palcos'?15:b*ROW+(i?8:0)),T.techo?38:15), roofs=(G.gradas||[]).map(T=>[column(T.desde),column(T.hasta),wall-tall(T)]), hidden=(x0,x1,y)=>roofs.some(([a,b,t])=>x0>=a&&x1<=b&&y>=t);
   paintAround(s,P,low,hidden,day);
@@ -172,7 +172,8 @@ function paintStand(G,host,guest,wet){
     const lit=r=>(roof?(r<1?0.95:r<2?0.84:0.7-0.018*r):1)*day, stair=x=>{ const k=((x-x0-(every>>1))%every+every)%every; return k<11?k:-1; }, block=x=>tones[(Math.floor((x-x0-(every>>1))/every)+1)%tones.length];
     for(let y=foot-rows*ROW;y<foot;y++){ const k=foot-1-y, r=(k/ROW)|0, e=k%ROW; for(let x=x0;x<x1;x++){ const p=stair(x); const at=word&&p<0?word(x,r):0; if(at>1) s.set(x,y,[244,245,242],(e?1:0.8)*lit(r+from)); else if(word&&p<0&&e>0&&e<7&&(x-x0)%8>0) s.set(x,y,block(x),(e===6?1.12:e<3?0.8:0.96)*lit(r+from)); else s.set(x,y,p===0||p===10?RAIL:word?GREY:p<0?block(x):GREY,(p===0||p===10?(e<4?1:0.82):p>0?((k%4)>2?1.24:0.92):e===ROW-1?1.16:e<2?0.64:0.86)*lit(r+from)); } }
     for(let r=rows-1;r>=0;r--) for(let x=x0+(r%2)*5-2,n=0;x<x1-9;n++){ const id=seed*131+r*57+n, t=hash(id,1)/full, y=foot-r*ROW-12+Math.round(hash(id,6)*1.4);
-      if(t<1&&stair(x+1)<0&&stair(x+8)<0&&x>=x0&&!(word&&[1,5,8].some(i=>word(x+i,r)))) (foe&&x>foe[0]&&x<foe[1]?theirs:ours)(s,FRONT[t<0.42?0:t<0.6?1:t<0.7?2:t<0.84?3:t<0.92?4:5],x,y,lit(r+from),id,hash(id,7)<0.5,foot-r*ROW+(r?3:0));
+      if(t<1&&stair(x+1)<0&&stair(x+8)<0&&x>=x0&&!(word&&[1,5,8].some(i=>word(x+i,r)))){ const away=!!foe&&x>foe[0]&&x<foe[1], one=[x,y,lit(r+from),id,hash(id,7)<0.5]; people.push([away,...one]);
+        (away?theirs:ours)(s,FRONT[t<0.42?0:t<0.6?1:t<0.7?2:t<0.84?3:t<0.92?4:5],...one,foot-r*ROW+(r?3:0)); }
       x+=10+Math.round(hash(id,8)*1.6); }
   };
   const ink=C.letras||(lumOf(C.muro||host.kit.shirt)>150?'#12203c':'#ffffff'), write=(t,x,y,size)=>signs.push({t,size,ink,x:x/2,y:y/2+GTOP});
@@ -205,7 +206,7 @@ function paintStand(G,host,guest,wet){
   if(G.pantalla!==undefined){ const x=column(G.pantalla), y=line(-32); for(const d of [-34,31]) for(let j=y;j<low;j++) s.box(x+d,j,4,1,STEEL,(j%9?0.62:0.9)*day);                    // the big screen, with the score of the match
     s.box(x-52,y,104,54,DARK,1); s.box(x-49,y+3,98,48,[14,30,66],1); s.box(x-49,y+3,49,11,main,1); s.box(x,y+3,49,11,second,1); for(let j=y+3;j<y+51;j+=2) for(let i=-49;i<49;i++) s.over(x+i,j,[0,0,0],0.16);
     const say=(t,size,dy)=>signs.push({t,size,ink:'#ffe27a',x:x/2,y:(y+dy)/2+GTOP}); say(()=>M.score.join(' - '),12.5,28); say(()=>M.home.team.id+'  '+M.away.team.id,6,44); }
-  return {img:s.done(), signs, ends:[0,1].map(side=>paintEnd((G.cabeceras||[])[side]||{},side,host,guest,G,day))};
+  return {img:s.done(), signs, people, ours, theirs, ends:[0,1].map(side=>paintEnd((G.cabeceras||[])[side]||{},side,host,guest,G,day))};
 }
 
 /* --- what is behind a goal, painted as at the left end: its columns run along the goal line, and drawEnds gives them the slant of the pitch --- */
@@ -216,12 +217,12 @@ function paintEnd(E,side,host,guest,G,day){
   if(track) for(let y=y0-1;y<h;y++) for(let x=edge;x<w;x++){ const d=w-1-x, lane=track/6; s.set(x,y,Math.floor(d/lane)!==Math.floor((d+1)/lane)?[240,236,226]:clay,(0.94+0.1*noise(x*0.3,y*0.3))*day); }
   for(let r=0;r<rows;r++){ const x1=edge-8-r*deep; for(let y=y0-10-r*rise;y<h;y++) for(let i=0;i<deep;i++) s.set(x1-1-i,y,tones[Math.max(0,Math.floor((y-y0)/150))%tones.length],(i<1?1.14:i>deep-3?0.6:0.88)*day); }
   if(rows) s.box(edge-13-rows*deep,y0-16-rows*rise,5,h,main,0.8*day);
-  const items=[]; for(let r=0;r<rows;r++) for(let y=y0+4+(r%2)*4,n=0;y<h+60;n++){ const id=r*311+n+side*77, t=hash(id,1)/full; if(t<1&&(y-y0)%150>13) items.push([y,r,id,t]); y+=9+Math.round(hash(id,8)*2); }
+  const items=[], sat=[]; for(let r=0;r<rows;r++) for(let y=y0+4+(r%2)*4,n=0;y<h+60;n++){ const id=r*311+n+side*77, t=hash(id,1)/full; if(t<1&&(y-y0)%150>13) items.push([y,r,id,t]); y+=9+Math.round(hash(id,8)*2); }
   if(!rows&&P.cultivo) for(let x=edge-16,i=0;x>-10;x-=CROP[P.cultivo][0]+5,i++) for(let y=y0+4+CROP[P.cultivo][1]+(i%2)*5;y<h+40;y+=CROP[P.cultivo][0]*0.8) items.push([y,-2,i*900+Math.round(y),x]);
   else if(!rows&&wood) for(let i=0,y=y0+10;y<h+90;i++){ items.push([y,-1,i]); y+=22+Math.floor(hash(i,31+side)*30); }
   items.sort((a,b)=>a[0]-b[0]);
-  for(const [y,r,id,t] of items) if(r===-2) plant(s,P.cultivo,t,Math.round(y),1.1,id,day); else if(r<0) tree(s,one(wood,hash(id,33)),12+Math.floor(hash(id,34+side)*(edge-52)),y,Math.round(40+hash(id,35)*22),id*7+side,day); else people(s,PROFILE[t<0.55?0:t<0.72?1:2],edge-8-r*deep-11,y-22-r*rise,day*(1-0.02*r),id,false,1e9);
-  return s.done();
+  for(const [y,r,id,t] of items) if(r===-2) plant(s,P.cultivo,t,Math.round(y),1.1,id,day); else if(r<0) tree(s,one(wood,hash(id,33)),12+Math.floor(hash(id,34+side)*(edge-52)),y,Math.round(40+hash(id,35)*22),id*7+side,day); else { const one=[edge-8-r*deep-11,y-22-r*rise,day*(1-0.02*r),id]; sat.push(one); people(s,PROFILE[t<0.55?0:t<0.72?1:2],...one,false,1e9); }
+  return {img:s.done(), people:sat, dress:people, away:!!E.visita};
 }
 
 const LETTERS=new Map();                                 // lettering at full resolution, made the first time it is seen
@@ -236,18 +237,32 @@ function paintGround(G,host,guest,wet){                  // kept while the same 
   if(painted[1]!==k){ stand=paintStand(G,host,guest,wet); painted[1]=k; }
 }
 /* the far side, with the camera over the point "at" of the length of the pitch */
+/* how far from the goal the nearest of their own people are, along the far touchline: the scorer runs there */
+function fansOf(side){
+  if(!stand||M.demo) return 190; const mine=side.team===M.host, away=[190,250,310,370,430,490,550,610,670], line=goalMouth(side.dir).y;
+  const n=away.map(d=>{ const c=(ax(line-side.dir*d)*BACK+EDGE)*2; return stand.people.reduce((k,p)=>k+(p[0]!==mine&&Math.abs(p[1]-c)<110?1:0),0); }), i=n.findIndex(v=>v>0&&v>=Math.max(...n)*0.6); return i<0?190:away[i];
+}
+/* A goal: the public of whoever scored gets up with their arms in the air, one half and then the other. Only the stretch that can be seen meanwhile */
+function cheers(side){
+  const mine=side.team===M.host; roar(mine?1:0.5,1); chant(mine?0.13:0.06); if(!stand||M.demo) return;
+  const at=M.phase==='pens'?LEN/2:cam.x, x0=Math.round((at*BACK+EDGE-W/2)*2)-480, w=W*2+960;
+  party=[0,1].map(k=>{ const s=cells(w,line(GLOW)); for(const [away,x,y,L,id,flip] of stand.people) if(away!==mine&&id%2===k&&x>x0&&x<x0+w-10) (away?stand.theirs:stand.ours)(s,FRONT[3+id%3],x-x0,y-4,L,id,flip,y+8); return s.done(); });
+  party.x=x0/2; party.till=clock+PARTY; party.ends=stand.ends.map(E=>E.away===mine?null:[0,1].map(k=>{ const s=cells(ENDW*2,ENDH*2); for(const [x,y,L,id] of E.people) if(id%2===k) E.dress(s,PROFILE[2],x,y-4,L,id,false,y+9); return s.done(); }));
+}
 function drawStand(up,at){
   if(up>GLOW-TOP-2||!stand) return;
   const x=q(W/2-EDGE-at*BACK), y=q(GTOP-up), h=GLOW-GTOP;
   ctx.drawImage(land,0,0,LANDW*2,line(9),q((W-LANDW)/2-(at-LEN/2)*STILL),y,LANDW,9-GTOP);                    // from there down, the stands and the ground they are on hide it
   const top=line(-59); ctx.drawImage(stand.img,0,top,stand.img.width,line(GLOW)-top,x,y+top/2,stand.img.width/2,h-top/2);
+  if(party&&clock<party.till){ const g=party[Math.floor(clock*4.4)%2]; ctx.drawImage(g,x+party.x,y,g.width/2,g.height/2); }
   for(const g of stand.signs) if(Math.abs(x+g.x-W/2)<W/2+90){ const m=lettering(typeof g.t==='function'?{...g,t:g.t()}:g), w=m.width/R, t=m.height/R; ctx.drawImage(m,q(x+g.x-w/2),q(g.y-up-t/2),w,t); }
   drawBoards(37.4-up,x);
 }
 function drawEnds(){                                     // strip by strip, each with the scale the pitch has at that depth
   for(const side of [0,1]){
     const edge=side?LEN+ENDIN:-ENDIN; if(!stand||Math.abs(edge-cam.x)>W/2+40) continue;
+    const layers=[stand.ends[side].img], up=party&&clock<party.till&&party.ends[side]; if(up) layers.push(up[Math.floor(clock*4.4)%2]);
     for(let y=Math.max(ENDY,Math.floor((TOP+cam.y)/2)*2);y<Math.min(H+cam.y,ENDY+ENDH);y+=2){ const k=kx(PITCH.x0+(y-TOPY)/KY), x=(edge-cam.x)*k+W/2, w=ENDW*k, v=(y-ENDY)*2;
-      if(side){ ctx.save(); ctx.translate(x+w,0); ctx.scale(-1,1); ctx.drawImage(stand.ends[1],0,v,ENDW*2,4,0,y-cam.y,w,2.05); ctx.restore(); } else ctx.drawImage(stand.ends[0],0,v,ENDW*2,4,x-w,y-cam.y,w,2.05); }
+      if(side){ ctx.save(); ctx.translate(x+w,0); ctx.scale(-1,1); } for(const g of layers) ctx.drawImage(g,0,v,ENDW*2,4,side?0:x-w,y-cam.y,w,2.05); if(side) ctx.restore(); }
   }
 }
