@@ -350,12 +350,12 @@ function drawPenScene(){
   const inNet=end==='gol', ballNow=()=>{ if(!gone) ballAt(bx,by,r); };
   if(inNet) ballNow();
   chain([[g0,line],[g0,gy],[g1,gy],[g1,line]],'#0d1a3a',5); chain([[g0,line],[g0,gy],[g1,gy],[g1,line]],'#ffffff',3.4);
-  if(k<0&&P.phase!=='ready'&&mine){                       // where you aim, and how far from there it can go
-    const hot=P.load>0.75, c=hot?'#ff8a5c':'#ffc72c', q2=spread(Math.max(0.15,P.load)); ctx.fillStyle=hot?'rgba(255,110,60,.26)':'rgba(255,199,44,.24)'; ctx.strokeStyle=c; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(W/2+P.x,line-P.z,q2,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.save(); ctx.translate(W/2+P.x,line-P.z); sight(4.4,c); ctx.restore(); }
   const gk=mine?M.away:M.home, kick=mine?M.home:M.away, gx=W/2+G.x, gy2=line+3, img=figure(gk,true,1,G.f,G.m);
   cast(G.f,gx,gy2,G.m,G.up,BIG_GK); stamp(img,G.f,gx,gy2-G.up,G.m,BIG_GK);
   if(G.has){ const h=HANDS[G.f-F.ready]; if(h){ ballAt(gx+h[0]*KX*BIG_GK*(G.m?-1:1),gy2-G.up+(h[1]*KY-h[2])*BIG_GK,r); stamp(figure(gk,true,1,G.f,G.m,true),G.f,gx,gy2-G.up,G.m,BIG_GK); } }
+  if(k<0&&P.phase!=='ready'&&mine){                       // where you aim, and how far from there it can go
+    const hot=P.load>0.75, c=hot?'#ff8a5c':'#ffc72c', q2=spread(Math.max(0.15,P.load)); ctx.fillStyle=hot?'rgba(255,110,60,.26)':'rgba(255,199,44,.24)'; ctx.strokeStyle=c; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(W/2+P.x,line-P.z,q2,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.translate(W/2+P.x,line-P.z); sight(4.4,c); ctx.restore(); }
   if(!mine&&!P.dive&&P.phase!=='ready'&&k<(b?b.T:9)){     // where your goalkeeper would get to with his gloves
     const c=reachOf(P.load,P.x,P.z); ctx.fillStyle='rgba(143,211,255,.30)'; ctx.strokeStyle='#8fd3ff'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(W/2+c.x,line-c.z,M.lv.glove,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   // the kicker: his run-up is one stride, and in the last of it his body turns to where he is going to kick

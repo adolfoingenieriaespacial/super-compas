@@ -31,13 +31,14 @@ const venue=()=>{ const h=hostTeam(), g=groundOf(h); return g.nombre?`<p class="
 const seg=(name,label,list,cur,cls)=>`<fieldset class="${cls||''}"><legend>${label}</legend>${list.map(([v,t])=>`<button type="button" data-do="opt" data-arg="${name}:${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</fieldset>`;
 const levels=()=>seg('diff','Dificultad',LADDER,diff,'lvl');
 const STAR='<i class="s"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-10 2.6-3.4 9.5-3.1 4.2 1.3 5.9 8.1 0 4.4-5.9 8.1-4.2 1.3-9.5-3.1-2.6-3.4z"/></svg></i>';
+const TRIAL=/prueba/.test(VERSION);        // a version that is being tried out goes straight to what is new in it
 const VIEWS={
   TITLE(){
     const c=tour?`Seguís con ${tour.user.short}, partido ${cupGame()} de 6`:'Ganá 6 partidos y sos campeón';
     const l=liga&&liga.stage!=='out'&&liga.stage!=='done'?`Seguís con ${liga.user.short}, ${ligaRound().toLowerCase()}`:'Todos contra todos, 9 jornadas';
     return `<div class="hero"><h1 class="logo" aria-label="Súper Compas 26"><small>Súper</small><span>C${wheelSVG}MPAS</span><i>’26</i></h1></div>
       <div class="panel">${btn('play',tour?'Seguir la copa':'Jugar la copa','main',c,'copa')}${btn('play','Torneo Apertura','',l,'liga')}${btn('play','Partido amistoso','','Vos elegís los dos equipos','amistoso')}
-      <p class="pair">${btn('help','Cómo jugar','low')}${btn('opts','Opciones','low')}</p>
+      <p class="pair">${btn('help','Cómo jugar','low')}${btn('opts','Opciones','low')}</p>${TRIAL?btn('pens','Probar los penales','low'):''}
       <p class="fine">Juego de aficionados. No tiene relación oficial con los clubes ni con la liga. Versión ${VERSION}.</p></div>`;
   },
   PICK(){
@@ -136,6 +137,7 @@ const DO={
     if(mode==='copa'){ newCup(); save(); go('CUP'); } else if(mode==='liga'){ newLiga(); save(); go('LIGA'); } else { picking=1; go('PICK'); } },
   back(){ if(scene==='VS'){ picking=1; go('PICK'); } else if(picking){ picking=0; go('PICK'); } else DO.title(); },
   again(){ if(mode==='copa') tour=null; else liga=null; save(); picking=0; go('PICK'); },
+  pens(){ const i=Math.floor(Math.random()*10); mode='amistoso'; userTeam=TEAMS[i]; oppTeam=TEAMS[(i+1+Math.floor(Math.random()*9))%10]; startMatch(); zoom(1); M.phase='play'; startPens(); },
   cup(){ go('CUP'); }, table(){ go('LIGA'); },
   kickoff(){ if(!seen){ afterHelp='kickoff'; go('HELP'); } else startMatch(); },
   help(){ afterHelp=scene==='PAUSE'?'PAUSE':'title'; go('HELP'); },
@@ -249,8 +251,8 @@ ctl.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});       
 ctl.addEventListener('contextmenu',e=>e.preventDefault());
 /* In a penalty a finger or the mouse on the goal does both things at once: where it is, he aims; and while it is down, the button is. */
 function onGoal(e){
-  const r=cv.getBoundingClientRect(), x=((e.clientX-r.left)/r.width-0.5)*W, z=62+PEN.bar-TOP-(e.clientY-r.top)/r.height*VH; if(Math.abs(x)>W/2||z>PEN.bar+30||z<-VH) return false;
-  pens.finger={x,z}; return true;
+  const r=cv.getBoundingClientRect(), u=(e.clientX-r.left)/r.width, v=(e.clientY-r.top)/r.height; if(u<0||u>1||v<0||v>1) return false;
+  pens.finger={x:(u-0.5)*W, z:62+PEN.bar-TOP-v*VH}; return true;
 }
 function hold(e){ held.set(e.pointerId,'A'); latch.A=true; buttons(); }
 cv.addEventListener('pointerdown',e=>{ if(scene==='MATCH'&&M.phase==='pens'&&!e.button&&onGoal(e)){ try{ cv.setPointerCapture(e.pointerId); }catch(_){} hold(e); } });
