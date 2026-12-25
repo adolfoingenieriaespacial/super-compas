@@ -14,6 +14,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 
 | Versión | Fecha | Qué trae |
 |---|---|---|
+| [6](https://github.com/adolfoingenieriaespacial/super-compas/tree/af9891aa631f718c3a6022f07374bb89d7339e01) | 25 de diciembre de 2026 | Se cambia de jugador con un botón; hay cabezazos, voleas, palomitas y chilenas; el público se oye y se levanta en los goles; la falta en el área es penal, y al final los goles se cuentan en palabras y se comparten |
 | [5](https://github.com/adolfoingenieriaespacial/super-compas/tree/9cb8913c5b0584bfaf0d93bb6e1424467c5c7c98) | 25 de diciembre de 2026 | Se puede jugar de primera, un número en el borde señala al compañero que no se ve, hay un nivel «Intermedio» y los partidos son de unos tres goles |
 | [4.1](https://github.com/adolfoingenieriaespacial/super-compas/tree/0710e3580d25af4dedfe5ec2a228a8aade5cfb48) | 25 de diciembre de 2026 | Se puede instalar en el teléfono, con su ícono, y al abrirlo arranca siempre con la versión más nueva |
 | [4](https://github.com/adolfoingenieriaespacial/super-compas/tree/df6e4333f1588f26d4cb64773b035d1aaa9d4704) | 25 de diciembre de 2026 | Un empate en la copa, en las semifinales o en la final se define con tiempo extra y penales; en los amistosos se escoge |
