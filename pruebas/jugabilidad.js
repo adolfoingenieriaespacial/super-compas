@@ -42,7 +42,7 @@ const part=async(name,f)=>{ console.log(name); try{ await f(); }catch(e){ ok(fal
 
  await part('4. The length of a match, and what was saved before',async()=>{ const read=p=>p.evaluate(()=>({halfLen,diff:DIFFS[diff],tie,seen}));
   const a=await open(); ok((await read(a)).halfLen===120,'somebody new starts with halves of 2:00'); const old=(o)=>JSON.stringify(Object.assign({v:2,halfLen:90,diff:1,tie:1,muted:false,seen:true,tour:null,liga:null},o));
-  for(const [o,h,d] of [[{},120,'Normal'],[{diff:0},120,'Fácil'],[{diff:3},120,'Experto'],[{halfLen:180,diff:2},180,'Difícil'],[{halfLen:60},60,'Normal']]){ const p=await open(null,old(o)), r=await read(p); ok(r.halfLen===h&&r.diff===d&&!r.seen,'saved with version 4: '+JSON.stringify(o)+', and the controls are explained once more',r.halfLen+' s, '+r.diff); await p.close(); }
+  for(const [o,h,d] of [[{},120,'Normal'],[{diff:0},120,'Fácil'],[{diff:3},120,'Experto'],[{halfLen:180,diff:2},180,'Difícil'],[{halfLen:60},60,'Normal'],[{v:3,halfLen:120,diff:0.75},120,'Intermedio'],[{v:3,halfLen:90},90,'Normal']]){ const p=await open(null,old(o)), r=await read(p); ok(r.halfLen===h&&r.diff===d&&!r.seen,'saved with version '+(o.v===3?5:4)+': '+JSON.stringify(o)+', and the controls are explained once more',r.halfLen+' s, '+r.diff); await p.close(); }
   const p=await open(); await still(p); const r=await p.evaluate(()=>{ halfLen=90; diff=0.75; save(); const t=localStorage.getItem('super-compas-26'); halfLen=30; diff=3; load(t); return halfLen+' '+DIFFS[diff]; }); ok(r==='90 Intermedio','what you choose from now on is kept',r); });
 
  console.log('\nscript errors: '+([...new Set(errs)].join(' | ')||'none')+' | failed checks: '+bad); await b.close(); process.exit(bad||errs.length?1:0); })();
