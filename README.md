@@ -14,6 +14,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 
 | Versión | Fecha | Qué trae |
 |---|---|---|
+| [4](https://github.com/adolfoingenieriaespacial/super-compas/tree/df6e4333f1588f26d4cb64773b035d1aaa9d4704) | 25 de diciembre de 2026 | Un empate en la copa, en las semifinales o en la final se define con tiempo extra y penales; en los amistosos se escoge |
 | [3](https://github.com/adolfoingenieriaespacial/super-compas/tree/f7a3451430c50dd191d8e28d3f4c7902d8696b08) | 24 de diciembre de 2026 | Cada club juega en su propio estadio, que se ve en una toma antes del partido, y hay partidos en casa y de visita |
 | [2](https://github.com/adolfoingenieriaespacial/super-compas/tree/85b417b0cefb4e8ccd83746d8d16df46e30a389a) | 23 de diciembre de 2026 | Los pies ya no se deslizan, el juego va un 22 % más pausado y Pérez Zeledón, San Carlos y Sporting llevan sus colores |
 | [1](https://github.com/adolfoingenieriaespacial/super-compas/tree/ec87be1579e21763e6f282127c21116dfb5e3189) | 23 de diciembre de 2026 | Once contra once en cancha grande, figuras realistas y cuatro niveles de dificultad |
