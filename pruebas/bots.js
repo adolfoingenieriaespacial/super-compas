@@ -1,7 +1,7 @@
-// simulated people: node bots.js '{"n":40,"who":["novato","normal","bueno"],"lv":[0,1,2,3],"set":{...}}'
+// simulated people: node bots.js '{"n":40,"who":["novato","normal","bueno"],"lv":[0,1,2,3],"phone":true,"set":{...}}'     phone: with the view of an upright phone, since who changes and who gets the pass depend on what can be seen
 const { chromium } = require('playwright');
 const body=(arg)=>{
-  let done=false; finishMatch=()=>{ done=true; }; go=()=>{}; scene='TEST'; if(arg.half) halfLen=arg.half; hideMsg=()=>{};
+  let done=false; finishMatch=()=>{ done=true; }; go=()=>{}; scene='TEST'; if(arg.phone) fit(); if(arg.half) halfLen=arg.half; hideMsg=()=>{};
   for(const i in (arg.set||{})) Object.assign(LEVELS[i],arg.set[i]); if(arg.mates&&typeof MATES!=='undefined') Object.assign(MATES,arg.mates);
   const C={shots:0,shotsFoe:0,saves:0,corners:0,throwins:0,goalkicks:0,fouls:0,passes:0,passOk:0,foePasses:0,foePassOk:0,possession:0,time:0,tackledMe:0,iTackled:0,heads:0};
   const sh=shoot; shoot=(p,...a)=>{ p.isUser?C.shots++:C.shotsFoe++; return sh(p,...a); };
@@ -38,5 +38,5 @@ const body=(arg)=>{
   const out={}; for(const s of arg.who) for(const i of arg.lv) out[s+' / '+(DIFFS[i]||i)]=play(s,i,arg.n); return out; };
 (async()=>{ const file=require('path').resolve(process.env.JUEGO||__dirname+'/../index.html'), arg=JSON.parse(process.argv[2]||'{}'); arg.n=arg.n||40; arg.who=arg.who||['novato','normal','bueno']; arg.lv=arg.lv||[0,1,2,3];
   const b=await chromium.launch(); const jobs=arg.who.flatMap(w=>arg.lv.map(l=>({...arg,who:[w],lv:[l]}))), res={}; let i=0;
-  await Promise.all([0,1].map(async()=>{ while(i<jobs.length){ const j=jobs[i++]; const p=await b.newPage(), e=[]; p.on('pageerror',x=>e.push(x.message)); await p.goto('file://'+file); await p.waitForTimeout(300); try{ Object.assign(res,await p.evaluate(body,j)); }catch(x){ res[j.who[0]+' / '+j.lv[0]]='ERROR '+x.message.slice(0,300); } if(e.length) res['errores '+j.who[0]+j.lv[0]]=e.slice(0,2).join(' | '); await p.close(); } }));
+  await Promise.all([0,1].map(async()=>{ while(i<jobs.length){ const j=jobs[i++]; const p=await b.newPage(j.phone?{viewport:{width:390,height:664},hasTouch:true,isMobile:true}:{}), e=[]; p.on('pageerror',x=>e.push(x.message)); await p.goto('file://'+file); await p.waitForTimeout(300); try{ Object.assign(res,await p.evaluate(body,j)); }catch(x){ res[j.who[0]+' / '+j.lv[0]]='ERROR '+x.message.slice(0,300); } if(e.length) res['errores '+j.who[0]+j.lv[0]]=e.slice(0,2).join(' | '); await p.close(); } }));
   for(const w of arg.who) for(const k of Object.keys(res).filter(k=>k.startsWith(w)||k.startsWith('errores '+w)).sort((a,b)=>0)) console.log(k.padEnd(20),res[k]); await b.close(); })();

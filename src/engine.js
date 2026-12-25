@@ -100,7 +100,7 @@ function newMatch(home, away, knockout, level, demo, step, host){          // kn
   ball={x:CX,y:CY,z:0,vx:0,vy:0,vz:0,owner:null,last:null,to:null,age:9,cool:0,px:CX,py:CY};
   M.control=M.home.list[1+ACE];
   resetPositions(M.home);
-  cam.x=camClamp(ax(ball.y)); cam.y=camClampY(ball.x);
+  zoom(1); cam.x=camClamp(ax(ball.y)); cam.y=camClampY(ball.x);
   pens=null; msgT=0; SPR.clear(); KITS.clear(); if(demo) setTimeout(()=>{ if(M.demo) paintStadium(); },300); else paintStadium(); if(M.phase==='sede') openingShot(); else sfx.whistle();
 }
 function resetPositions(kickSide){
@@ -672,7 +672,7 @@ function updateMatch(){
   if(M.phase==='sede'){                                  // first a look at the ground; any button goes on
     const A=IN.shoot()||IN.pass(); if(A&&!prevShoot) M.pt=0; prevShoot=prevPass=A; M.pt-=RT;
     for(const p of players) legs(p);
-    if(M.pt>0) openingShot(); else { M.phase='kickoff'; M.pt=1.8; sfx.whistle(); show('Atacás hacia la '+attackWord(),'',2.2); }
+    if(M.pt>0) openingShot(); else { zoom(1); cam.x=camClamp(LEN/2); cam.y=camClampY(CX); M.phase='kickoff'; M.pt=1.8; sfx.whistle(); show('Atacás hacia la '+attackWord(),'',2.2); }
     return;
   }
   if(M.phase==='kickoff'){
@@ -764,15 +764,19 @@ function feel(){
   M.chance=air||alone; M.spare=air||alone?Math.max(-1,M.spare-RT):Math.min(0.8,M.spare+RT*0.25);          // spare: how much slow time is left. It comes back little by little
   pace(lerp(slow, air&&M.spare>-0.8?0.6:alone&&M.spare>0?0.75:1, 0.16));
 }
-const LOOK=4.2;                                          // seconds of opening shot
-function openingShot(){                                  // along the stand to the middle, and then down to the pitch
-  const t=1-M.pt/LOOK, ease=v=>{ v=clamp(v,0,1); return v*v*(3-2*v); };
-  cam.x=LEN/2-380*(1-ease(t/0.76)); cam.y=lerp(-SHOT,camClampY(CX),ease((t-0.76)/0.24));
+const LOOK=4.6;                                          // seconds of opening shot
+function openingShot(){                                  // the whole ground from far away, along the stand to the middle, and then down to the pitch and closer
+  const t=1-M.pt/LOOK, ease=v=>{ v=clamp(v,0,1); return v*v*(3-2*v); }, k=ease((t-0.66)/0.34), sky=wholeGround(); zoom(1); const play=camClampY(CX);
+  zoom(Math.pow(clamp(Math.min(VIEW[1]/(TOPY+58-sky),VIEW[0]/330),0.4,1),1-k)); cam.x=LEN/2-380*(1-ease(t/0.8)); cam.y=lerp(Math.min(sky-TOP,camLow()),play,k);
 }
 function cameraUpdate(){                                 // follows the ball, and shows a little more of where the play is going
-  const f=M.phase==='goal'&&M.pt<=PARTY-1.1?M.hero:ball, o=ball.owner, t=o||ball.to, near=t&&t.role!=='GK'&&inShootRange(t), ahead=M.phase!=='play'||!t||t.role==='GK'||!o&&!near?0:-t.dir*W*(near?0.3:0.13);       // near their goal, so that the goal can be seen
-  cam.x=lerp(cam.x, camClamp(ax(f.y)+ahead-(o||near||M.phase!=='play'?0:ball.vy*0.2*KX)), near?0.07:0.09);
-  cam.y=lerp(cam.y, camClampY(near&&!o&&f===ball?(f.x+t.x)/2:f.x), 0.09);
+  const f=M.phase==='goal'&&M.pt<=PARTY-1.1?M.hero:ball, o=ball.owner, t=o||ball.to, near=t&&t.role!=='GK'&&inShootRange(t), ahead=M.phase!=='play'||!t||t.role==='GK'||!o&&!near?0:-t.dir*W*(UI<1?near?0.34:0.2:near?0.3:0.13);       // near their goal, so that the goal can be seen; and more on a phone, where less of the pitch fits
+  let x=ax(f.y)+ahead-(o||near||M.phase!=='play'?0:ball.vy*0.2*KX), y=camClampY(near&&!o&&f===ball?(f.x+t.x)/2:f.x);
+  if(UI<1&&M.phase==='play'){                            // on a phone less of the pitch fits: it moves over so that you see your man too, as long as the ball does not get to the edge
+    const both=(v,a,ra,b,rb)=>clamp(clamp(v,a-ra,a+ra),b-rb,b+rb), me=M.control;
+    x=both(x,ax(me.y),W/2-14,ax(ball.y),W/2-36); y=clamp(both(y,SY(me.x)+cam.y-TOP-VH/2-8,VH/2-24,SY(ball.x)+cam.y-TOP-VH/2,VH/2-40),-RISE,Math.max(0,camLow()));
+  }
+  cam.x=lerp(cam.x, camClamp(x), near?0.07:0.09); cam.y=lerp(cam.y, y, 0.09);
 }
 function finishMatch(won){
   M.over=true; M.won=won;

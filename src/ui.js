@@ -164,7 +164,7 @@ const put=(el,v)=>{ if(el.dataset.v!==v){ el.dataset.v=v; el.textContent=v; } };
 function minute(){ const [from,n]=MINUTES[M.half-1]; return from+Math.min(n,Math.floor(M.clock/periodLen()*n))+"'"; }
 function refresh(){                       // scoreboard and button names, touched only when they change
   const one=!!(pens&&pens.one), pk=M.phase==='pens', s=pk&&!one?pens.a.filter(Boolean).length+' – '+pens.b.filter(Boolean).length:M.score[0]+' – '+M.score[1];
-  put($('hS'),s); put($('hC'),pk&&!one?'Penales':minute()); app.classList.toggle('pens',pk); $('tally').hidden=one;
+  put($('hS'),s); put($('hC'),pk&&!one?'Penales':minute()); if(app.classList.contains('pens')!==pk){ app.classList.toggle('pens',pk); fit(); } $('tally').hidden=one;
   if(pk){
     const aim=pens.phase==='aim'; app.classList.toggle('aim',aim);
     put($('ask'),aim?(penUserKicks()?'Te toca patear. ¿A qué lado?':'Te toca atajar. ¿A qué lado te tirás?'):pens.done?'¡Gana '+(pens.winner?M.away:M.home).team.short+'!':pens.phase==='anim'&&pens.anim>PEN_KICK+PEN_FLY?(pens.res?'¡Gol!':pens.kdir===pens.dir?'¡Atajada!':'¡Al palo!'):'');
@@ -175,23 +175,28 @@ function refresh(){                       // scoreboard and button names, touche
   put(bA.lastChild,air?AIR[air.k].name:near?'Tirar':!has?'Barrer':inTheBox(p)?'Centrar':'Pase largo'); put(bB.lastChild,has?'Pasar':'Quitar');
   bA.classList.toggle('hot',near); bA.classList.toggle('now',M.chance); bA.classList.toggle('on',touch.A||!!p.air||!!early&&!early.low); bB.classList.toggle('on',touch.B||!!early&&early.low);         // it stays down until he does it
   bC.hidden=!M.next;
-  dirEl.hidden=M.phase==='sede'; dirEl.className=(M.home.dir<0?'der':'izq')+(M.phase==='kickoff'||M.clock<5?' big':'');
+  dirEl.hidden=M.phase==='sede'||UI<1&&Math.abs(ax(goalMouth(M.home.dir).y)-cam.x)<W/2-8;                      // with the camera closer it would cover the goal, and by then you see where it is
+  dirEl.className=(M.home.dir<0?'der':'izq')+(M.phase==='kickoff'||M.clock<5?' big':'');
 }
 
 /* ---------- 17. LAYOUT ----------
-   Upright phone: pitch above, thumbs below. Lying down: pitch in the middle, thumbs at the sides. */
+   Upright phone: pitch above, thumbs below. Lying down: pitch in the middle, thumbs at the sides.
+   On a phone the camera is closer, so that the players are a quarter bigger. Tablets and computers have room for the whole width,
+   and a shoot-out needs the whole goal. */
 let rest={x:0,y:0}, reach=50;
 function fit(){
   const cs=getComputedStyle(app), px=k=>parseFloat(cs[k])||0;
   const w=app.clientWidth-px('paddingLeft')-px('paddingRight'), h=app.clientHeight-px('paddingTop')-px('paddingBottom'); if(w<=0||h<=0) return;
   const tall=h>w*1.05, home=scene==='TITLE', hud=tall&&!home?56:0;
   app.classList.toggle('tall',tall); app.classList.toggle('touch',touchUI);
-  const side=!tall&&touchUI&&!home?clamp(w*0.15,96,150):0, below=tall&&!home?(touchUI?200:84):0, nw=tall?256:320;
-  const s=home?(tall?w/nw:Math.max(h/208,(w-340)/nw)):Math.min((w-side*2)/nw,(h-hud-below)/208);
-  const nv=tall?clamp(Math.floor((h-hud-(home?menu.querySelector('.panel').offsetHeight-px('paddingBottom')-6:touchUI?236:84))/s),208,300):208;            // a long phone shows more of the pitch
-  if(cv.width!==nw*R||cv.height!==nv*R){ W=nw; VH=nv; H=TOP+VH; cv.width=W*R; cv.height=VH*R; if(M){ cam.x=camClamp(cam.x); cam.y=camClampY(ball.x); } }
-  const cw=Math.floor(nw*s), ch=Math.floor(VH*s); cv.style.width=cw+'px'; cv.style.height=ch+'px'; view.style.width=cw+'px'; view.style.height=ch+'px';
-  app.style.setProperty('--k',s.toFixed(3)); app.style.setProperty('--low',(hud+ch+14)+'px');
+  const side=!tall&&touchUI&&!home?clamp(w*0.15,96,150):0, below=tall&&!home?(touchUI?200:84):0, near=touchUI&&!home&&Math.min(w,h)<600&&!app.classList.contains('pens'), low=near?166:208;
+  const nw=tall?(near?clamp(Math.floor(w*low/(h-hud-below)),204,256):256):near?clamp(Math.floor((w-side*2)*low/h),240,300):320;
+  const s=home?(tall?w/nw:Math.max(h/208,(w-340)/nw)):Math.min((w-side*2)/nw,(h-hud-below)/low);
+  const nv=tall?clamp(Math.floor((h-hud-(home?menu.querySelector('.panel').offsetHeight-px('paddingBottom')-6:touchUI?236:84))/s),low,300):low;            // a long phone shows more of the pitch
+  UI=near?Math.min((w-side*2)/(tall?256:320),(h-hud-below)/208)/s:1;                                             // as big as they would be with the camera in its usual place
+  if(cv.width!==nw*R||cv.height!==nv*R){ VIEW=[nw,nv]; cv.width=nw*R; cv.height=nv*R; if(M&&M.phase==='sede') openingShot(); else { zoom(1); if(M){ cam.x=camClamp(cam.x); cam.y=camClampY(ball.x); } } }
+  const cw=Math.floor(nw*s), ch=Math.floor(nv*s); cv.style.width=cw+'px'; cv.style.height=ch+'px'; view.style.width=cw+'px'; view.style.height=ch+'px';
+  app.style.setProperty('--k',(s*UI).toFixed(3)); app.style.setProperty('--low',(hud+ch+14)+'px');
   const at=(el,x,y,d)=>{ el.style.left=x+'px'; el.style.top=y+'px'; el.style.width=el.style.height=d+'px'; };
   if(touchUI){
     let wd, a, b, c;

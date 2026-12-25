@@ -11,8 +11,8 @@ const { readSheet, problems }=require('../pruebas/estadios.js'), root=path.resol
   const b=await chromium.launch(), p=await b.newPage({viewport:{width:750,height:342}}); p.on('pageerror',e=>console.log('Error en el juego:',e.message)); await p.goto('file://'+path.join(root,'index.html')); await p.waitForTimeout(500);
   for(const {f,s} of sheets){
     const r=await p.evaluate(club=>{ const t=club==='*'?TEAMS[0]:TEAMS.find(x=>x.id===club); if(!t) return null;
-      go=()=>{}; scene='FOTO'; W=320; VH=208; H=TOP+VH; cv.width=W*R; cv.height=VH*R; const o=document.createElement('canvas'); o.width=1288; o.height=840; const g=o.getContext('2d'), drawn=drawRadar; drawRadar=()=>{};
-      [[0,-SHOT,0],[-1,-RISE,0],[1,-RISE,0],[0,-RISE,1]].forEach(([x,y,wet],i)=>{ newMatch(t,TEAMS.find(u=>u!==t),false,1,true,0,t); M.ground=STADIUMS[club]; M.weather=wet?'lluvia':M.ground.cesped==='sintetico'?'sintética':'seca'; paintStadium(); cam.x=LEN/2+x*(LEN/2-W/2+60); cam.y=y; draw(); g.drawImage(cv,(i%2)*648,(i>>1)*424,640,416); });
+      go=()=>{}; scene='FOTO'; VIEW=[320,208]; zoom(1); cv.width=W*R; cv.height=VH*R; const o=document.createElement('canvas'); o.width=1288; o.height=840; const g=o.getContext('2d'), drawn=drawRadar; drawRadar=()=>{};
+      [[0,0,0],[-1,1,0],[1,1,0],[0,0,1]].forEach(([x,near,wet],i)=>{ newMatch(t,TEAMS.find(u=>u!==t),false,1,true,0,t); M.ground=STADIUMS[club]; M.weather=wet?'lluvia':M.ground.cesped==='sintetico'?'sintética':'seca'; paintStadium(); if(near){ cam.x=LEN/2+x*(LEN/2-W/2+60); cam.y=-RISE; } else { M.phase='sede'; M.pt=LOOK*0.45; openingShot(); } draw(); g.drawImage(cv,(i%2)*648,(i>>1)*424,640,416); });
       drawRadar=drawn; return o.toDataURL('image/png'); },s.club);
     if(!r){ console.log(f+': no existe el club '+s.club+' en src/teams.js'); continue; }
     const out='e_'+(s.club==='*'?'generico':s.club)+'.png'; fs.writeFileSync(path.join(root,out),Buffer.from(r.split(',')[1],'base64')); console.log(f+' -> '+out);

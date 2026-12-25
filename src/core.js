@@ -2,9 +2,12 @@
 const $=id=>document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const R=4;                                // canvas pixels per view unit
-const VERSION='6';                        // shown on the title screen; it goes up with every version worth keeping
-let W=320, VH=208, H=224;                 // the view: 320 by 208 units lying down; 256 wide and taller on an upright phone
+const VERSION='7, en prueba';             // shown on the title screen; it goes up with every version worth keeping
 const TOP=16;                             // the view starts at y 16
+let VIEW=[320,208], ZOOM=1, W, VH, H;     // what you see of the pitch, in units. On a phone it is less, so that the players are bigger
+let UI=1;                                 // and what keeps the map and the marks there at the size they always had
+function zoom(z){ ZOOM=z; W=VIEW[0]/z; VH=VIEW[1]/z; H=TOP+VH; }             // under 1 the camera is further away: only for the look at the ground before a match
+zoom(1);
 const RT=1/60;                            // seconds in one step of the game
 const STEP=RT*0.78;                       // legs and ball live a little slower than the clock on the wall: this is how much time passes for them
 let DT=STEP, slow=1;                      // and slower still, for a moment, when there is a goal in the air

@@ -129,3 +129,13 @@ def over(yaw,k):
     if k==2: return pose(yaw,0,(-94,0,116),(0,0,8),(20,0,0),(36,0,0),(40,10,6,40,-26,0),(128,6,4,5,-34,0),(-24,78,0,16),(-36,76,0,20),4,160)
     if k==3: return pose(yaw,0,(-90,0,56),(0,0,4),(14,0,0),(30,0,0),(52,10,8,66,-20,0),(112,8,6,26,-30,0),(-52,54,0,24),(-58,52,0,28),3,210)
     return pose(yaw,0,(-86,0,15),(0,0,4),(10,0,0),(22,0,0),(62,14,14,96,-10,0),(38,10,10,58,-14,0),(-30,62,0,40),(-24,60,0,46),1,260)
+
+# ---- the public. Of those in front of the camera only what shows over the row before them is drawn, so they are standing men cut at the knees and brought down to the height of a seat
+def fan(kind,turn=0):                                  # turn: how far he looks to one side
+    A=dict(sit=((30,10,26,58),(24,12,24,66)),fold=((38,12,66,100),(44,10,62,104)),clap=((50,6,40,88),(54,4,38,84)),up=((160,19,0,18),(154,22,0,24)),fist=((172,12,0,16),(18,14,24,54)),wave=((156,30,-8,28),(150,32,-8,32)))[kind]
+    ch,hd=dict(sit=((9,-turn*0.5,2),(6,-turn,0)),fold=((2,-turn*0.4,0),(3,-turn,2)),clap=((6,-turn*0.4,-2),(4,-turn,-3)),up=((-4,0,2),(-8,-turn,0)),fist=((-2,8,4),(-6,-turn,3)),wave=((-3,0,-2),(-5,-turn,-3)))[kind]
+    return pose(-90+turn*0.2,0,(0,0,-1),(0,0,0),ch,hd,(4,4,6,4,0,0),(4,4,6,4,0,0),*A,0,40+len(kind)*20)
+FRONT=[fan("sit"),fan("sit",26),fan("fold",10),fan("clap"),fan("up"),fan("fist"),fan("wave")]
+def bench(ch,hd,l,r): return pose(0,0,(0,0,-1),(0,0,0),ch,hd,(86,7,6,84,0,0),(80,9,8,96,6,0),l,r,0,90)         # behind the goals they are seen from the side, from head to foot
+SIDE=[bench((10,0,0),(4,0,0),(44,8,8,30),(40,8,8,36)),bench((4,-8,0),(2,-22,0),(30,10,62,98),(36,8,58,102)),bench((16,0,0),(-2,0,0),(66,8,30,62),(62,8,30,66)),
+      pose(0,0,(0,0,-1),(0,0,0),(-4,-8,2),(-6,-14,0),(4,4,6,4,0,0),(8,5,8,10,0,0),(160,22,0,16),(150,24,0,26),0,90)]

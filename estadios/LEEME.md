@@ -22,8 +22,8 @@ Solo `club` y `gradas` son obligatorios.
 | `nombre`, `ciudad` | Salen en la toma inicial. Sin `nombre`, el partido empieza de una vez |
 | `cesped` | `'natural'` o `'sintetico'`. Sin este dato, se sortea en cada partido |
 | `lleno` | Qué tan lleno está, de 0.1 a 1 |
-| `franja` | Metros de césped entre los anuncios y la gradería, de 0 a 2 |
-| `pista` | El color de la pista de atletismo, como `'#b4563c'`. Va entre los anuncios y la gradería y dobla detrás de los marcos; necesita `franja` de 1 o más |
+| `franja` | Metros de césped entre los anuncios y la gradería, de 0 a 8. Con 3 o más se ve menos público durante el partido |
+| `pista` | El color de la pista de atletismo, como `'#b4563c'`. Va entre los anuncios y la gradería y dobla detrás de los marcos; necesita `franja` de 4 o más |
 | `colores` | `muro`, `techo`, `grada` y `letras`, como `'#1c4fa3'`. Sin este dato, son los del club. `grada` puede ser una lista, y los bloques se van turnando los colores |
 | `torres` | Dónde van los postes de luz: `[3, 81]` |
 | `pantalla` | Dónde va la pantalla gigante, que muestra el marcador del partido |
@@ -72,6 +72,10 @@ Cada línea de `cerros` lleva `alto` (el punto más bajo y el más alto, de 0 a 
 - `cumbres`: picos puestos a mano, `[lugar, alto, ancho a la izquierda, ancho a la derecha]`. El lugar y los anchos van de 0 a 100, a lo largo del fondo.
 - `siembros`: `true` para parcelas en la falda.
 - `antenas`: en qué lugar de la cima van, de 0 a 100.
+
+## El tamaño de las cosas
+
+Todo se dibuja a la escala de los jugadores, y un poco más pequeño entre más atrás está, como en televisión: el público, las filas, los palcos, el techo, las casas y los árboles. Por eso durante el partido se ven el muro y las primeras filas, y el estadio completo solo en la toma inicial, que se aleja lo que haga falta para que quepa. Las medidas están al principio de `src/stadium.js`; las fichas no las repiten.
 
 ## Lo que ya viene resuelto
 

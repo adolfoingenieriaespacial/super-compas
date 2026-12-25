@@ -32,7 +32,7 @@ let bad=0; const ok=(c,t,x)=>{ if(!c) bad++; console.log((c?'  ok   ':'  FAIL ')
   await ev(p,()=>{ Object.defineProperty(document,'hidden',{value:true,configurable:true}); document.dispatchEvent(new Event('visibilitychange')); });
   const t0=await ev(p,()=>M.clock); await p.waitForTimeout(400); ok(await sc(p)==='PAUSE'&&await ev(p,()=>M.clock)===t0,'a call or another app pauses the match'); await ev(p,()=>{ delete document.hidden; });
   await tap(p,'text=Seguir jugando'); await p.waitForTimeout(300); ok(await sc(p)==='MATCH'&&await ev(p,()=>M.clock)>=t0,'one tap goes on');
-  await p.setViewportSize({width:839,height:360}); await p.waitForTimeout(400); ok(await ev(p,()=>!app.classList.contains('tall')&&W===320&&M!==null),'turning the phone keeps the match'); await p.setViewportSize(vp); await p.waitForTimeout(400); ok(await ev(p,()=>app.classList.contains('tall')&&W===256),'and turning it back');
+  await p.setViewportSize({width:839,height:360}); await p.waitForTimeout(400); ok(await ev(p,()=>!app.classList.contains('tall')&&W>=240&&W<=300&&M!==null),'turning the phone keeps the match'); await p.setViewportSize(vp); await p.waitForTimeout(400); ok(await ev(p,()=>app.classList.contains('tall')&&W===204),'and turning it back');
 
   console.log('3. Cup to the end, by taps, and saved in between');
   const win=async()=>{ await ev(p,()=>{ M.half=2; M.phase='play'; M.dead=null; M.score=[2,0]; M.clock=halfLen; }); await p.waitForFunction(()=>scene==='OVER',null,{timeout:9000}); };

@@ -6,7 +6,7 @@ estadio({
   ciudad: 'Ciudad',
   cesped: 'natural',                              // natural o sintetico
   lleno: 0.85,                                    // qué tan lleno está, de 0.1 a 1
-  franja: 0.5,                                    // metros de césped entre los anuncios y la gradería, de 0 a 2
+  franja: 0.5,                                    // metros de césped entre los anuncios y la gradería, de 0 a 8
 
   // Graderías de la banda del frente. Los metros van de la esquina izquierda (0) a la derecha (84); los pisos, de abajo hacia arriba.
   gradas: [

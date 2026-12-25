@@ -6,7 +6,7 @@ estadio({
   ciudad: 'San Antonio de Belén',
   cesped: 'sintetico',
   lleno: 0.75,
-  franja: 2,
+  franja: 4,
   pista: '#b4563c',                               // el Polideportivo tiene pista de atletismo; que rodee la cancha es supuesto
   colores: { letras: '#f0b21a' },
 
