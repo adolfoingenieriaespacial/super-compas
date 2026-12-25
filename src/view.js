@@ -213,6 +213,15 @@ function poseOf(p){                                       // the frame a player 
 function shadow(x,y,w){ ctx.fillStyle='rgba(4,24,16,.36)'; ctx.beginPath(); ctx.ellipse(x,y,w/2,w*0.19,0,0,Math.PI*2); ctx.fill(); }
 /* --- who you are, and who a pass would reach --- */
 function ring(x,y,c){ ctx.strokeStyle=c; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(x,y,11,4.4,0,0,Math.PI*2); ctx.stroke(); }
+/* a team-mate out of sight: where the way to him leaves the view, and whether he is free */
+function offMark(o){
+  if(onScreen(o)) return null;
+  const p=M.control, x0=clamp(SX(p.y,p.x),13,W-13), y0=clamp(SY(p.x)-10,TOP+13,H-13), dx=SX(o.y,o.x)-x0, dy=SY(o.x)-10-y0;
+  const k=Math.min(1,dx?((dx>0?W-13:13)-x0)/dx:1,dy?((dy>0?H-13:TOP+13)-y0)/dy:1), x=x0+dx*k, sign=TOP+VH*0.6+11; let y=y0+dy*k;
+  if(x<RADAR.x+RADAR.w()+12) y=Math.max(y,TOP+RADAR.y+RADAR.w()*ACROSS/ALONG+12);          // not on the map
+  if((x>W/2)===(M.home.dir<0) && Math.abs(y-sign)<21) y=sign+(y<sign?-21:21);               // nor on the sign that says which way you attack (#dir)
+  return {x, y, a:Math.atan2(dy,dx), free:nearestOpp(o).d>55};
+}
 function drawMarks(){
   const p=M.control; if(!p || M.demo || M.phase==='goal' || M.phase==='sede') return;
   const bx=clamp(SX(p.y,p.x),12,W-12), y=Math.max(TOP+13,SY(p.x)-39)+Math.sin(clock*6)*1.2;
@@ -220,9 +229,12 @@ function drawMarks(){
   ctx.fillStyle='#12307c'; ctx.beginPath(); ctx.moveTo(bx-10,y-11); ctx.lineTo(bx+10,y-11); ctx.lineTo(bx+10,y); ctx.lineTo(bx+4.5,y); ctx.lineTo(bx,y+5); ctx.lineTo(bx-4.5,y); ctx.lineTo(bx-10,y); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#ffc72c'; ctx.beginPath(); ctx.moveTo(bx-9,y-10); ctx.lineTo(bx+9,y-10); ctx.lineTo(bx+9,y-1); ctx.lineTo(bx+4,y-1); ctx.lineTo(bx,y+3.4); ctx.lineTo(bx-4,y-1); ctx.lineTo(bx-9,y-1); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#12307c'; ctx.fillText('VOS',bx,y-5);
-  const mate=ball.owner===p?M.mate:null; if(!mate||mate===p) return;
+  const mate=ball.owner===p||coming(p)?M.mate:null; if(!mate||mate===p) return;
   const mx=SX(mate.y,mate.x), my=SY(mate.x), fx=SX(p.y,p.x), fy=SY(p.x), d=Math.hypot(mx-fx,my-fy)||1, ux=(mx-fx)/d, uy=(my-fy)/d;
-  ring(mx,my,'#8fd3ff');
+  const m=offMark(mate); if(!m) ring(mx,my,'#8fd3ff');
+  else { const c=Math.cos(m.a), s=Math.sin(m.a), on=m.free?'#8fd3ff':'#0b1f55', off=m.free?'#0b1f55':'#8fd3ff'; ctx.fillStyle=on; ctx.strokeStyle=off; ctx.lineWidth=1.1;       // his number: light when he is free, dark when he is marked
+    path([[m.x+c*12,m.y+s*12],[m.x+c*4-s*5.6,m.y+s*4+c*5.6],[m.x+c*4+s*5.6,m.y+s*4-c*5.6]],true); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(m.x,m.y,7.2,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle=off; ctx.fillText(mate.num,m.x,m.y+0.4); }
   const tx=fx+ux*22, ty=fy+uy*13;
   path([[tx+ux*8,ty+uy*8],[tx-ux*5-uy*4.8,ty-uy*5+ux*4.8],[tx-ux*2,ty-uy*2],[tx-ux*5+uy*4.8,ty-uy*5-ux*4.8]],true);
   ctx.fillStyle='#8fd3ff'; ctx.fill(); ctx.strokeStyle='#0b1f55'; ctx.lineWidth=0.9; ctx.stroke();
@@ -263,8 +275,9 @@ function drawMatchScene(){
   drawMarks(); if(!M.demo&&M.phase!=='sede') drawRadar();
 }
 /* --- the whole pitch at a glance, with what you are looking at --- */
+const RADAR={x:6, y:6, w:()=>W>300?54:62};
 function drawRadar(){
-  const w=W>300?54:62, h=w*ACROSS/ALONG, x0=6, y0=TOP+6, kx2=w/ALONG, ky2=h/ACROSS, at=(wx,wy)=>[x0+(PITCH.y1-wy)*kx2, y0+(wx-PITCH.x0)*ky2];
+  const w=RADAR.w(), h=w*ACROSS/ALONG, x0=RADAR.x, y0=TOP+RADAR.y, kx2=w/ALONG, ky2=h/ACROSS, at=(wx,wy)=>[x0+(PITCH.y1-wy)*kx2, y0+(wx-PITCH.x0)*ky2];
   ctx.fillStyle='rgba(8,44,32,.84)'; ctx.fillRect(x0-2,y0-2,w+4,h+4);
   ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=0.5; ctx.strokeRect(x0,y0,w,h); ctx.beginPath(); ctx.moveTo(x0+w/2,y0); ctx.lineTo(x0+w/2,y0+h);
   for(const s of [0,1]){ const d=BOX.deep*kx2, b=BOX.half*2*ky2; ctx.rect(s?x0+w-d:x0,y0+(h-b)/2,d,b); } ctx.stroke();

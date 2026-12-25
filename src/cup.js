@@ -18,5 +18,5 @@ function cupAfterWin(){
   else tour.stage='campeon';
 }
 function cupStep(){                              // how far above or below the chosen level each round is played
-  return (tour.stage==='grupo' ? tour.idx*0.15-0.25 : tour.stage==='semi'?0.4:0.7)*(diff?1:0.5);
+  return (tour.stage==='grupo' ? tour.idx*0.15-0.25 : tour.stage==='semi'?0.4:0.7)*(diff<1?0.5:1);
 }

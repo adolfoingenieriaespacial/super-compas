@@ -29,7 +29,7 @@ function versus(a,b){
 }
 const venue=()=>{ const h=hostTeam(), g=groundOf(h); return g.nombre?`<p class="lead">${h===userTeam?'En casa':'De visita'}: ${g.nombre}</p>`:''; };
 const seg=(name,label,list,cur,cls)=>`<fieldset class="${cls||''}"><legend>${label}</legend>${list.map(([v,t])=>`<button type="button" data-do="opt" data-arg="${name}:${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</fieldset>`;
-const levels=()=>seg('diff','Dificultad',DIFFS.map((d,i)=>[i,d]),diff,'lvl');
+const levels=()=>seg('diff','Dificultad',LADDER,diff,'lvl');
 const VIEWS={
   TITLE(){
     const c=tour?`Seguís con ${tour.user.short}, partido ${cupGame()} de 6`:'Ganá 6 partidos y sos campeón';
@@ -68,7 +68,8 @@ const VIEWS={
       :row(key('←','↑','↓','→'),'<b>Flechas:</b> corrés y apuntás los pases.')+
       row(key('K'),'<b>K:</b> cerca del marco, tira. Lejos, manda un pase largo. Sin la bola, se barre.')+
       row(key('J'),'<b>J:</b> pasa al compañero que marca la flecha. Sin la bola, se la quita al rival.');
-    return `<h2>Cómo jugar</h2><ul class="how">${rows}${row('<i class="v">VOS</i>','Tu jugador lleva esta marca; en el mapa es el punto amarillo. Siempre manejás al que está más cerca de la bola.')}</ul>${btn('helped',afterHelp==='kickoff'?'¡A jugar!':'Entendido','main back')}`;
+    return `<h2>Cómo jugar</h2><ul class="how">${rows}${row('<i class="w"><svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#bola"/></svg></i>','<b>De primera:</b> apretá antes de que te llegue la bola y tu jugador lo hace al primer toque.')}
+      ${row('<i class="n">9</i><i class="n o">7</i>','<b>Número en el borde:</b> es el compañero que no se ve. Celeste, está libre; oscuro, lo están marcando.')}${row('<i class="v">VOS</i>','Tu jugador lleva esta marca; en el mapa es el punto amarillo. Siempre manejás al que está más cerca de la bola.')}</ul>${btn('helped',afterHelp==='kickoff'?'¡A jugar!':'Entendido','main back')}`;
   },
   OPTS(){
     return `<h2>Opciones</h2>${seg('half','Duración de cada tiempo',PERIODS.map(s=>[s,Math.floor(s/60)+':'+String(s%60).padStart(2,'0')]),halfLen)}
@@ -119,7 +120,7 @@ function matchEnded(){
     buttons=btn('table','Ver la tabla','main')+home;
   } else { sub=`${M.home.team.short} contra ${M.away.team.short}`; buttons=btn('kickoff','Revancha','main')+btn('play','Cambiar equipos','low','','amistoso')+home; }
   if(champ) head='¡Campeón!';
-  const step=won&&(a-b>=3||champ)&&diff<3?diff+1:!won&&b-a>=2&&diff>0?diff-1:undefined;              // one-sided? offer the next level up or down
+  const at=LADDER.findIndex(l=>l[0]===diff), step=(LADDER[won&&(a-b>=3||champ)?at+1:!won&&b-a>=2?at-1:-1]||[])[0];              // one-sided? offer the next level up or down
   result={head,sub,buttons,champ,score:[a,b],pens:pk,extra:M.half>2,step}; save(); go('OVER');
 }
 const DO={
@@ -164,9 +165,9 @@ function refresh(){                       // scoreboard and button names, touche
     const dots=(el,l)=>{ const h=Array.from({length:Math.max(5,pens.a.length)},(_,i)=>'<i'+(l[i]===undefined?'':l[i]?' class="g"':' class="m"')+'></i>').join(''); if(el.dataset.v!==h){ el.dataset.v=h; el.innerHTML=h; } };
     dots($('pa'),pens.a); dots($('pb'),pens.b); return;
   }
-  const p=M.control, has=ball.owner===p, near=has&&inShootRange(p);
+  const p=M.control, has=ball.owner===p||coming(p), near=has&&inShootRange(p);
   put(bA.lastChild,has?(near?'Tirar':inTheBox(p)?'Centrar':'Pase largo'):'Barrer'); put(bB.lastChild,has?'Pasar':'Quitar');
-  bA.classList.toggle('hot',near);
+  bA.classList.toggle('hot',near); bA.classList.toggle('on',touch.A||!!early&&!early.low); bB.classList.toggle('on',touch.B||!!early&&early.low);         // it stays down until he does it
   dirEl.hidden=M.phase==='sede'; dirEl.className=(M.home.dir<0?'der':'izq')+(M.phase==='kickoff'||M.clock<5?' big':'');
 }
 
@@ -264,13 +265,14 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); 
 /* ---------- 19. SAVED PROGRESS ----------
    Kept on this phone or computer only. Everything works without it. */
 const KEY='super-compas-26';
-const pack=()=>JSON.stringify({v:2,halfLen,diff,tie,muted,seen,tour,liga},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
+const pack=()=>JSON.stringify({v:3,halfLen,diff,tie,muted,seen,tour,liga},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
 function save(){ try{ localStorage.setItem(KEY,pack()); }catch(e){} }
 function load(text){
   try{
     const s=JSON.parse(text,(k,v)=>{ if(v&&v.T){ const t=TEAMS.find(x=>x.id===v.T); if(!t) throw 0; return t; } return v; });
     if(s.v===1){ if(s.halfLen===60) s.halfLen=90; if(s.diff===0) s.diff=1; s.seen=false; }        // the bigger pitch came with new starting values and new controls to explain
-    else if(s.v!==2) return;
+    else if(s.v!==2&&s.v!==3) return;
+    if(s.v<3){ if(s.halfLen===90) s.halfLen=120; s.seen=false; }                                 // so did the first touch and the longer halves
     if(PERIODS.includes(s.halfLen)) halfLen=s.halfLen; if(DIFFS[s.diff]) diff=s.diff; if(s.tie===0) tie=0; muted=!!s.muted; seen=!!s.seen;
     const c=s.tour, l=s.liga;
     if(c&&c.user.kit&&c.group.length===4&&c.semiOpp.kit&&c.finalOpp.kit&&['grupo','semi','final'].includes(c.stage)&&c.idx>=0&&c.idx<=4) tour=c;

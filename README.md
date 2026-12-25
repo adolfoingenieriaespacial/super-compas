@@ -4,7 +4,7 @@ Fútbol de recreativa con los diez clubes de la primera división de Costa Rica:
 
 **Jugar: https://adolfoingenieriaespacial.github.io/super-compas/**
 
-Es gratis y se juega en el navegador, en el teléfono o en la computadora. Tiene copa, torneo y partidos amistosos, con cuatro niveles de dificultad. El avance se guarda en el aparato de cada quien; no hay cuentas ni servidor.
+Es gratis y se juega en el navegador, en el teléfono o en la computadora. Tiene copa, torneo y partidos amistosos, con cinco niveles de dificultad. El avance se guarda en el aparato de cada quien; no hay cuentas ni servidor.
 
 Juego de aficionados, sin relación con los clubes, la UNAFUT ni sus patrocinadores. Los jugadores, los uniformes y los escudos están dibujados para el juego: no son los oficiales.
 
@@ -35,6 +35,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/soak.js` | Partidos sin parar, por si algo se traba |
 | `node pruebas/bots.js` | La dificultad, con tres jugadores simulados |
 | `node pruebas/empates.js` | Los empates: qué partidos se definen, el tiempo extra y los penales |
+| `node pruebas/jugabilidad.js` | Las jugadas de primera, el número en el borde, los cinco niveles y que lo guardado con versiones anteriores siga abriendo |
 | `node pruebas/piernas.js` | Que el pie de apoyo se quede donde pisó |
 | `node pruebas/kits.js` | Que en los noventa cruces, en las dos canchas, se distingan los dos equipos y sus porteros, también en el mapa |
 | `node pruebas/estadios.js` | Que las fichas estén bien llenas, que la gradería se mueva con la cancha y que cada partido se juegue donde el local |

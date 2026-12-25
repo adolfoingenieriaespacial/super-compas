@@ -1,7 +1,7 @@
 /* ---------- 5. GAME STATE ---------- */
-let halfLen=90;              // seconds per half
+let halfLen=120;             // seconds per half: with the keepers of LEVELS, about three goals in an even match
 const PERIODS=[30,60,90,120,180];
-const DIFFS=['Fácil','Normal','Difícil','Experto'];
+const LADDER=[[0,'Fácil'],[0.75,'Intermedio'],[1,'Normal'],[2,'Difícil'],[3,'Experto']], DIFFS=Object.fromEntries(LADDER);       // a row of LEVELS each, or a point between two
 let diff=1;
 let tie=1;                   // a drawn friendly: 1, extra time and penalties; 0, it stays a draw
 const MINUTES=[[0,45],[45,45],[90,15],[105,15]];            // the periods of a match: the minute each one starts at and how many it lasts. The last two are extra time
@@ -13,10 +13,10 @@ const periodLen=()=>M.half<3?halfLen:Math.max(20,halfLen/3);                    
    help: how often your player wins the ball just by getting close, without pressing anything
    duel: how often he wins it when you do press */
 const LEVELS=[
-  {speed:0.84, tackle:0.35, think:0.47, wild:46, read:0.20, mark:0.25, theirs:-9, yours:9,  steady:0.7, help:1.9,  duel:0.90},
-  {speed:0.99, tackle:0.92, think:0.23, wild:16, read:0.68, mark:0.64, theirs:1,  yours:1,  steady:1.0, help:0.55, duel:0.60},
-  {speed:1.03, tackle:1.10, think:0.18, wild:12, read:0.82, mark:0.82, theirs:4,  yours:0,  steady:1.1, help:0.4,  duel:0.52},
-  {speed:1.09, tackle:1.40, think:0.13, wild:4,  read:1.00, mark:1.00, theirs:8,  yours:-3, steady:1.2, help:0.25, duel:0.45}
+  {speed:0.84, tackle:0.35, think:0.47, wild:46, read:0.20, mark:0.25, theirs:-17, yours:1,   steady:0.7, help:1.9,  duel:0.90},
+  {speed:0.99, tackle:0.92, think:0.23, wild:16, read:0.68, mark:0.64, theirs:-7,  yours:-7,  steady:1.0, help:0.55, duel:0.60},
+  {speed:1.03, tackle:1.10, think:0.18, wild:12, read:0.82, mark:0.82, theirs:-4,  yours:-8,  steady:1.1, help:0.4,  duel:0.52},
+  {speed:1.09, tackle:1.40, think:0.13, wild:4,  read:1.00, mark:1.00, theirs:0,   yours:-11, steady:1.2, help:0.25, duel:0.45}
 ];
 const MATES={speed:1, tackle:0.7, think:0.23, wild:16, read:0.60, mark:0.60};      // your own team-mates are the same at every level
 function levelAt(v){
@@ -392,8 +392,10 @@ function aiGK(g){
    Two buttons, no manual player switching.
      attack   A = shoot when in range, long ball otherwise     B = pass along the ground
      defence  A = slide (longer reach, riskier)                B = body tackle (quicker, surer)
-   A pass goes to the team-mate the wheel points at, and the arrow shows which one that is. */
-let prevPass=false, prevShoot=false;
+   A pass goes to the team-mate the wheel points at, and the arrow shows which one that is.
+   What you press while a pass is on its way to your player is kept, and he does it with his first touch. */
+let prevPass=false, prevShoot=false, early=null;          // early: what is being kept, {p: for whom, low: a pass along the ground}
+const coming=p=> !ball.owner&&ball.to===p;
 function pointing(){ const s=axis(); return s.d>0.25&&!M.demo?{x:s.y/s.d,y:-s.x/s.d}:null; }      // right on screen is -y, down is +x (near touchline)
 function passTarget(p){
   const aim=pointing(), b=bestPass(p,aim);
@@ -436,20 +438,24 @@ function userControl(near){
   if(ball.owner && ball.owner.side===side && ball.owner.role!=='GK') M.control=ball.owner;
   else if(!ball.owner && ball.to && ball.to.side===side && ball.to.role!=='GK') M.control=ball.to;
   else if(c && (M.control.down>0 || c.eta<M.control.eta-0.22)) M.control=c;                         // with a margin, so that it cannot flicker
-  const p=M.control;
+  const p=M.control; if(early && (early.p!==p || !coming(p)&&ball.owner!==p)) early=null;              // it was cut out on the way
   if(M.dead && M.dead.taker===p){ prevPass=IN.pass(); prevShoot=IN.shoot(); return; }               // he walks to the ball by himself
   const s=axis(), a={x:s.y, y:-s.x, d:s.d}, B=IN.pass(), A=IN.shoot();
-  M.idle = s.d<0.05 && !A && !B ? M.idle+RT : 0;
+  M.idle = s.d<0.05 && !A && !B && !early ? M.idle+RT : 0;
   if(p.down>0){ prevPass=B; prevShoot=A; return; }
   if(M.demo || M.idle>(M.lv.help>1.2?0.8:2.5)){ prevPass=prevShoot=false; aiPlayer(p, M.has===side&&!ball.owner||ball.owner&&ball.owner.side!==side||p===c?'chase':'shape'); return; }     // nobody touching the controls
-  if(ball.to===p && !ball.owner && p.slide<=0){ steer(p, p.meet.x, p.meet.y, speedOf(p)); prevPass=B; prevShoot=A; return; }        // a pass is on its way: he goes to meet it
+  if(coming(p) && p.slide<=0){                          // a pass is on its way: he goes to meet it
+    if(ball.age>0.12){ if(B && !prevPass) early={p,low:true}; else if(A && !prevShoot) early={p,low:false}; }      // a double tap on the pass before does not count
+    passTarget(p); steer(p, p.meet.x, p.meet.y, speedOf(p)); prevPass=B; prevShoot=A; return;
+  }
   p.rest=false;
   if(p.slide<=0 && p.charge<=0){ if(a.d>0.05) accelTo(p, a.x*speedOf(p), a.y*speedOf(p)); else accelTo(p,0,0); }
 
   if(ball.owner===p){                                   // ---- attacking ----
     passTarget(p);                                      // keeps the arrow up to date
-    if(B && !prevPass) userPass(p, true);
-    if(A && !prevShoot){ if(inShootRange(p)) shoot(p, 1, a.d>0.2?a:null); else userPass(p, false); }
+    const low=B&&!prevPass||early&&early.low, high=A&&!prevShoot||early&&!early.low; early=null;
+    if(low) userPass(p, true);
+    else if(high){ if(inShootRange(p)) shoot(p, 1, a.d>0.2?a:null); else userPass(p, false); }
   }else if((A && !prevShoot || B && !prevPass) && p.cool<=0){        // ---- defending ----
     const t=ball.owner||ball, d=dist(p,t), to=d<95&&d>1?{x:(t.x+(t.vx||0)*0.1-p.x)/d,y:(t.y+(t.vy||0)*0.1-p.y)/d}:p.face;      // towards the ball when it is within reach
     const v=A&&!prevShoot?(M.weather==='lluvia'?215:260):300; if(v===300){ p.charge=0.30; p.cool=0.8; } else { p.slide=0.45; p.cool=1.05; }       // B: body tackle, A: slide
