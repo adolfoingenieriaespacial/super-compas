@@ -31,14 +31,13 @@ const venue=()=>{ const h=hostTeam(), g=groundOf(h); return g.nombre?`<p class="
 const seg=(name,label,list,cur,cls)=>`<fieldset class="${cls||''}"><legend>${label}</legend>${list.map(([v,t])=>`<button type="button" data-do="opt" data-arg="${name}:${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</fieldset>`;
 const levels=()=>seg('diff','Dificultad',LADDER,diff,'lvl');
 const STAR='<i class="s"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-10 2.6-3.4 9.5-3.1 4.2 1.3 5.9 8.1 0 4.4-5.9 8.1-4.2 1.3-9.5-3.1-2.6-3.4z"/></svg></i>';
-const TRIAL=/prueba/.test(VERSION);        // a version that is being tried out goes straight to what is new in it
 const VIEWS={
   TITLE(){
     const c=tour?`Seguís con ${tour.user.short}, partido ${cupGame()} de 6`:'Ganá 6 partidos y sos campeón';
     const l=liga&&liga.stage!=='out'&&liga.stage!=='done'?`Seguís con ${liga.user.short}, ${ligaRound().toLowerCase()}`:'Todos contra todos, 9 jornadas';
     return `<div class="hero"><h1 class="logo" aria-label="Súper Compas 26"><small>Súper</small><span>C${wheelSVG}MPAS</span><i>’26</i></h1></div>
       <div class="panel">${btn('play',tour?'Seguir la copa':'Jugar la copa','main',c,'copa')}${btn('play','Torneo Apertura','',l,'liga')}${btn('play','Partido amistoso','','Vos elegís los dos equipos','amistoso')}
-      <p class="pair">${btn('help','Cómo jugar','low')}${btn('opts','Opciones','low')}</p>${TRIAL?`<p class="pair" style="white-space:nowrap">${btn('pens','Portero camina','low','Penales, nuevo')}${btn('pens0','Portero fijo','low','Penales, antes')}</p>`:''}
+      <p class="pair">${btn('help','Cómo jugar','low')}${btn('opts','Opciones','low')}</p>
       <p class="fine">Juego de aficionados. No tiene relación oficial con los clubes ni con la liga. Versión ${VERSION}.</p></div>`;
   },
   PICK(){
@@ -100,7 +99,6 @@ function hostTeam(){                       // whose ground: in the league the fi
   return userTeam;
 }
 function startMatch(){
-  walk=true;
   const foe=mode==='copa'?cupOpponent():mode==='liga'?ligaRival():oppTeam;
   newMatch(userTeam, foe, mode==='amistoso'?tie:mode==='copa'||liga.stage!=='regular', diff, false, mode==='copa'?cupStep():mode==='liga'&&liga.stage!=='regular'?0.3:0, hostTeam());
   prevPass=prevShoot=true;                // the tap that opened the match is not a kick
@@ -138,7 +136,6 @@ const DO={
     if(mode==='copa'){ newCup(); save(); go('CUP'); } else if(mode==='liga'){ newLiga(); save(); go('LIGA'); } else { picking=1; go('PICK'); } },
   back(){ if(scene==='VS'){ picking=1; go('PICK'); } else if(picking){ picking=0; go('PICK'); } else DO.title(); },
   again(){ if(mode==='copa') tour=null; else liga=null; save(); picking=0; go('PICK'); },
-  pens(){ const i=Math.floor(Math.random()*10); mode='amistoso'; userTeam=TEAMS[i]; oppTeam=TEAMS[(i+1+Math.floor(Math.random()*9))%10]; startMatch(); zoom(1); M.phase='play'; startPens(); }, pens0(){ DO.pens(); walk=false; },
   cup(){ go('CUP'); }, table(){ go('LIGA'); },
   kickoff(){ if(!seen){ afterHelp='kickoff'; go('HELP'); } else startMatch(); },
   help(){ afterHelp=scene==='PAUSE'?'PAUSE':'title'; go('HELP'); },
@@ -171,7 +168,7 @@ function refresh(){                       // scoreboard and button names, touche
   put($('hS'),s); put($('hC'),pk&&!one?'Penales':minute()); if(app.classList.contains('pens')!==pk){ app.classList.toggle('pens',pk); fit(); } $('tally').hidden=one;
   if(pk){
     const mine=penUserKicks(), k=pens.phase==='anim'?pens.anim-PEN.run:-9, end=pens.shot&&k>=pens.shot.T?pens.end:''; put(bA.lastChild,mine?'Patear':'Atajar'); bA.classList.remove('hot','now'); bA.classList.toggle('on',touch.A);
-    put($('ask'),pens.done?'¡Gana '+(pens.winner?M.away:M.home).team.short+'!':end?{gol:'¡Gol!',ataja:'¡Atajada!',palo:'¡Al palo!','travesaño':'¡Al travesaño!',fuera:'¡Afuera!',arriba:'¡Por arriba!'}[end]:pens.phase==='ready'?(mine?'Te toca patear':'Te toca atajar'):k<0.1?(mine?'Apuntá y sostené: entre más, más fuerte':!walk?'Sostené, apuntá y soltá cuando patee':touchUI?'Movelo con la rueda y apretá cuando patee':'Movelo con las flechas y apretá K cuando patee'):'');
+    put($('ask'),pens.done?'¡Gana '+(pens.winner?M.away:M.home).team.short+'!':end?{gol:'¡Gol!',ataja:'¡Atajada!',palo:'¡Al palo!','travesaño':'¡Al travesaño!',fuera:'¡Afuera!',arriba:'¡Por arriba!'}[end]:pens.phase==='ready'?(mine?'Te toca patear':'Te toca atajar'):k<0.1?(mine?'Apuntá y sostené: entre más, más fuerte':touchUI?'Movelo con la rueda y apretá cuando patee':'Movelo con las flechas y apretá K cuando patee'):'');
     const dots=(el,l)=>{ const from=Math.max(0,pens.a.length-5), h=[0,1,2,3,4].map(i=>'<i'+(l[from+i]===undefined?'':l[from+i]?' class="g"':' class="m"')+'></i>').join(''); if(el.dataset.v!==h){ el.dataset.v=h; el.innerHTML=h; } };
     dots($('pa'),pens.a); dots($('pb'),pens.b); return;
   }
