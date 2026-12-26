@@ -104,7 +104,7 @@ function newMatch(home, away, knockout, level, demo, step, host){          // kn
   M.control=M.home.list[1+ACE];
   resetPositions(M.home);
   zoom(1); cam.x=camClamp(ax(ball.y)); cam.y=camClampY(ball.x);
-  pens=null; msgT=0; SPR.clear(); KITS.clear(); if(demo) setTimeout(()=>{ if(M.demo) paintStadium(); },300); else paintStadium(); if(M.phase==='sede') openingShot(); else sfx.whistle();
+  pens=null; msgT=0; drop(SPR.values()); SPR.clear(); KITS.clear(); if(demo) setTimeout(()=>{ if(M.demo) paintStadium(); },300); else paintStadium(); if(M.phase==='sede') openingShot(); else sfx.whistle();
 }
 function resetPositions(kickSide){
   Object.assign(ball,{x:CX,y:CY,z:0,vx:0,vy:0,vz:0,owner:null,last:null,to:null,age:9,cool:0.3});

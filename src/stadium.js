@@ -97,7 +97,7 @@ function tree(s,kind,x,y,tall,seed,f){                   // x, y: the foot; tall
 function drawTree(s,kind,x,y,k,seed){
   const [l,d,t]=rgbs(LEAF[kind]), q=Math.sqrt(Math.max(1,k/50)), greens=steps(d,l,4), leaf=(X,Y,v)=>s.set(X,Y,greens[clamp(Math.round((v+grain(X,Y)*0.35)*4),0,4)]), trunk=Math.max(1,Math.round(k*0.022));
   if(kind==='cipres'){ s.box(x-trunk,y-Math.round(k*0.08),trunk*2+1,Math.round(k*0.08),t); const b=k*0.94; for(let j=0;j<b;j++){ const r=k*0.13*Math.pow(j/b,0.62)*(1+0.22*(noise(j*0.32/q,seed)-0.5)); for(let i=-Math.ceil(r);i<=r;i++) leaf(x+i,y-k+j,0.55-i/(r||1)*0.5+(noise(i*0.5/q+seed,j*0.3/q)-0.5)*0.7); } return; }
-  if(kind==='palma'){ const lean=(hash(seed,1)-0.5)*k*0.24, cx=x+lean, cy=y-k*0.86; for(let j=0;j<=k*0.86;j++){ const p=j/k/0.86, X=Math.round(x+lean*p*p), r=trunk*(1.25-0.5*p); for(let i=-Math.ceil(r);i<=r;i++) s.set(X+i,y-j,t,(j%Math.round(3+k*0.03)?1:0.78)*(i>r*0.3?0.72:0.98)); }
+  if(kind==='palma'){ const lean=(hash(seed,1)-0.5)*k*0.24, cx=x+lean, cy=y-k*0.86; for(let j=0;j<=k*0.86;j++){ const p=j/k/0.86, X=Math.round(x+lean*p*p), r=trunk*(1.25-0.5*p); const ring=(j%Math.round(3+k*0.03))/(3+k*0.03); for(let i=-Math.ceil(r);i<=r;i++) s.set(X+i,y-j,t,(ring<0.16?0.72:1.08-ring*0.2)*(1.02-0.42*Math.pow(Math.abs(i/r+0.3)/1.3,1.6))); }
     for(let b=0;b<11;b++){ const a=-0.25+b/10*(Math.PI+0.5), len=k*(0.32+0.08*hash(seed,b+3)); for(let i=0;i<len;i++){ const p=i/len, X=cx+Math.cos(a)*i, Y=cy-Math.sin(a)*i*0.62+p*p*len*0.55, n=Math.round(k*0.058*Math.sin(Math.min(1,p*1.5+0.12)*Math.PI*0.62)*(1-p*0.55)); for(let j=0;j<=n;j++) leaf(Math.round(X),Math.round(Y)+j,0.95-j/(n+1)*0.7-p*0.25-((i+j)%4?0:0.2)); } } return; }
   s.box(x-trunk,y-Math.round(k*0.4),trunk*2+1,Math.round(k*0.4),t);
   const B=[]; for(let i=0;i<7;i++) B.push(x+(hash(i,seed)-0.5)*k*0.62, y-k*(0.52+0.3*hash(i,seed+1)), k*(0.17+0.09*hash(i,seed+2)));          // balls of leaves
@@ -105,9 +105,12 @@ function drawTree(s,kind,x,y,k,seed){
 }
 function house(s,x,y,w,u,seed,f){                        // x, y: the bottom left corner; w: how wide it is, in cells
   const wall=one(rgbs(['#e9e2d0','#dcc9a4','#c9dbe2','#e6cfc0','#cfe0c0']),hash(seed,1)), roof=one(rgbs(['#a4483a','#9aa5ad','#b5583f','#86979f']),hash(seed,2)), px=v=>Math.max(1,Math.round(v*u)), h=px(2.7+hash(seed,3)*0.6), top=px(1.3+hash(seed,4)*0.5), lip=px(0.5), glass=[70,92,110], trim=[250,248,240], sheet=Math.max(2,px(0.36));
-  const eave=px(0.4)-1, front=Math.floor(w*0.76)+1; s.box(x,y-h,w,eave,wall,0.74*f); s.box(x,y-h+eave,front,h-eave,wall,0.98*f); s.box(x+front,y-h+eave,w-front,h-eave,wall,0.82*f);
-  for(let i=px(0.8);i<w-px(1.7);i+=px(2.7)){ const door=hash(seed,i)<0.25, W=px(door?0.95:1.3), H=px(door?2.1:1.15), b=door?0:px(0.95), e=px(0.1); s.box(x+i-e,y-b-H-e,W+e*2,H+e,trim,0.94*f); s.box(x+i,y-b-H,W,H,door?[110,74,52]:glass,f); if(!door&&u>7){ s.box(x+i,y-b-H,px(0.4),H,glass,1.3*f); s.box(x+i+(W>>1),y-b-H,1,H,trim,0.9*f); } }
-  for(let j=0;j<top;j++){ const a=Math.round(j*1.1)-lip, b=Math.ceil(w+lip-j*1.1), k=(1-0.12*j/top)*f; s.box(x+a,y-h-1-j,b-a,1,roof,1.06*k); for(let i=Math.ceil(a/sheet)*sheet;i<b;i+=sheet) s.set(x+i,y-h-1-j,roof,0.86*k); } s.box(x-lip,y-h-1,w+lip*2,px(0.09),roof,0.6*f);
+  const eave=px(0.4)-1, front=Math.floor(w*0.76)+1; s.box(x,y-h,w,eave,wall,0.74*f); s.box(x,y-h+eave,front,h-eave,wall,0.98*f); s.box(x+front,y-h+eave,w-front,h-eave,wall,0.82*f); const foot=px(0.32); s.box(x,y-foot,front,foot,wall,0.8*f); s.box(x+front,y-foot,w-front,foot,wall,0.66*f);
+  for(let i=px(0.8);i<w-px(1.7);i+=px(2.7)){ const door=hash(seed,i)<0.25, W=px(door?0.95:1.3), H=px(door?2.1:1.15), b=door?0:px(0.95), e=px(0.1); s.box(x+i-e,y-b-H-e,W+e*2,H+e,trim,0.94*f); s.box(x+i,y-b-H,W,H,door?[110,74,52]:glass,f); if(u<=7) continue; const X=x+i, Y=y-b-H, half=W>>1;
+    if(!door){ for(let j=0;j<H;j++) for(const c of [0,half]){ const k=Math.round((H-j)*0.5)-px(0.18); for(let n=Math.max(0,k);n<Math.min(half,k+px(0.24));n++) s.set(X+c+n,Y+j,glass,1.5*f); } s.box(X,Y,W,Math.max(1,e>>1),glass,0.6*f); const bar=Math.max(1,e>>1); s.box(X+half-(bar>>1),Y,bar,H,trim,0.92*f); s.box(X-e*2,y-b,W+e*4,e,trim,0.98*f); s.box(X-e*2,y-b+e,W+e*4,Math.max(1,e>>1),wall,0.6*f); }          // two panes with the sky in them, and a sill
+    else if(u>16){ const m=px(0.13), pw=(W-m*3)>>1, ph=Math.round((H-m*4)/3); for(let c=0;c<2;c++) for(let n=0;n<3;n++){ const a=X+m+c*(pw+m), o=Y+m+n*(ph+m); s.box(a,o,pw,ph,[110,74,52],0.82*f); s.box(a,o+ph-1,pw,1,[110,74,52],1.25*f); s.box(a+pw-1,o,1,ph,[110,74,52],1.16*f); } s.box(X+W-m,Y+Math.round(H*0.52),Math.max(1,m>>1),m,[226,190,92],f); } }          // panels and a handle
+
+  for(let j=0;j<top;j++){ const a=Math.round(j*1.1)-lip, b=Math.ceil(w+lip-j*1.1), k=(1-0.12*j/top)*f; s.box(x+a,y-h-1-j,b-a,1,roof,((top-j)%px(0.62)?1.06:0.9)*k); for(let i=Math.ceil(a/sheet)*sheet;i<b;i+=sheet){ s.set(x+i,y-h-1-j,roof,0.82*k); if(sheet>5) s.set(x+i+1,y-h-1-j,roof,1.2*k); } } s.box(x-lip,y-h-1,w+lip*2,px(0.09),roof,0.6*f);
 }
 function building(s,x,y,w,n,u,seed,f){                   // flats and offices of n storeys
   const wall=one(rgbs(['#e6e1d6','#cdd5db','#d8c3a6','#b7c5d1','#e2cfc4','#c9a58c']),hash(seed,1)), side=w-Math.round(w*0.24), px=v=>Math.max(1,Math.round(v*u)), one3=px(3.1), h=n*one3+px(0.6), W=px(1.4), H=px(1.4);
@@ -153,7 +156,8 @@ function person(s,f,x,y,o,L,flip,cut,z){                 // f: the drawing; x, y
 function paintAround(s,P,y1,yh,hidden,day){              // y1: the wall; yh: the horizon
   const w=s.w, span=y1-yh, earth=hex2rgb(P.suelo||SOIL), air=[158,188,192], dirt=P.suelo?0.4:1, own=(P.semilla||0)*1000, wood=P.arboles||[], near=y=>clamp((y-yh)/span,0,1), metre=y=>54*(0.07+0.93*near(y));
   const nave=P.iglesia===undefined?-1e5:column(P.iglesia), ny=Math.round(yh+span*0.8), nk=metre(ny)*17/120, clear=(x0,x1,y)=>y<ny-8||x1<nave-38*nk||x0>nave+38*nk;
-  for(let x=0;x<w;x+=2){ const edge=yh-Math.round(noise(x*0.025,3)*5+noise(x*0.105,5)*3)*2; if(!hidden(x,x,edge)) for(let y=edge;y<y1;y+=2){ const t=near(y); s.box(x,y,2,2,mix(earth,air,(1-t)*0.4),(0.92+(0.4*noise(x*0.025/(0.25+t),(y-yh)*0.14/(0.3+t))-0.2)*dirt)*day); } }          // the bare ground needs no more than this
+  for(let x=0;x<w;x+=2){ const edge=yh-Math.round(noise(x*0.025,3)*5+noise(x*0.105,5)*3)*2; if(!hidden(x,x,edge)) for(let y=edge;y<y1;y+=2){ const t=near(y); s.box(x,y,2,2,mix(earth,air,(1-t)*0.4),(0.92+(0.4*noise(x*0.025/(0.25+t),(y-yh)*0.14/(0.3+t))-0.2)*dirt)*day); } }          // the bare ground
+  for(let i=0,n=Math.round(w*span/170);i<n;i++){ const x=Math.floor(hash(i,own+21)*w), y=Math.floor(yh+span*(0.12+0.86*Math.sqrt(hash(i,own+22)))); if(hidden(x,x+2,y)) continue; const t=near(y), lit=hash(i,own+23)<0.5; if(P.suelo) s.box(x,y,1+Math.round(t*3*hash(i,own+24)),1,earth,(lit?1.13:0.84)*day); else s.box(x,y-Math.round(t*2),1,1+Math.round(t*3*hash(i,own+24)),earth,(lit?1.28:0.74)*day); }          // and what grows or lies on it
   const put=(x,y,k,crops)=>{                             // whatever stands on one plot; returns how wide it is
     const u=metre(y), p=hash(k,own+5), t=near(y), homes=(P.casas||0)*0.72, flats=(P.edificios||0)*0.5; let wide;
     if(p<homes){ wide=Math.round((8+6*hash(k,own+7))*u); if(!hidden(x-u,x+wide+u,y-4*u)&&clear(x,x+wide,y)) house(s,Math.round(x),y,wide,u,own+k*5,day); }
@@ -267,10 +271,11 @@ function lettering({t,size,ink}){
   const f='700 '+size*R+'px Compas,sans-serif', m=(g=mk(1,1)).getContext('2d'); m.font=f; g.width=Math.ceil(m.measureText(t).width)+4; g.height=Math.ceil(size*R*1.2);
   m.font=f; m.textBaseline='middle'; m.fillStyle=ink; m.fillText(t,2,g.height*0.54); LETTERS.set(k,g); return g;
 }
+const drop=l=>{ for(const c of l) if(c) c.width=c.height=0; };          // a canvas that nobody will look at again: phones allow so many, and take their time to clear them
 function paintGround(G,host,guest,wet){                  // kept while the same clubs meet on the same ground
   const l=G.club+wet, k=[host.id,guest.id,wet].join();
-  if(painted[0]!==l){ land=paintLand(G.paisaje||{},wet); painted[0]=l; }
-  if(painted[1]!==k){ stand=paintStand(G,host,guest,wet); painted[1]=k; }
+  if(painted[0]!==l){ drop([land]); land=paintLand(G.paisaje||{},wet); painted[0]=l; }
+  if(painted[1]!==k){ if(stand) drop([...stand.img,...stand.ends.map(e=>e.img)]); quiet(); stand=paintStand(G,host,guest,wet); painted[1]=k; }
 }
 /* how far from the goal the nearest of their own people are, along the far touchline: the scorer runs there */
 function fansOf(side){
@@ -278,8 +283,9 @@ function fansOf(side){
   const n=away.map(d=>{ const c=(ax(line-side.dir*d)*BACK+EDGE)*S; return stand.people.reduce((k,p)=>k+(p[0]!==mine&&Math.abs(p[1]-c)<220?1:0),0); }), i=n.findIndex(v=>v>0&&v>=Math.max(...n)*0.6); return i<0?190:away[i];
 }
 /* A goal: the public of whoever scored gets up with their arms in the air, one half and then the other. Only the stretch that can be seen meanwhile, from the goal to where he runs */
+function quiet(){ if(party) drop([...party,...party.ends.flatMap(e=>e||[])]); party=null; }          // everybody sits down again
 function cheers(side){
-  const mine=side.team===M.host; roar(mine?1:0.5,1); chant(mine?0.13:0.06); if(!stand||M.demo) return;
+  const mine=side.team===M.host; roar(mine?1:0.5,1); chant(mine?0.13:0.06); quiet(); if(!stand||M.demo) return;
   const at=M.phase==='pens'?LEN/2:cam.x, to=M.phase==='goal'?camClamp(ax(M.to.y)):at, x0=Math.round((Math.min(at,to)*BACK+EDGE-W/2)*S)-320, w=Math.round(Math.abs(at-to)*BACK*S+W*S)+640, y0=Math.max(0,Math.round((TOP-RISE-6-stand.y0)*S)), h=Math.round((stand.front-stand.y0)*S)-y0;
   const up=half=>{ const s=cells(w,h,x0,y0); stand.crowd(s,x0,x0+w,{half,away:!mine}); return s.done(); }, behind=(E,half)=>{ const s=cells(ENDW*S,ENDH*S); E.sit(s,half); return s.done(); };
   const p=party=[up(0)]; p.x=x0/S; p.y=y0/S; p.till=clock+PARTY; p.at=clock; p.ends=[null,null]; p.todo=[()=>{ p[1]=up(1); }]; stand.ends.forEach((E,i)=>{ if(E.away!==mine) p.todo.push(()=>{ p.ends[i]=[behind(E,0),behind(E,1)]; }); });          // the first half at once, and the rest in the next pictures, so that a slow phone does not stop at the goal

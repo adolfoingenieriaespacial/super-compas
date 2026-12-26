@@ -68,10 +68,10 @@ function drawFlag(wy,wx){
   ctx.fillStyle='#ffffff'; ctx.fillRect(x,y-15,0.75,15); ctx.fillStyle='#aeb8c6'; ctx.fillRect(x+0.5,y-15,0.25,15);
   for(let i=0;i<28;i++){ const a=i*0.3-clock*5, d=q(Math.sin(a)*0.5*Math.min(1,i/9)); ctx.fillStyle=Math.cos(a)>0.35?'#ffdb6b':Math.cos(a)<-0.45?'#dba514':'#ffc72c'; ctx.fillRect(x+0.75+i*0.25,y-15+d,0.25,4.5); }          // it waves
 }
-/* The grass: patches, blades and here and there a tuft, over the two greens of the mower. A sheet as deep as the pitch and six bands long is painted once and drawn
-   in lanes, each as wide as the pitch is at that depth, so it is all fixed to the ground and goes by under whoever runs. */
-const LANE=4, BAND=62, SWARD=BAND*6, FARX=PITCH.x0-18, NEARX=PITCH.x1+34;          // how deep a lane is and how long the sheet, in units; and where the green begins and ends
-let blades=null, sward=null, flat=null;
+/* The grass: patches, blades and here and there a tuft. A sheet as deep as the pitch is painted once and copied in lanes, each going at the pace the pitch has at
+   that depth: the ground goes by under whoever runs, and nothing slides over it. */
+const LANE=4, SWARD=400, FARX=PITCH.x0-18, NEARX=PITCH.x1+34;          // how deep a lane is and how long the sheet, in units; and where the green begins and ends
+let blades=null, sward=null;
 function growGrass(){                                    // how much lighter or darker than plain green each cell is: the same for every ground
   const w=SWARD*S, h=Math.ceil((NEARX-FARX)*KY/LANE)*LANE*S, lane=LANE*S, v=new Int16Array(w*h), sw=w>>3, sh=(h>>3)+2, soft=new Float32Array(sw*sh); let seed=7; const any=()=>(seed=Math.imul(seed,1103515245)+12345&0x7fffffff)/0x7fffffff, ease=t=>t*t*(3-2*t);
   for(const [nx,ny,much] of [[9,7,75],[22,24,48],[60,80,27]]){ const g=Float32Array.from({length:nx*(ny+2)},()=>(any()-0.5)*much); for(let y=0,i=0;y<sh;y++) for(let x=0;x<sw;x++,i++){ const X=x*nx/sw, Y=y*ny/sh, c=X|0, d=(c+1)%nx, p=(Y|0)*nx, a=ease(X-c), b=ease(Y%1); soft[i]+=lerp(lerp(g[p+c],g[p+d],a),lerp(g[p+nx+c],g[p+nx+d],a),b); } }       // the patches, eight cells at a time
@@ -80,22 +80,23 @@ function growGrass(){                                    // how much lighter or 
   for(let n=0;n<620;n++){ const x=any()*w|0, y=(any()*h/lane|0)*lane+8+(any()*(lane-9)|0), lit=n%3===0; for(let b=0;b<6;b++){ const lean=(b-2.5)*0.42+(any()-0.5)*0.4, tall=4+any()*4*(1-Math.abs(b-2.5)*0.22); for(let j=0;j<tall;j++) v[(y-j)*w+(x+b+Math.round(lean*j*j/9)+w)%w]=lit?50+j*13:-(100-j*11); } }
   return {w,h,v};
 }
-function sheetOf(greens){                                // the sheet in the greens of a ground
-  if(!blades) blades=growGrass(); const {w,h,v}=blades, k=M.ground.cesped==='sintetico'?0.7:1, c=mk(w,h), g=c.getContext('2d'), im=g.createImageData(w,h), px=new Uint32Array(im.data.buffer);
-  const inks=greens.map(t=>{ const c=hex2rgb(t); return Uint32Array.from({length:512},(_,i)=>{ const t=clamp((i-256)*k/255,-1,1); return packed(mix(c,t<0?[4,60,18]:[200,240,140],Math.abs(t)),1); }); }), of=Uint8Array.from({length:w},(_,x)=>Math.floor(x/S/BAND)&1);
-  for(let y=0,i=0;y<h;y++) for(let x=0;x<w;x++,i++) px[i]=inks[of[x]][Math.max(0,Math.min(511,v[i]+256))]; g.putImageData(im,0,0); c.key=greens.join()+k; return c;
+function lawn(){                                         // the sheet, in the green of this ground
+  const green=turf()[0], k=M.ground.cesped==='sintetico'?0.7:1, key=green+k; if(sward&&sward.key===key) return sward; if(!blades) blades=growGrass();
+  const {w,h,v}=blades, c=hex2rgb(green), ink=Uint32Array.from({length:512},(_,i)=>{ const t=clamp((i-256)*k/255,-1,1); return packed(mix(c,t<0?[4,60,18]:[200,240,140],Math.abs(t)),1); });
+  if(!sward) sward=mk(w,h); const g=sward.getContext('2d'), im=g.createImageData(w,h), px=new Uint32Array(im.data.buffer); for(let i=0;i<px.length;i++) px[i]=ink[Math.max(0,Math.min(511,v[i]+256))]; g.putImageData(im,0,0); sward.key=key; return sward;
 }
-function drawSward(){
-  const t=turf(), key=t.join()+(M.ground.cesped==='sintetico'?0.7:1); if(!sward||sward.key!==key){ if(sward) sward.width=0; sward=sheetOf(t); }
-  const y0=SY(FARX), rows=sward.height/S/LANE; for(let j=Math.max(0,Math.floor((TOP-y0)/LANE));j<rows&&y0+j*LANE<H;j++){ const wx=FARX+(j+0.5)*LANE/KY, w=q(SWARD*kx(wx)), x0=q(XA(0,wx)); for(let x=x0-Math.ceil(x0/w)*w;x<W;x+=w) if(x>-w) ctx.drawImage(sward,0,j*LANE*S,SWARD*S,LANE*S,x,q(y0+j*LANE),w,LANE); }
+function drawSward(){                                    // lane by lane: the grass, and over it the bands that the mower left darker
+  const s=lawn(), y0=SY(FARX), rows=s.height/S/LANE, from=Math.max(0,Math.floor((TOP-y0)/LANE)), to=Math.min(rows,Math.ceil((H-y0)/LANE)), at=j=>FARX+(j+0.5)*LANE/KY;
+  for(let j=from;j<to;j++){ const x0=q(XA(0,at(j))); for(let x=x0-Math.ceil(x0/SWARD)*SWARD;x<W;x+=SWARD) if(x>-SWARD) ctx.drawImage(s,0,j*LANE*S,SWARD*S,LANE*S,x,q(y0+j*LANE),SWARD,LANE); }
+  ctx.fillStyle=mown(); for(let j=from;j<to;j++) for(let i=Math.floor((cam.x-W)/62/2)*2+1;(i-1)*62<cam.x+W;i+=2){ const a=Math.max(0,q(XA(i*62,at(j)))), b=Math.min(W,q(XA(i*62+62,at(j)))); if(b>a) ctx.fillRect(a,q(y0+j*LANE),b-a,LANE); }
 }
 const TURF={ seca:['#37a24c','#2e9143'], lluvia:['#2b8544','#247539'], 'sintética':['#2a9a72','#238763'], mojada:['#21805f','#1b7053'] };
 const turf=()=>TURF[M.weather==='lluvia'&&M.ground.cesped==='sintetico'?'mojada':M.weather];
+const mown=()=>{ const [a,b]=turf().map(hex2rgb), c=a.map((v,i)=>Math.max(0,Math.round((b[i]-v*0.8)/0.2))); return `rgba(${c.join()},.2)`; };          // what turns the light green into the dark one, with the blades still to be seen
 function drawPitch(){
   drawStand(cam.y,cam.x);
   const xB=NEARX, white='rgba(244,249,244,.93)';           // the lines are paint on the blades: some green shows through
-  drawSward();
-  const aMid=ax(CY);
+  drawSward(); const aMid=ax(CY);
   quad([pt(0,PITCH.x0),pt(LEN,PITCH.x0),pt(LEN,PITCH.x1),pt(0,PITCH.x1)],null,white,1);
   chain([pt(aMid,PITCH.x0),pt(aMid,PITCH.x1)],white,1);
   const arc=(wy,wx,s,r,from,to)=>{ const o=[], n=Math.ceil(Math.abs(to-from)*r/9); for(let i=0;i<=n;i++){ const th=from+(to-from)*i/n; o.push(pt(ax(wy+Math.cos(th)*s*r),wx+Math.sin(th)*r)); } return o; };
@@ -127,7 +128,7 @@ const BOOTS=['#1b1c22','#f1f1ee','#e4372f','#d9ee3c','#2aa7e8','#ff8a2a','#23242
 const DIGITS=['7ec3c3c3c3c3c3c3c37e','1838781818181818187e','7ec30303060c183060ff','7ec303033e030303c37e','060e1e3666c6ff060606','ffc0c0fec3030303c37e','3e60c0c0fec3c3c3c37e','ff030306060c0c181818','7ec3c3c37ec3c3c3c37e','7ec3c3c3c37f0303067c'];          // ten rows of eight
 const WEAVE={stripes:1,hoops:2,halves:4,sash:8,solid:0};
 const SPR=new Map(), KITS=new Map();                      // drawings already coloured, the latest used last; what everybody wears
-let spare=null;                                          // the canvas of the one that was let go: phones allow so many, and take their time to clear them
+let spare=null;                                          // the canvas of the one that was let go, for the next
 function blank(w,h){ const c=spare; spare=null; if(!c) return mk(w,h); c.width=w; c.height=h; return c; }
 function keep(key,c){ SPR.set(key,c); if(SPR.size>900){ const [k,old]=SPR.entries().next().value; SPR.delete(k); spare=old; } return c; }          // some thirty megabytes. Keeping 2400 would take eighty and save colouring one in four
 function kept(key){ const c=SPR.get(key); if(c){ SPR.delete(key); SPR.set(key,c); } return c; }
@@ -155,19 +156,20 @@ function printed(num){                                   // what goes on the clo
   const m=new Uint8Array(253), t=String(num), from=10-t.length*5; for(let r=0;r<12;r++) for(let c=0;c<t.length*10;c++){ const bits=c%10&&c%10<9&&r&&r<11?parseInt(DIGITS[t[Math.floor(c/10)]].substr(r*2-2,2),16):0; m[1+r*20+from+c]=bits>>(8-c%10)&1?2:1; }
   m.set([3,3,3,3,2,3,3,2,3,0,3,0],241); return m;
 }
-const inks=r=>Uint32Array.from(r,c=>packed(c,1)), GREYS=Array.from({length:LIGHTS},(_,i)=>{ const v=14+222*Math.pow(i/(LIGHTS-1),1.1); return [v,v,v+3]; });
-function dress(side, gk, num){                           // the colours of each material, from shade to light
+const GREYS=Array.from({length:LIGHTS},(_,i)=>{ const v=14+222*Math.pow(i/(LIGHTS-1),1.1); return [v,v,v+3]; });
+function dress(side, gk, num){                           // the colour of each cell, by its material and its light; the figures of his number go in the last place
   const pal=gk?side.gkPal:side.pal, look=LOOKS[(num+(side===M.home?0:3))%LOOKS.length], skin=ramp(look[0]), hair=ramp(look[1]), shirt=ramp(pal.base), alt=ramp(pal.alt), glove=ramp('#f4f6fa'), over=k=>skin.map((c,i)=>mix(c,hair[i],k));
-  return {m:[skin,hair,shirt,ramp(pal.shorts),ramp(pal.socks),ramp(BOOTS[(num+side.team.atk)%BOOTS.length]),alt,gk?shirt:skin,gk?glove:skin,gk?shirt:skin,gk?shirt:alt,over(look[2]),over(look[3]),GREYS].map(inks), num:inks(ramp(pal.num)), print:gk?null:printed(num), weave:WEAVE[pal.pattern]};
+  const ink=new Uint32Array(256); [skin,hair,shirt,ramp(pal.shorts),ramp(pal.socks),ramp(BOOTS[(num+side.team.atk)%BOOTS.length]),alt,gk?shirt:skin,gk?glove:skin,gk?shirt:skin,gk?shirt:alt,over(look[2]),over(look[3]),GREYS,ramp(pal.num)].forEach((l,m)=>l.forEach((c,i)=>{ ink[m+1<<4|i]=packed(c,1); }));
+  return {ink, print:gk?null:printed(num), weave:WEAVE[pal.pattern]};
 }
 function figure(side, gk, num, f, flip, over){           // a canvas with one pixel per cell. over: only what goes in front of the ball in his hands
   const who=(side===M.home?'h':'a')+num, key=who+'/'+f+(flip?'-':'+')+(over?'!':''); let c=kept(key); if(c) return c;
   let d=KITS.get(who); if(!d) KITS.set(who,d=dress(side,gk,num));
   const {w,h}=FR[f], {A,P,N,O}=drawing(f), bit=flip&&d.weave===8?16:d.weave, turned=!!flip&&bit===4;
   c=blank(w,h); const g=c.getContext('2d'), im=g.createImageData(w,h), px=new Uint32Array(im.data.buffer);
-  for(let y=0,i=0;y<h;y++) for(let x=0;x<w;x++,i++){ const v=A[i]; if(!v||over&&!O[i]) continue;
-    let r=d.m[(v>>4)-1]; if(v>>4===SHIRT){ const n=N[i], s=n&&d.print?d.print[flip&&n<241?n+19-2*((n-1)%20):n]:0; if(s===2) r=d.num; else if(s===3||!s&&!!(P[i]&bit)!==turned) r=d.m[6]; }
-    px[flip?i+w-1-2*x:i]=r[v&15]; }
+  const {ink,print}=d; for(let y=0,i=0;y<h;y++) for(let x=0,o=i+(flip?w-1:0),step=flip?-1:1;x<w;x++,i++,o+=step){ let v=A[i]; if(!v||over&&!O[i]) continue;
+    if(v>>4===SHIRT){ const n=N[i], s=n&&print?print[flip&&n<241?n+19-2*((n-1)%20):n]:0; if(s===2) v=240|v&15; else if(s===3||!s&&!!(P[i]&bit)!==turned) v=112|v&15; }
+    px[o]=ink[v]; }
   g.putImageData(im,0,0); return keep(key,c);
 }
 /* From the hips down the legs lean by (ex, ey), so that the foot on the grass stays exactly where it landed while the body glides on. */
@@ -270,7 +272,7 @@ function ballAt(x,y,r){                                    // one cell for each 
   const n=Math.max(8,Math.round(r*2.1*R)), c=ball3d.img; if(c.width!==n) c.width=c.height=n; const g=c.getContext('2d'), im=g.createImageData(n,n), px=new Uint32Array(im.data.buffer), m=ball3d.at, mid=(n-1)/2, seam=0.16/n;
   for(let i=0;i<n*n;i++){ const X=(i%n-mid)/mid, Y=(mid-Math.floor(i/n))/mid, d=X*X+Y*Y; if(d>1) continue; const Z=Math.sqrt(1-d), u=m[0]*X+m[3]*Y+m[6]*Z, v=m[1]*X+m[4]*Y+m[7]*Z, w=m[2]*X+m[5]*Y+m[8]*Z;
     let best=-2, next=-2, dark=0; for(const p of PANELS){ const k=p[0]*u+p[1]*v+p[2]*w+p[3]*0.012; if(k>best){ next=best; best=k; dark=p[3]; } else if(k>next) next=k; }
-    const lit=clamp(0.56+0.56*(-0.38*X+0.72*Y+0.55*Z),0.45,1), shine=Math.max(0,-0.45*X+0.6*Y+0.66*Z-0.9)*5; px[i]=packed(dark?[46+shine*90,48+shine*90,60+shine*90]:best-next<seam*n*0.5?[176,180,194]:[252,252,255],lit); }
+    const lit=clamp(0.7+0.5*(-0.38*X+0.72*Y+0.55*Z),0.52,1), shine=Math.max(0,-0.45*X+0.6*Y+0.66*Z-0.9)*5; px[i]=packed(dark?[46+shine*90,48+shine*90,60+shine*90]:best-next<seam*n*0.5?[176,180,194]:[252,252,255],lit); }
   g.putImageData(im,0,0); ctx.drawImage(c,q(x-n/R/2),q(y-n/R/2),n/R,n/R);
 }
 function drawRain(){
@@ -325,9 +327,8 @@ function penKeeper(k){                                   // how he is drawn: whi
 function drawPenScene(){
   const mine=penUserKicks(), g0=W/2-PEN.post, g1=W/2+PEN.post, gy=62, line=gy+PEN.bar, P=pens;
   const edge=78, near=1.25; ctx.save(); ctx.imageSmoothingEnabled=true; ctx.translate(W/2,TOP); ctx.scale(near,near); ctx.translate(-W/2,-TOP); drawStand(stand?stand.foot-TOP-(edge-TOP)/near:0,LEN/2); ctx.restore();         // the public at the size that goes with the keeper
-  const t=turf()[0], key=[t,t].join()+(M.ground.cesped==='sintetico'?0.7:1); if(!flat||flat.key!==key) flat=sheetOf([t,t]);
-  ctx.imageSmoothingEnabled=true; for(let y=edge,j=9;y<H;j++){ const k=1+1.3*(y-edge)/(H-edge); for(let x=-((j*97)%SWARD)*k;x<W;x+=SWARD*k) ctx.drawImage(flat,0,(j*LANE*S)%flat.height,SWARD*S,LANE*S,x,y,SWARD*k,LANE*k+0.3); y+=LANE*k; }          // the same grass, bigger the nearer it is
-  ctx.imageSmoothingEnabled=false; ctx.fillStyle='rgba(0,24,8,.13)'; for(let y=edge,h=9;y<H;y+=h*2,h*=1.4) ctx.fillRect(0,y+h,W,h*1.4);
+  const grass=lawn(); ctx.imageSmoothingEnabled=true; for(let y=edge,j=9;y<H;j++){ const k=1+1.3*(y-edge)/(H-edge), to=q(y+LANE*k); for(let x=W/2-SWARD*k*Math.ceil(W/2/SWARD/k);x<W;x+=SWARD*k) ctx.drawImage(grass,0,(j*LANE*S)%grass.height,SWARD*S,LANE*S,x,y,SWARD*k,to-y); y=to; }          // the same grass, bigger the nearer it is
+  ctx.imageSmoothingEnabled=false; ctx.fillStyle=mown(); for(let y=edge,h=9;y<H;y+=h*2,h*=1.4) ctx.fillRect(0,q(y+h),W,q(y+h*2)-q(y+h));
   ctx.fillStyle='rgba(244,249,244,.95)'; ctx.fillRect(0,line,W,1.4);
   ctx.fillStyle='rgba(0,0,0,.22)'; ctx.fillRect(0,edge,W,2.5);
   ctx.fillStyle='rgba(12,30,60,.42)'; ctx.fillRect(g0,gy,PEN.post*2,PEN.bar);
@@ -363,7 +364,7 @@ function drawPenScene(){
 }
 function draw(){
   if(!M) return;
-  if(party&&clock>party.at&&party.todo.length){ party.at=clock; party.todo.shift()(); }
+  if(party&&clock>=party.till) quiet(); else if(party&&clock>party.at&&party.todo.length){ party.at=clock; party.todo.shift()(); }
   const j=M.shake>0?Math.min(1,M.shake*7)*R*1.1:0; ctx.setTransform(R*ZOOM,0,0,R*ZOOM,Math.round(Math.sin(clock*97)*j),Math.round(Math.cos(clock*83)*j)-TOP*R*ZOOM); ctx.imageSmoothingEnabled=ZOOM!==1;              // everything at once shakes, or nothing
   if(M.phase==='pens') drawPenScene(); else drawMatchScene();
 }
