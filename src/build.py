@@ -8,7 +8,7 @@ if shutil.which('node'):                                  # a comma missing in o
         r=subprocess.run(['node','--check',f],capture_output=True,text=True)
         if r.returncode: sys.exit('No se armó el juego. Hay un error en '+'\n'.join(r.stderr.split('\n')[:5]))
 font=base64.b64encode(open(path('compas.woff2'),'rb').read()).decode()
-js='"use strict";\n/* SÚPER COMPAS ’26: an original arcade football game. Everything is in this one file. */\n\n'+'\n'.join(rd(f) for f in ['teams.js','core.js','engine.js','sprites.js','view.js','stadium.js']+sheets+['league.js','cup.js','ui.js'])
+js='"use strict";\n/* SÚPER COMPAS ’26: an original arcade football game. Everything is in this one file. */\n\n'+'\n'.join(rd(f) for f in ['teams.js','core.js','engine.js','sprites.js','drawings.js','view.js','stadium.js']+sheets+['league.js','cup.js','ui.js'])
 page=rd('head.html')+'<style>\n'+rd('style.css').replace('@FONT@',font)+'</style>\n</head>\n<body>\n'+rd('body.html')+'<script>\n'+js+'</script>\n</body>\n</html>\n'
 open(path('../index.html'),'w',encoding='utf-8',newline='\n').write(page)
 print('index.html', len(page.encode())//1024, 'KB')

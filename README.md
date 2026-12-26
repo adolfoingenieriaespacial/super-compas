@@ -30,7 +30,8 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 - `estadios/`: un archivo por estadio, solo con datos. Agregar uno es agregar un archivo, sin tocar nada más: ver [estadios/LEEME.md](estadios/LEEME.md).
 - `src/`: el juego por partes. El número de versión es la línea `const VERSION` de `core.js`.
 - `manifest.webmanifest` y los cuatro `icono-*.png`: lo que pide un teléfono para instalar el juego, con su nombre y su ícono. Instalado o no, al abrirlo y al volver a él pregunta cuál versión está en línea y arranca con esa (`newest`, en `ui.js`); si hay un partido a medias, espera.
-- `figuras/`: el futbolista en tres dimensiones del que salen los 674 cuadros, contando los del público, con la posición del pie de apoyo en cada paso y la de la bola en cada dibujo del portero que la toca. Dentro de esa carpeta, `gcc -O3 -march=native -ffast-math -fopenmp figura.c -o figura -lm` lo compila y `python3 pack.py` escribe `src/sprites.js` en unos doce minutos.
+- `figuras/`: el futbolista en tres dimensiones del que salen los 674 cuadros, contando los del público, con la posición del pie de apoyo en cada paso y la de la bola en cada dibujo del portero que la toca. Un cuadro tiene cuatro celdas por unidad de la vista, una por cada punto de la pantalla del juego. Dentro de esa carpeta, `gcc -O3 -march=native -ffast-math -fopenmp figura.c -o figura -lm` lo compila y `python3 pack.py` escribe `src/sprites.js` en cerca de una hora con dos núcleos; con `CACHE=archivo` guarda lo que lleva y sigue donde iba.
+- `src/drawings.js`: cómo se comprimen y se abren esos cuadros. Cada uno va por aparte y se abre cuando hace falta; `figuras/empaca.js` usa el mismo archivo para escribirlos, así que los dos lados nunca se separan.
 - `pruebas/`: el juego se prueba solo, con Playwright (`npm install playwright`).
 
 | Prueba | Qué revisa |

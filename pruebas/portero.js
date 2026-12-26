@@ -3,7 +3,7 @@ const { chromium } = require('playwright'); const FILE='file://'+require('path')
 let bad=0; const ok=(c,t,x)=>{ if(!c) bad++; console.log((c?'  ok   ':'  FAIL ')+t+(x!==undefined?'  ['+x+']':'')); };
 const part=async(name,f)=>{ console.log(name); try{ await f(); }catch(e){ ok(false,'it runs',String(e.message).split('\n').slice(0,3).join(' | ')); } };
 const setup=()=>{ frame=()=>{}; go=()=>{}; hideMsg=()=>{}; show=()=>{}; window.over=false; finishMatch=()=>{ over=true; }; scene='TEST'; fit(); seen=true;
-  const G=new Map(), gloves=f=>{ if(G.has(f)) return G.get(f); const {x,y,w,h,a}=FR[f], l=[]; for(let i=0;i<w*h;i++){ const v=ART_CELLS[a+i]&127; if(v&&(v-1)>>3===8) l.push([(x+i%w+.5)*CELL,(y+Math.floor(i/w)+.5)*CELL]); } G.set(f,l); return l; };
+  const G=new Map(), gloves=f=>{ if(G.has(f)) return G.get(f); const {x,y,w,h}=FR[f], {A}=drawing(f), l=[]; for(let i=0;i<w*h;i++) if(A[i]>>4===9) l.push([(x+i%w+.5)*CELL,(y+Math.floor(i/w)+.5)*CELL]); G.set(f,l); return l; };
   // centimetres from the ball, as it is drawn, to the middle of his gloves, and from its edge to the nearest one
   window.apart=(g,at,bx,by)=>{ const [f,m,up]=at, l=gloves(f), ox=SX(g.y,g.x), oy=SY(g.x)-(up||0); let sx=0, sy=0, near=1e9; for(const [x,y] of l){ const X=ox+(m?-x:x), Y=oy+y; sx+=X; sy+=Y; near=Math.min(near,Math.hypot(X-bx,Y-by)); } return l.length?[Math.hypot(sx/l.length-bx,sy/l.length-by)*CM,Math.max(0,near-BALL_R)*CM]:[0,0]; };        // with his back to us they cannot be seen
   window.inHands=g=>{ const at=poseOf(g), h=hands(at[0],at[1]); return h?apart(g,at,SX(g.y,g.x)-h.y*KX,SY(g.x)+h.x*KY-h.z-BALL_R-at[2]):null; };

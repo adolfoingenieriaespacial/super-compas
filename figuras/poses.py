@@ -1,6 +1,6 @@
 """Poses for figura.c. Angles in degrees, lengths in cm. Right leg leads the run phase; the left is half a cycle later."""
 import math, subprocess, numpy as np, os
-HERE=os.path.dirname(os.path.abspath(__file__)); GW,GH,AX,AY=120,100,60,86
+HERE=os.path.dirname(os.path.abspath(__file__)); K=2; GW,GH,AX,AY=120*K,100*K,60*K,86*K; CELL=2.55/K
 
 def pose(yaw=0,lift=0,root=(0,0,-1),pel=(0,0,0),chest=(0,0,0),head=(0,0,0),L=(0,3,4,3,0,0),R=(0,3,4,3,0,0),l=(0,12,10,12),r=(0,12,10,12),flow=0,ph=0,gk=0):
     """root: pitch, roll, height (-1 = stand on the ground). pel: yaw, roll, tilt. chest: pitch, yaw, roll. head: pitch, yaw, roll.
@@ -58,7 +58,7 @@ def planted(G,n):                                      # the foot that carries h
 def stride(G):                                         # cm of ground one full cycle covers without the feet skating
     a=[(k/200,u) for k,(s,u,v) in enumerate(planted(G,200)) if s==1 and k<=200*min(G["off"],0.5)]; return -np.polyfit(*zip(*a),1)[0]
 
-def render(poses,cm=2.55,el=21):
+def render(poses,cm=CELL,el=21):
     txt=f"{len(poses)}\n"+"\n".join(" ".join(f"{v:.3f}" for v in p) for p in poses)
     raw=subprocess.run([HERE+"/figura",str(cm),str(el)],input=txt.encode(),stdout=subprocess.PIPE,check=True).stdout
     n=int.from_bytes(raw[:4],"little"); o=4; out=[]; N=GW*GH
