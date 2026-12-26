@@ -14,6 +14,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 
 | Versión | Fecha | Qué trae |
 |---|---|---|
+| [7](https://github.com/adolfoingenieriaespacial/super-compas/tree/f0a956dce52e3da38488fa8d2a6bf6620172b09e) | 26 de diciembre de 2026 | En el teléfono la cámara está más cerca; las graderías tienen el tamaño que les toca junto a los jugadores, como en televisión; el portero se mueve como portero y la bola queda en sus manos; en los penales se apunta con la rueda, la fuerza depende de cuánto se sostiene el botón y los porteros caminan sobre la línea antes de lanzarse |
 | [6](https://github.com/adolfoingenieriaespacial/super-compas/tree/af9891aa631f718c3a6022f07374bb89d7339e01) | 25 de diciembre de 2026 | Se cambia de jugador con un botón; hay cabezazos, voleas, palomitas y chilenas; el público se oye y se levanta en los goles; la falta en el área es penal, y al final los goles se cuentan en palabras y se comparten |
 | [5](https://github.com/adolfoingenieriaespacial/super-compas/tree/9cb8913c5b0584bfaf0d93bb6e1424467c5c7c98) | 25 de diciembre de 2026 | Se puede jugar de primera, un número en el borde señala al compañero que no se ve, hay un nivel «Intermedio» y los partidos son de unos tres goles |
 | [4.1](https://github.com/adolfoingenieriaespacial/super-compas/tree/0710e3580d25af4dedfe5ec2a228a8aade5cfb48) | 25 de diciembre de 2026 | Se puede instalar en el teléfono, con su ícono, y al abrirlo arranca siempre con la versión más nueva |
