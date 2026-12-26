@@ -324,10 +324,10 @@ function penMove(x, z){                                  // how he gets with his
   const hz=h-b*KY-3, up=clamp(z-hz,A.up[0]*BIG_GK,A.up[1]*BIG_GK); return {A, m, x:x-a*KX*(m?-1:1), up, at:{x,z:hz+up}};
 }
 function penKeeper(k){                                   // how he is drawn: which drawing, mirrored or not, where, how high, and whether he has the ball
-  const P=pens, T=P.shot?P.shot.T:9, got=P.end==='ataja', d=P.dive||(got?{at:T-0.2,D:0.2}:null), beat=(clock*1.4)%1; if(!d||k<d.at) return {f:F.wide+(P.load>0.15&&!penUserKicks()?2:beat<0.4?0:1), m:0, x:0, up:0};
-  const w=got?P.shot:d, v=penMove(w.x,w.z), A=v.A, there=got?T:d.at+d.D, D=Math.max(0.05,there-d.at), find=(l,t)=>{ const e=l.find(e=>t<e[1]); return e&&e[0]; };
-  if(k<there){ const e=(k-d.at)/D, rise=Math.max(0,v.up-GRAV/2*(there-k)**2*BIG_GK); return {f:find(A.on,(k-there)/D*0.34)||A.hit, m:v.m, x:v.x*e, up:A.drop?v.up*e:rise}; }
-  const t=k-there, air=Math.sqrt(Math.max(0,(A.drop||0)+v.up/BIG_GK)*2/GRAV), has=got&&P.shot.grip; return {f:find(has?A.has:A.not,t-air)||(has?F.hold+4:got?F.cheer+2+Math.floor(clock*4)%2:F.stand+2), m:v.m, x:v.x*(1+0.12*(1-Math.exp(-t*7))), up:t<air?v.up-GRAV/2*t*t*BIG_GK:0, has};
+  const P=pens, T=P.shot?P.shot.T:9, got=P.end==='ataja', d=P.dive||(got?{at:T-0.2,D:0.2}:null), g=P.dive?P.dive.g:P.g, beat=(clock*1.4)%1; if(!d||k<d.at) return {f:P.steps&&k<T?F.step+12+Math.floor(P.ph*6)%6:F.wide+((P.load>0.15||walk&&P.held)&&!penUserKicks()?2:beat<0.4?0:1), m:0, x:g, up:0};
+  const w=got?{x:P.shot.x-g,z:P.shot.z}:d, v=penMove(w.x,w.z), A=v.A, there=got?T:d.at+d.D, early=got&&d.at<0, from=early?0:d.at, gone=early?Math.min(1,-d.at/d.D):0, x0=early?penMove(d.x,d.z).x*gone:0, D=Math.max(0.05,there-from), find=(l,t)=>{ const e=l.find(e=>t<e[1]); return e&&e[0]; };
+  if(k<there){ const u=(k-from)/D, e=lerp(Math.min(0.85,gone),1,u), rise=Math.max(0,v.up-GRAV/2*(there-k)**2*BIG_GK); return {f:find(A.on,(e-1)*0.34)||A.hit, m:v.m, x:g+lerp(x0,v.x,u), up:A.drop||early?v.up*e:rise}; }          // early: he was already on his way when it was kicked, and goes on from there
+  const t=k-there, air=Math.sqrt(Math.max(0,(A.drop||0)+v.up/BIG_GK)*2/GRAV), has=got&&P.shot.grip; return {f:find(has?A.has:A.not,t-air)||(has?F.hold+4:got?F.cheer+2+Math.floor(clock*4)%2:F.stand+2), m:v.m, x:g+v.x*(1+0.12*(1-Math.exp(-t*7))), up:t<air?v.up-GRAV/2*t*t*BIG_GK:0, has};
 }
 function drawPenScene(){
   const mine=penUserKicks(), g0=W/2-PEN.post, g1=W/2+PEN.post, gy=62, line=gy+PEN.bar, P=pens;
@@ -341,7 +341,7 @@ function drawPenScene(){
   ctx.strokeStyle='rgba(255,255,255,.38)'; ctx.lineWidth=0.6; ctx.stroke();
   const anim=P.phase==='anim'||P.done, k=anim?P.anim-PEN.run:-9, b=P.shot, o=b?k-b.T:-1, end=o>=0?P.end:'', sx=W/2, sy=Math.min(H-20,232), G=penKeeper(k); G.x=P.gx=k<-1?G.x:lerp(P.gx||0,G.x,0.6);
   // the ball: on the spot, on its way, and what becomes of it
-  let bx=sx, by=sy-4, r=5.6, gone=false; const at=b&&(P.end==='ataja'?penMove(b.x,b.z).at:b);
+  let bx=sx, by=sy-4, r=5.6, gone=false; const g=P.dive?P.dive.g:P.g, at=b&&(P.end==='ataja'?{x:b.x,z:penMove(b.x-g,b.z).at.z}:b);
   if(b){ const u=Math.min(1,k/b.T), ex=W/2+at.x, ey=line-at.z, s=at.x<0?-1:1; bx=lerp(sx,ex,u); by=lerp(sy-4,ey,u)-Math.sin(u*Math.PI)*(3+13*(1-b.p)); r=lerp(5.6,3.6,u);
     if(end==='gol') by=Math.min(line-3,by+230*o*o);                                                       // it drops off the net
     else if(end==='fuera'||end==='arriba'){ const f=o/b.T; bx+=(ex-sx)*f; by+=(ey-sy+4)*f*0.6; r=Math.max(1.8,r-3*o); gone=o>0.32; }            // into the public
@@ -356,8 +356,8 @@ function drawPenScene(){
   if(k<0&&P.phase!=='ready'&&mine){                       // where you aim, and how far from there it can go
     const hot=P.load>0.75, c=hot?'#ff8a5c':'#ffc72c', q2=spread(Math.max(0.15,P.load)); ctx.fillStyle=hot?'rgba(255,110,60,.26)':'rgba(255,199,44,.24)'; ctx.strokeStyle=c; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(W/2+P.x,line-P.z,q2,0,Math.PI*2); ctx.fill(); ctx.stroke();
     ctx.save(); ctx.translate(W/2+P.x,line-P.z); sight(4.4,c); ctx.restore(); }
-  if(!mine&&!P.dive&&P.phase!=='ready'&&k<(b?b.T:9)){     // where your goalkeeper would get to with his gloves
-    const c=reachOf(P.load,P.x,P.z); ctx.fillStyle='rgba(143,211,255,.30)'; ctx.strokeStyle='#8fd3ff'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(W/2+c.x,line-c.z,M.lv.glove,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+  if(!mine&&!P.dive&&P.phase!=='ready'&&k<(b?b.T:9)&&(!walk||Math.hypot(P.x,P.z-PEN.chest)>12)){     // where your goalkeeper would get to with his gloves
+    const c=reachOf(walk?PEN.spring:P.load,P.x,P.z); ctx.fillStyle='rgba(143,211,255,.30)'; ctx.strokeStyle='#8fd3ff'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.arc(W/2+P.g+c.x,line-c.z,M.lv.glove,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
   // the kicker: his run-up is one stride, and in the last of it his body turns to where he is going to kick
   const q2=anim?clamp(P.anim/PEN.run,0,1):0, e=0.35*q2+0.65*q2*q2, px=sx-62+51*e, py=sy+10-7*e, to=k<-0.32||!anim?0:mine?(b||P).x:P.plan.tells?P.plan.x:0, w=2+(to<0?-1:1)*(Math.abs(to)>58?2:Math.abs(to)>24?1:0), won=P.res&&o>0.2;
   const f=!anim?F.stand+4:k<0?F.jog+w*STEPS+Math.floor(e*STEPS+5)%STEPS:k<0.36?F.kick+w*4+Math.min(3,Math.floor(k/0.09)):won?F.cheer+2+Math.floor(clock*4)%2:end&&!P.res&&o>0.25?F.sad+1:F.stand+4, m2=f===F.sad+1&&at.x<0?1:0;

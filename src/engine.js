@@ -864,12 +864,14 @@ function finishMatch(won){
    The same wheel and the same button for the kicker and for the goalkeeper. The wheel says where: left and right, up and down. The button is held for as
    long as you want strength, and what he does is yours when you let it go.
      kicking   pressing starts the run-up. The longer it is held the harder he hits it, and the wider the ring in which the ball can end up
-     keeping   he gathers himself, and flies when you let go. The longer it was held the further, up to a point; the moment to do it is the kick
+     keeping   he walks along the line, facing the kicker, and flies when you press. Where he stands matters: near a post he covers it better and leaves
+               the other one open, and the kicker can see it. The moment to do it is the kick
    Everything is measured on the goal, in view units: x from the middle, z from the grass. */
-const PEN={run:0.95, hold:0.8, gather:0.4, post:100, bar:62, reach:92, chest:26};       // seconds of run-up, of pressing until it is as hard as he can, and for the goalkeeper to gather himself; half the goal and its height; how far his gloves get, and where they are while he waits
+const PEN={run:0.95, hold:0.8, gather:0.4, post:100, bar:62, reach:92, chest:26, pace:80, spring:0.6};       // seconds of run-up, of pressing until it is as hard as he can, and for the goalkeeper to gather himself; half the goal and its height; how far his gloves get, and where they are while he waits; how much he walks in a second, and the impulse yours always has
+let walk=true;                                       // false: the way it was before, kept while the two are being compared. He waits in the middle, gathers himself while the button is held and flies when it is let go
 const flight=p=>lerp(0.66,0.36,p);                   // seconds until the ball gets there, by the strength of the kick, 0 to 1
 const spread=p=>(4+40*p*p)*(M.lv.steady*0.4+0.6)*(1.24-M.home.team.tec*0.06);                                          // and how far from the mark it can go
-const PEN0={phase:'ready', anim:0, x:0, z:PEN.chest, load:0, held:false, finger:null, shot:null, dive:null, plan:null, end:'', res:null};
+const PEN0={phase:'ready', anim:0, x:0, z:PEN.chest, load:0, held:false, finger:null, shot:null, dive:null, plan:null, end:'', res:null, g:0, v:0, ph:0, steps:false, to:0, wait:0.3, back:false};          // g: where the goalkeeper is on the line
 function startPens(){
   M.phase='pens'; pens=Object.assign({a:[],b:[],turn:0,t:1,done:false,winner:null},PEN0);
   show('Penales','',1.0); sfx.whistle();
@@ -881,9 +883,9 @@ function penalty(side){
   sfx.whistle(); gasp(); show('¡Penal!','para '+side.team.short,1.5);
 }
 function penaltyDone(){                              // everybody was waiting outside the area
-  const {one:side,end,shot}=pens, x=clamp(shot.x,-PEN.post,PEN.post)*0.75, dir=x<0?-1:1, g=goalMouth(side.dir), out=-side.dir, line=side.dir<0?PITCH.y0:PITCH.y1, k=side.list[1+ACE], gk=other(side).gk; pens=null;
+  const {one:side,end,shot,g:at}=pens, x=clamp(shot.x,-PEN.post,PEN.post)*0.75, dir=x<0?-1:1, g=goalMouth(side.dir), out=-side.dir, line=side.dir<0?PITCH.y0:PITCH.y1, k=side.list[1+ACE], gk=other(side).gk; pens=null;
   for(const p of players){ p.act=p.air=p.fed=null; p.down=p.slide=p.charge=p.kickT=0; p.vx=p.vy=0; if(p.role!=='GK'&&inBox(p)&&Math.abs(p.y-line)<BOX.deep) p.y=line+out*(BOX.deep+rnd(12,70)); }
-  Object.assign(k,{x:CX-6,y:line+out*(BOX.spot+14)}); k.face={x:0,y:side.dir}; Object.assign(gk,{x:end==='ataja'?CX+x*0.6:CX,y:line+out*14}); M.phase='play'; M.has=side; M.saved=M.clock;
+  Object.assign(k,{x:CX-6,y:line+out*(BOX.spot+14)}); k.face={x:0,y:side.dir}; Object.assign(gk,{x:CX+(end==='ataja'?x*0.6:at*0.75),y:line+out*14}); M.phase='play'; M.has=side; M.saved=M.clock;
   Object.assign(ball,{owner:null,last:k,by:k,to:null,age:9,cool:0.2,z:0,vx:0,vy:0,vz:0,how:'de penal'});
   if(end==='gol'){ Object.assign(ball,{x:CX+x*0.8,y:g.y-out*8}); scoreGoal(side); }
   else if(end==='fuera'||end==='arriba') setDead('goalkick', other(side), CX+dir*50, line+out*48);
@@ -901,27 +903,35 @@ function penSettled(){
 }
 function point(mine){                                 // the wheel, the arrows or a finger on the goal say where
   const P=pens, s=axis(), f=P.finger, to=(x,z,k)=>{ P.x+=(x-P.x)*k; P.z+=(z-P.z)*k; };
-  if(f) to(f.x,f.z,0.6);
+  if(f) to(f.x-(mine?0:P.g),f.z,mine||!walk?0.6:1);
   else if(mine&&!touch.jx&&!touch.jy){ P.x+=s.x*170*DT; P.z-=s.y*100*DT; }            // with the arrows the kicker moves his mark, and it stays there
   else if(!mine||s.d>0) to(s.x*(mine?112:118),PEN.chest-s.y*(mine?48:54),0.35);        // the goalkeeper goes back to the middle when nobody tells him anything
-  P.x=clamp(P.x,-94,94); P.z=clamp(P.z,4,56);
+  const g=mine?0:P.g; P.x=clamp(P.x,-94-g,94-g); P.z=clamp(P.z,4,56);
 }
-function reachOf(load, x, z){                         // how far he gets with that impulse, towards there
+function walks(v){                                    // along the line, with small steps, always facing the kicker
+  const P=pens, was=P.g; P.v+=clamp(v-P.v,-500*DT,500*DT); P.g=clamp(P.g+P.v*DT,14-PEN.post,PEN.post-14); P.ph=((P.ph-(P.g-was)*CM/BIG_GK/SIDE_STEP)%1+1)%1; P.steps=Math.abs(P.g-was)>14*DT;
+}
+function guide(){ const f=pens.finger; walks(f?clamp((f.x-pens.g)*7,-PEN.pace,PEN.pace):axis().x*PEN.pace); }          // yours: with the wheel or the arrows, or to where the mouse is
+function paces(run){                                  // theirs, while you aim: a few steps to one side, a pause, and to the other. When you start he goes back towards the middle, the better he is the closer to it
+  const P=pens, n=M.lv.nerve; if(run){ if(!P.back){ P.back=true; P.to=P.g*lerp(0.38,0.12,n); } } else if(Math.abs(P.to-P.g)<3&&(P.wait-=DT)<0){ P.to=(P.g>0?-1:1)*rnd(0.6,1)*lerp(56,34,n); P.wait=rnd(0.1,0.6); }
+  walks(clamp((P.to-P.g)*7,-60,60));
+}
+function reachOf(load, x, z){                         // how far he gets, towards there, from where he is
   const d=Math.hypot(x,z-PEN.chest), k=Math.min(1,PEN.reach*(0.55+0.45*load)/(d||1)); return {x:x*k, z:PEN.chest+(z-PEN.chest)*k};
 }
 function flies(x, z, load, k){                        // and off he goes: at, when, and D, how long he takes
-  const d=reachOf(load,x,z); pens.dive=Object.assign(d,{at:k, D:0.1+Math.hypot(d.x,d.z-PEN.chest)/270}); pens.held=false;
+  const d=reachOf(load,x,z); pens.dive=Object.assign(d,{g:pens.g, at:k, D:0.1+Math.hypot(d.x,d.z-PEN.chest)/270}); pens.held=false;
 }
 function guesses(k){                                  // their goalkeeper: to where he sees you aim, or, if he waited, to where the ball goes. Or to the other side
   const P=pens, L=M.lv, t=P.shot||P, right=P.late||Math.random()<L.guess, mid=Math.abs(t.x)<20, e=L.slip, x=right?t.x:mid?(Math.random()<0.5?-70:70):-t.x;
-  flies(x+rnd(-e,e), clamp(t.z+rnd(-e,e)*0.7,4,58), 1, k);
+  flies(x-P.g+rnd(-e,e), clamp(t.z+rnd(-e,e)*0.7,4,58), 1, k);
 }
 function plans(){                                     // and their kicker
   const n=M.lv.nerve, u=(a,b)=>rnd(lerp(...a,n),lerp(...b,n)), low=Math.random()<0.5;
   return {x:Math.random()<0.12?rnd(-14,14):(Math.random()<0.5?-1:1)*u([36,58],[72,92]), z:low?rnd(3,16):u([20,24],[40,55]), p:u([0.1,0.5],[0.5,1]), tells:Math.random()<lerp(1,0.5,n)};
 }
 function covers(d, x, z, t){                          // is any of him, from his hips to his gloves, where the ball is at that moment? If he went too late he is not there yet, and too soon, he is already coming down
-  const r=penUserKicks()?9:M.lv.glove, k=d?clamp((t-d.at)/d.D,0,1):0, hx=d?d.x*k:0; if(!d||Math.abs(d.x)<=22) return Math.abs(x-hx)<r+6&&z<57;          // on his feet
+  x-=d?d.g:pens.g; const r=penUserKicks()?9:M.lv.glove, k=d?clamp((t-d.at)/d.D,0,1):0, hx=d?d.x*k:0; if(!d||Math.abs(d.x)<=22) return Math.abs(x-hx)<r+6&&z<57;          // on his feet
   const late=Math.max(0,t-d.at-d.D), hz=Math.max(Math.min(d.z,6),lerp(PEN.chest,d.z,k)-GRAV*0.75*late*late), bx=hx*0.62, bz=hz*0.65+2, L=(hx-bx)**2+(hz-bz)**2||1, u=clamp(((x-bx)*(hx-bx)+(z-bz)*(hz-bz))/L,0,1);
   return Math.hypot(x-bx-(hx-bx)*u,z-bz-(hz-bz)*u)<r+(1-k)*6;
 }
@@ -935,13 +945,18 @@ function updatePens(){
   if(P.phase==='ready'){ if(P.t<=0) Object.assign(P,PEN0,{phase:'aim',t:rnd(0.9,1.7),plan:mine?null:plans(),late:Math.random()<M.lv.late}); return; }
   const gather=()=>{ P.load=A?Math.min(1,P.load+DT/PEN.gather):0; P.held=A; };
   if(P.phase==='aim'){
-    point(mine); if(mine?press:P.t<=0){ P.phase='anim'; P.anim=0; if(mine) P.held=true; P.go=P.late?rnd(0.13,0.22):rnd(-0.1,0.04); } if(!mine) gather();
+    point(mine); if(walk) mine?paces(false):guide(); if(mine?press:P.t<=0){ P.phase='anim'; P.anim=0; if(mine) P.held=true; P.go=P.late?rnd(0.13,0.22):rnd(-0.1,0.04); } if(!mine&&!walk) gather();
     return;
   }
   const was=P.anim-PEN.run, k=(P.anim+=DT)-PEN.run, at=t=>was<t&&k>=t, T=P.shot?P.shot.T:9;
   if(mine){
     if(k<0){ point(true); if(P.held){ if(A) P.load=Math.min(1,P.load+DT/PEN.hold); else P.held=false; } }
-    if(!P.dive&&at(P.go)) guesses(k);
+    if(!P.dive&&walk) paces(true); if(!P.dive&&at(P.go)) guesses(k);
+  } else if(walk&&!P.dive&&k<T){
+    const s=axis(), off=Math.abs(P.g), n=M.lv.nerve; point(false); if(P.end!=='ataja'||k<T-0.2) guide(); if(press) P.held=true; else if(!A) P.held=false;          // the button first and the wheel right after will do too
+    if(s.d>0.25&&!P.finger){ if(P.held) flies(clamp(s.x*112,-94-P.g,94-P.g),clamp(PEN.chest-s.y*54,4,56),PEN.spring,k); } else if(P.held&&Math.hypot(P.x,P.z-PEN.chest)>12) flies(P.x,P.z,PEN.spring,k);
+    if(at(-0.34)&&Math.random()<Math.max(lerp(0.1,0.9,n)*clamp((off-10)/22,0,1),clamp((off-45)/25,0,1))) P.plan.x=-Math.sign(P.g)*Math.max(Math.abs(P.plan.x),lerp(46,66,n));          // the kicker looks up, and sees which side is open. With the whole goal open anybody does
+    if(P.dive&&k<-0.16&&P.dive.x*P.plan.x>0&&Math.random()<lerp(0.3,0.95,n)) P.plan.x*=-1;                       // too soon: he has seen it
   } else if(!P.dive&&k<T){
     const let_go=P.held&&!A, x=P.x, z=P.z, load=P.load; point(false); if(!let_go) gather();
     if(let_go||A&&k>0.2) flies(x,z,load,k); else if(!A&&k>0.06&&Math.abs(P.x)>30) flies(P.x,P.z,0.4,k);                 // who never pressed anything goes with what he had
