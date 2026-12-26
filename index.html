@@ -1280,7 +1280,8 @@ function updatePens(){
     if(!P.dive&&walk) paces(true); if(!P.dive&&at(P.go)) guesses(k);
   } else if(walk&&!P.dive&&k<T){
     const s=axis(), off=Math.abs(P.g), n=M.lv.nerve; point(false); if(P.end!=='ataja'||k<T-0.2) guide(); if(press) P.held=true; else if(!A) P.held=false;          // the button first and the wheel right after will do too
-    if(s.d>0.25&&!P.finger){ if(P.held) flies(clamp(s.x*112,-94-P.g,94-P.g),clamp(PEN.chest-s.y*54,4,56),PEN.spring,k); } else if(P.held&&Math.hypot(P.x,P.z-PEN.chest)>12) flies(P.x,P.z,PEN.spring,k);
+    const go=(x,z)=>{ const b=P.shot?P.shot.x-P.g:0; flies(b*x>0&&Math.abs(x)>Math.abs(b)?b:x,z,PEN.spring,k); };          // once it is on its way he sees it, and does not fly past it
+    if(s.d>0.25&&!P.finger){ if(P.held) go(clamp(s.x*112,-94-P.g,94-P.g),clamp(PEN.chest-s.y*54,4,56)); } else if(P.held&&Math.hypot(P.x,P.z-PEN.chest)>12) go(P.x,P.z);
     if(at(-0.34)&&Math.random()<Math.max(lerp(0.1,0.9,n)*clamp((off-10)/22,0,1),clamp((off-45)/25,0,1))) P.plan.x=-Math.sign(P.g)*Math.max(Math.abs(P.plan.x),lerp(46,66,n));          // the kicker looks up, and sees which side is open. With the whole goal open anybody does
     if(P.dive&&k<-0.16&&P.dive.x*P.plan.x>0&&Math.random()<lerp(0.3,0.95,n)) P.plan.x*=-1;                       // too soon: he has seen it
   } else if(!P.dive&&k<T){
