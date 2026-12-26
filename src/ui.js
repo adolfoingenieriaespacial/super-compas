@@ -76,7 +76,7 @@ const VIEWS={
     return `<h2>Opciones</h2>${seg('half','Duración de cada tiempo',PERIODS.map(s=>[s,Math.floor(s/60)+':'+String(s%60).padStart(2,'0')]),halfLen)}
       ${levels()}${seg('mute','Sonido',[[0,'Con sonido'],[1,'Sin sonido']],muted?1:0)}${btn('title','Listo','main back')}`;
   },
-  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${btn('quit','Salir del partido','low',mode==='amistoso'?'':'Este partido no se guarda')}<p class="fine" style="margin-top:12px">${gauge.tell()}</p></div>`; },
+  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${btn('quit','Salir del partido','low',mode==='amistoso'?'':'Este partido no se guarda')}</div>`; },
   OVER(){
     const r=result, p=r.pens?`<p class="lead">Penales: ${r.pens[0]} a ${r.pens[1]}</p>`:r.extra?'<p class="lead">En tiempo extra</p>':'';
     return `<div class="card${r.champ?' champ':''}">${r.champ?`<div class="cup">${wheelSVG}${crest(userTeam,96)}</div>`:''}<h2>${r.head}</h2>
@@ -311,12 +311,9 @@ function load(text){
 
 /* ---------- 20. MAIN LOOP ---------- */
 let acc=0, last=0;
-/* Only for the trial of the finer drawings: how the game goes on the phone of whoever tries it. It is shown in the pause, and it is not kept or sent */
-const gauge={n:0, t:0, late:0, open:performance.now(), add(dt){ if(scene==='MATCH'&&dt>0&&dt<0.25){ this.n++; this.t+=dt; if(dt>0.034) this.late++; } },
-  tell(){ const d=(v,k)=>v.toFixed(k).replace('.',','); return this.n<120?'Jugá unos segundos y aquí sale cómo va en este aparato.':`En este aparato va a ${Math.round(this.n/this.t)}\u00a0cuadros por segundo (${d(this.late/this.n*100,1)}\u00a0% llega tarde) y abrió en ${d(this.open/1000,1)}\u00a0segundos.`; }};
 function frame(now){
   requestAnimationFrame(frame);           // first, so one bad frame can never freeze the game
-  const live=scene==='MATCH'||scene==='TITLE', raw=last?Math.min(0.25,(now-last)/1000):0, dt=Math.abs(raw-RT)<0.002?RT:raw; last=now; gauge.add(raw);       // on an ordinary screen, exactly one step per picture
+  const live=scene==='MATCH'||scene==='TITLE', raw=last?Math.min(0.25,(now-last)/1000):0, dt=Math.abs(raw-RT)<0.002?RT:raw; last=now;       // on an ordinary screen, exactly one step per picture
   crowd(M?M.heat:0, scene==='MATCH'&&!muted);
   if(ahead<FRAMES) drawing(ahead++);
   if(!live||!M) return;
