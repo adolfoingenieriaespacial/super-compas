@@ -17,8 +17,8 @@ const body=(arg)=>{
           if(has){ tx=g.x; ty=g.y;
             if(style!=='novato'&&style!=='normal'){ let bs=-1e9; const to=Math.atan2(g.y-me.y,g.x-me.x); for(const t of [-1.1,-.6,-.25,0,.25,.6,1.1]){ const x=me.x+Math.cos(to+t)*110,y=me.y+Math.sin(to+t)*110; let gap=120; for(const o of M.away.list) gap=Math.min(gap,Math.hypot(o.x+o.vx*.3-x,o.y+o.vy*.3-y)); const s=Math.cos(t)*70+gap-(x<PITCH.x0+15||x>PITCH.x1-15?80:0); if(s>bs){bs=s;tx=x;ty=y;} } } }
           else if(style!=='novato'&&style!=='normal'&&me.meet){ tx=me.meet.x; ty=me.meet.y; } else { tx=ball.x+ball.vx*.1; ty=ball.y+ball.vy*.1; }
-          const a=Math.atan2(ty-me.y,tx-me.x)+rnd(-B.err,B.err); jx=-Math.sin(a); jy=Math.cos(a); if(Math.random()<B.stop){ jx=jy=0; } }
-        touch.jx=jx; touch.jy=jy; penBot(); const near=has&&inShootRange(me);
+          const a=Math.atan2(ty-me.y,tx-me.x)+rnd(-B.err,B.err); jx=Math.cos(a); jy=Math.sin(a); if(Math.random()<B.stop){ jx=jy=0; } }
+        thumbTo(jx,jy); penBot(); const near=has&&inShootRange(me);
         if(style!=='novato'&&M.phase==='play'&&M.next&&M.next.eta<me.eta-.3&&Math.random()<.06) latch.C=true;                     // «Cambiar», when somebody else is clearly nearer
         if(style==='centros'&&M.phase==='play'){ const wing=Math.abs(me.x-CX)>150&&Math.abs(me.y-g.y)<330;           // he goes down the wing, crosses and finishes in the air
           if(has&&!near&&wing&&inTheBox(me)&&f>=nextPress){ latch.A=true; nextPress=f+20; } if(M.up&&!me.air&&!me.act&&coming(me)&&ball.age>.2&&Math.random()<.05) latch.A=true; }

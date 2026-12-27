@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const R=4;                                // canvas pixels per view unit
-const VERSION='8';              // shown on the title screen; it goes up with every version worth keeping
+const VERSION='9, prueba 1';              // shown on the title screen; it goes up with every version worth keeping
 const TOP=16;                             // the view starts at y 16
 let VIEW=[320,208], ZOOM=1, W, VH, H;     // what you see of the pitch, in units. On a phone it is less, so that the players are bigger
 let UI=1;                                 // and what keeps the map and the marks there at the size they always had
@@ -12,7 +12,7 @@ const RT=1/60;                            // seconds in one step of the game
 const STEP=RT*0.78;                       // legs and ball live a little slower than the clock on the wall: this is how much time passes for them
 let DT=STEP, slow=1;                      // and slower still, for a moment, when there is a goal in the air
 function pace(v){ slow=v; DT=STEP*v; }
-const q=v=>Math.round(v*R)/R;             // snap to a canvas pixel
+const q=v=>Math.round(v*R*ZOOM)/R/ZOOM;   // snap to a canvas pixel
 const PITCH={x0:60, x1:1000, y0:70, y1:2030};            // 40 by 84 metres: one unit is 4.28 cm
 const CX=(PITCH.x0+PITCH.x1)/2, CY=(PITCH.y0+PITCH.y1)/2;
 const GOAL={x0:CX-75, x1:CX+75, depth:34, barZ:46};

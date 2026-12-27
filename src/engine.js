@@ -33,7 +33,7 @@ let liga=null;               // season in progress: {user, round, stage, table, 
 let msgT=0;
 
 /* ---------- 6. MATCH ---------- */
-let M=null, players=[], ball=null, cam={x:0,y:0}, pens=null;
+let M=null, players=[], ball=null, cam={turn:0,lens:1000,up:0}, pens=null;          // cam: how much it is turned to one side, how long its lens is, and how much lower than usual everything is in the picture
 
 function hex2rgb(h){ return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)]; }
 function shade(hex, f){
@@ -103,7 +103,7 @@ function newMatch(home, away, knockout, level, demo, step, host){          // kn
   ball={x:CX,y:CY,z:0,vx:0,vy:0,vz:0,owner:null,last:null,to:null,age:9,cool:0,px:CX,py:CY};
   M.control=M.home.list[1+ACE];
   resetPositions(M.home);
-  zoom(1); cam.x=camClamp(ax(ball.y)); cam.y=camClampY(ball.x);
+  zoom(1); pointAt(ball);
   pens=null; msgT=0; drop(SPR.values()); SPR.clear(); KITS.clear(); if(demo) setTimeout(()=>{ if(M.demo) paintStadium(); },300); else paintStadium(); if(M.phase==='sede') openingShot(); else sfx.whistle();
 }
 function resetPositions(kickSide){
@@ -128,7 +128,7 @@ const GRAV=520, ROLL=0.755;                         // pull of the ground; share
 function kick(p, dx, dy, spd, lift, to){
   const d=Math.hypot(dx,dy)||1;
   p.kickT=p.kick0=to?0.17:0.3; p.f=0; p.rest=false;         // a pass is quicker than a shot
-  const v=Math.max(110,Math.hypot(p.vx,p.vy)); p.way=wayOf(-dy,dx); p.foot=-1; p.rx=-p.vy/v*5; p.ry=p.vx/v*5;       // he puts his foot down ahead of him and goes over it
+  const v=Math.max(110,Math.hypot(p.vx,p.vy)); p.way=wayOf(...asSeen(p,dx,dy)); p.foot=-1; [p.rx,p.ry]=asSeen(p,p.vx/v*5,p.vy/v*5);       // he puts his foot down ahead of him and goes over it
   ball.owner=null; ball.last=ball.by=p; ball.to=to||null; ball.age=0; ball.cool=0.20; ball.how=''; ball.snap=0;       // by, how: who gave it the last kick, and what kind of kick it was
   if(to){ to.air=to.will=null; to.fed={by:p.num, high:lift>60, at:M.clock}; }
   ball.vx=dx/d*spd; ball.vy=dy/d*spd; ball.vz=lift||0;
@@ -269,8 +269,8 @@ function steer(p, tx, ty, spd){
   if(d<4){ accelTo(p,0,0); return; }
   const v=spd*Math.min(1, d/26);
   if(p.gait===1 && v<60){                           // at a walk he goes straight where he faces, and turns with the next step
-    const k=kx(p.x), a=Math.atan2(dx,-dy*k)*8/Math.PI, x=Math.sin(p.way*Math.PI/8), y=-Math.cos(p.way*Math.PI/8)/k, l=Math.hypot(x,y);
-    p.turn=turned(a,p.way)>0.62?Math.round(a):p.way; accelTo(p, x/l*v, y/l*v); return;
+    const [r,n]=asSeen(p,dx,dy), a=Math.atan2(n,r)*8/Math.PI, to=onPitch(p,Math.cos(p.way*Math.PI/8),Math.sin(p.way*Math.PI/8));
+    p.turn=turned(a,p.way)>0.62?Math.round(a):p.way; accelTo(p, to.x*v, to.y*v); return;
   }
   accelTo(p, dx/d*v, dy/d*v);
 }
@@ -299,7 +299,7 @@ function integrate(p){
 /* The legs follow the ground he really covers, not the speed he would like to have: nobody runs on the spot
    against a rival or a line. And the foot that lands stays where it landed: FEET says where each drawing has
    its planted foot, and whatever is missing between that and the grass is taken up by the legs (ex, ey), never by the foot.
-   Here everything is measured on the grass, in view units: x to the right, y towards you. */
+   Here everything is measured on the grass, in view units, as he is seen from the camera: x to the right, y towards you. */
 const CYCLE=[()=>0, ()=>GAIT[1][0], v=>170+(v-190)*0.5, v=>Math.min(450,290+(v-350)*0.37)];           // cm of ground per cycle at each gait: jogging and running, the faster the longer the stride
 const GIVE=3.5;                                     // how far the legs can give before the foot has to slide
 const wayOf=(x,y)=>Math.round(Math.atan2(y,x)*8/Math.PI);                                  // sixteenths of a turn: 0 right, 4 towards you, 8 left, -4 away
@@ -323,7 +323,7 @@ function footwork(p, gx, gy, cm){
   p.sp=s; p.hx=hx; p.hy=hy; p.gait=0; p.foot=-1; p.ex=p.ey=0; p.ph=((p.ph||0)+(p.step==='side'?Math.sign(side)*cm/SIDE_STEP:cm/GAIT[2][0]*(p.step==='back'?-1:1))+1)%1; return true;
 }
 function legs(p){
-  const gx=(p.ly-p.y)*KX*kx(p.x), gy=(p.x-p.lx)*KX, d=Math.hypot(gx,gy); p.lx=p.x; p.ly=p.y;
+  const [gx,gy]=asSeen(p,(p.x-p.lx)*KX,(p.y-p.ly)*KX), d=Math.hypot(gx,gy); p.lx=p.x; p.ly=p.y;
   if(d>10){ p.foot=-1; p.ex=p.ey=0; return; }       // put somewhere else, not walked there
   if(p.role==='GK' && footwork(p,gx,gy,d*CM)) return;
   const s=p.sp+=(d*CM/RT/slow-p.sp)*0.2, g=p.gait, k=g||p.kickT>0?0.2:1; p.hx+=(gx-p.hx)*k; p.hy+=(gy-p.hy)*k; p.px-=gx; p.py-=gy;       // the planted foot stays behind while he moves on
@@ -460,14 +460,14 @@ const MOVES={
   waist(v){ const f=F.waist+v; return {hit:f, lead:0.14, up:[0,1], on:[], has:[[f,0.16]], not:[[f,0.14]]}; },
   chest(v){ const f=F.chest+v; return {hit:f, lead:0.14, up:[0,9], on:[], has:[[f,0.18]], not:[[f,0.14]]}; },
   high(v){ const f=F.high+v*3; return {hit:f+1, lead:0.2, up:[0,14], on:[[f,-0.06]], has:[[f+1,0.04],[f+2,0.22]], not:[[f+1,0.06],[f,0.18]]}; },
-  lunge(v,s,j){ const f=(v?F.flunge:F.lunge+(s>0?0:2))+j; return {hit:f, lead:0.18, up:j?[-2,5]:[0,0], on:[], has:[[f,0.18],[F.scoop+v*3+2,0.34]], not:[[f,0.26]]}; },
+  lunge(v,s,j){ const f=(v?F.flunge:F.lunge+(s>0?0:2))+j; return {hit:f, lead:0.18, up:j?[-2,5]:[0,0], on:[], has:[[f,0.18],[F.scoop+(v||1)*3+2,0.34]], not:[[f,0.26]]}; },
   dive(v,s,j){ const f=v?F.fdive:F.dive+(s>0?0:9), r=v?F.frise:F.rise+(s>0?0:2), h=f+2+j*2; return {hit:h, lead:0.34, up:[[0,3],[-5,8],[-6,16]][j], drop:[1,8.5,14.5][j], on:[[f,-0.2],[h-1,-0.06]], has:[[h,0],[f+7,0.22],[f+8,0.48],[r,0.66],[r+1,0.82]], not:[[h,0],[f+7,0.18],[r,0.3],[r+1,0.4]]}; },
   bowl(v){ const f=F.bowl+v*3; return {hit:f+1, lead:0.3, up:[0,0], on:[[f,-0.07]], not:[[f+1,0.07],[f+2,0.28]]}; },
   punt(v){ const f=F.punt+v*4; return {hit:f+2, lead:0.42, up:[0,0], on:[[f,-0.2],[f+1,-0.05]], not:[[f+2,0.05],[f+3,0.32]]}; }
 };
 const upright=z=>z<5?'scoop':z<14.5?'waist':z<30?'chest':'high';                                     // which one of those he does standing, by the height of the ball
-const hands=(f,m)=>{ const h=HANDS[f-F.ready]; return h?{x:h[1], y:m?h[0]:-h[0], z:h[2]-BALL_R}:null; };             // from the point under his hips to the ball, on the pitch
-const viewTo=(g,dx,dy)=>{ const [v,m]=FACING[Math.round(Math.atan2(dx,-dy)*4/Math.PI)]; return v>3?[3,g.dir>0?1:0]:[v,m]; };       // the view in which he faces that way: straight away from us there is none
+const hands=(f,m,g)=>{ const h=HANDS[f-F.ready]; return h?Object.assign(onPitch(g,m?-h[0]:h[0],h[1]),{z:h[2]-BALL_R}):null; };             // from the point under his hips to the ball, on the pitch
+const viewTo=(g,dx,dy)=>{ const [r,n]=asSeen(g,dx,dy), [v,m]=FACING[Math.round(Math.atan2(n,r)*4/Math.PI)]; return v>3?[3,g.dir>0?1:0]:[v,m]; };       // the view in which he faces that way: straight away from us there is none
 /* where the ball will be: in a while, or when it crosses the line through (x,y) that faces (nx,ny) */
 function soon(t){
   const o=ball.owner, b=Object.assign({},ball); if(o) return {t, x:b.x+o.vx*t, y:b.y+o.vy*t, z:0};
@@ -479,12 +479,12 @@ function when(x, y, nx, ny){
   return null;
 }
 function begin(g, k, o){                             // o: v, s, j; m: mirrored; got: 'has' if he is going to have it, 'off' if he will push it away; n: which way the line on which they meet faces; feet: at whose feet the ball is
-  const A=MOVES[k](o.v||0,o.s||1,o.j||0), h=hands(A.hit,o.m); g.act=Object.assign({k, got:null, t:-A.lead, last:ball.last, h, px:g.x+h.x, py:g.y+h.y, lift:A.up},A,o,{up:0,air:0}); g.rest=false;
+  const A=MOVES[k](o.v||0,o.s||1,o.j||0), h=hands(A.hit,o.m,g); g.act=Object.assign({k, got:null, t:-A.lead, last:ball.last, h, px:g.x+h.x, py:g.y+h.y, lift:A.up},A,o,{up:0,air:0}); g.rest=false;
 }
 function meets(g, it, got, n){                        // the move with which he gets to it: standing, facing where it comes from, or with a step to one side, or in the air. None, if he could not be there in time
   const e=it.x-g.x, d=Math.abs(e), low=it.z<=22, can=5+300*it.t, out=g.dir<0?-1:1, o={s:e<0?-1:1, m:g.dir>0?1:0, got, n:[0,out]};
   if(!n || n[1]*out<0.7 || d<=Math.min(low?8:19,can)){
-    const [v,m]=n?viewTo(g,n[0],n[1]):viewTo(g,e,it.y-g.y), k=upright(it.z), h=hands(MOVES[k](v).hit,m), w=n?when(g.x+h.x,g.y+h.y,n[0],n[1]):it; if(!w || Math.hypot(w.x-h.x-g.x,w.y-h.y-g.y)>5+300*w.t) return false;
+    const [v,m]=n?viewTo(g,n[0],n[1]):viewTo(g,e,it.y-g.y), k=upright(it.z), h=hands(MOVES[k](v).hit,m,g), w=n?when(g.x+h.x,g.y+h.y,n[0],n[1]):it; if(!w || Math.hypot(w.x-h.x-g.x,w.y-h.y-g.y)>5+300*w.t) return false;
     begin(g, k, {v,m,got,n}); }
   else if(low && d<=20 && Math.abs(d-12.5)<=can) begin(g, 'lunge', Object.assign(o,{j:it.z<8?0:1}));
   else if(Math.abs(d-22.6)<=can) begin(g, 'dive', Object.assign(o,{j:tall(it.z)})); else return false;
@@ -493,7 +493,7 @@ function meets(g, it, got, n){                        // the move with which he 
 const tall=z=>z<8?0:z<21?1:2, from=()=>{ const v=Math.hypot(ball.vx,ball.vy)||1; return [-ball.vx/v,-ball.vy/v,v]; };         // and where the ball comes from, and how fast
 function comes(g){                                    // does it come to where he is, or has he only to bend down for it?
   const n=from(), slow=n[2]<130; let it=slow?soon(0.18):null; if(slow&&(ball.cool>0||it.z>45)) return false;
-  const [v,m]=slow?viewTo(g,it.x-g.x,it.y-g.y):viewTo(g,n[0],n[1]), h=hands(F.waist+v,m); it=it||when(g.x+h.x,g.y+h.y,n[0],n[1]);
+  const [v,m]=slow?viewTo(g,it.x-g.x,it.y-g.y):viewTo(g,n[0],n[1]), h=hands(F.waist+v,m,g); it=it||when(g.x+h.x,g.y+h.y,n[0],n[1]);
   if(!it || it.t>0.2 || it.z>50 || Math.hypot(it.x-h.x-g.x,it.y-h.y-g.y)>(it.z>30?11:17)) return false;
   return meets(g, it, n[2]>330&&Math.random()<0.45?'off':'has', slow?null:n);
 }
@@ -584,7 +584,9 @@ function choose(c){
   }
   if(M.control!==was){ M.flash=0.35; early=null; if(!own) was.air=null; }
 }
-function pointing(){ const s=axis(); return s.d>0.25&&!M.demo?{x:s.y/s.d,y:-s.x/s.d}:null; }      // right on screen is -y, down is +x (near touchline)
+/* The wheel on the pitch: right is along the touchline and up is straight up the screen, which near the goals is not quite the same as across the pitch */
+function thumb(){ const s=axis(), t=bearing(M.control), x=s.y*Math.cos(t), y=-s.x+s.y*Math.sin(t), l=Math.hypot(x,y)||1; return {x:x/l*s.d, y:y/l*s.d, d:s.d}; }
+function pointing(){ const s=thumb(); return s.d>0.25&&!M.demo?{x:s.x/s.d,y:s.y/s.d}:null; }
 function passTarget(p){
   const aim=pointing(), b=bestPass(p,aim);
   if(!(M.mate && passValue(p,M.mate,aim)>b.s-26)) M.mate=b.m;                                       // the arrow does not jump about
@@ -624,7 +626,7 @@ function maybeFoul(by, victim, prob){
 }
 function userControl(near){
   const side=M.home, c=near.first; choose(c);
-  const p=M.control, s=axis(), a={x:s.y, y:-s.x, d:s.d}, B=IN.pass(), A=IN.shoot(), pass=B&&!prevPass, fire=A&&!prevShoot&&!pass; prevPass=B; prevShoot=A;
+  const p=M.control, s=thumb(), a=s, B=IN.pass(), A=IN.shoot(), pass=B&&!prevPass, fire=A&&!prevShoot&&!pass; prevPass=B; prevShoot=A;
   if(early && (early.p!==p || !coming(p)&&!loose(p)&&ball.owner!==p)) early=null;              // it was cut out on the way
   if(M.dead && M.dead.taker===p || p.act) return;       // he walks to the ball by himself, or is in the middle of a finish
   M.idle = s.d<0.05 && !A && !B && !early && !p.air ? M.idle+RT : 0;
@@ -702,7 +704,7 @@ function updateBall(){
   if(ball.owner){
     const o=ball.owner, bob=Math.sin(o.anim*Math.PI*4)*1.4;
     ball.vx=ball.vy=ball.vz=0;
-    if(o.role==='GK'){ const [f,m,up]=poseOf(o), h=hands(f,m); if(h) Object.assign(ball,{x:o.x+h.x,y:o.y+h.y,z:Math.max(0,h.z+up)}); return; }       // in his hands
+    if(o.role==='GK'){ const [f,m,up]=poseOf(o), h=hands(f,m,o); if(h) Object.assign(ball,{x:o.x+h.x,y:o.y+h.y,z:Math.max(0,h.z+up)}); return; }       // in his hands
     ball.x=o.x+o.face.x*(10+bob); ball.y=o.y+o.face.y*(10+bob)+2; ball.z=0;
     if(M.phase==='play' && ball.x>GOAL.x0 && ball.x<GOAL.x1){     // walking it in is a goal too
       if(ball.y<PITCH.y0&&o.dir<0) scoreGoal(attackingTop()); else if(ball.y>PITCH.y1&&o.dir>0) scoreGoal(attackingBottom()); else ball.y=clamp(ball.y,PITCH.y0+1,PITCH.y1-1);
@@ -751,7 +753,7 @@ function updateMatch(){
   if(M.phase==='sede'){                                  // first a look at the ground; any button goes on
     const A=IN.shoot()||IN.pass(); if(A&&!prevShoot) M.pt=0; prevShoot=prevPass=A; M.pt-=RT;
     for(const p of players) legs(p);
-    if(M.pt>0) openingShot(); else { zoom(1); cam.x=camClamp(LEN/2); cam.y=camClampY(CX); M.phase='kickoff'; M.pt=1.8; sfx.whistle(); show('Atacás hacia la '+attackWord(),'',2.2); }
+    if(M.pt>0) openingShot(); else { zoom(1); pointAt(ball); M.phase='kickoff'; M.pt=1.8; sfx.whistle(); show('Atacás hacia la '+attackWord(),'',2.2); }
     return;
   }
   if(M.phase==='kickoff'){
@@ -844,17 +846,18 @@ function feel(){
 }
 const LOOK=4.6;                                          // seconds of opening shot
 function openingShot(){                                  // the whole ground from far away, along the stand to the middle, and then down to the pitch and closer
-  const t=1-M.pt/LOOK, ease=v=>{ v=clamp(v,0,1); return v*v*(3-2*v); }, k=ease((t-0.66)/0.34), sky=wholeGround(); zoom(1); const play=camClampY(CX);
-  zoom(Math.pow(clamp(Math.min(VIEW[1]/(TOPY+58-sky),VIEW[0]/330),0.4,1),1-k)); cam.x=LEN/2-380*(1-ease(t/0.8)); cam.y=lerp(Math.min(sky-TOP,camLow()),play,k);
+  const t=1-M.pt/LOOK, ease=v=>{ v=clamp(v,0,1); return v*v*(3-2*v); }, k=ease((t-0.66)/0.34), sky=wholeGround(), far=DF*BACK, turn=Math.atan(-330*(1-ease(t/0.8))/far); zoom(1); const play=framing({x:CX,y:CY});
+  zoom(Math.pow(clamp(Math.min(VIEW[1]/(TOPY+58-sky),VIEW[0]/330),0.4,1),1-k)); cam.turn=turn; cam.lens=lerp(far/Math.cos(turn),play.lens,k); cam.up=0; cam.up=lerp(TOP-look().Y-cam.lens/DF*(EYE.up-highAt(sky)),play.up,k);          // with the sky at the top
 }
 function cameraUpdate(){                                 // follows the ball, and shows a little more of where the play is going
-  const f=M.phase==='goal'&&M.pt<=PARTY-1.1?M.hero:ball, o=ball.owner, t=o||ball.to, near=t&&t.role!=='GK'&&inShootRange(t), ahead=M.phase!=='play'||!t||t.role==='GK'||!o&&!near?0:-t.dir*W*(UI<1?near?0.34:0.2:near?0.3:0.13);       // near their goal, so that the goal can be seen; and more on a phone, where less of the pitch fits
-  let x=ax(f.y)+ahead-(o||near||M.phase!=='play'?0:ball.vy*0.2*KX), y=camClampY(near&&!o&&f===ball?(f.x+t.x)/2:f.x);
-  if(UI<1&&M.phase==='play'){                            // on a phone less of the pitch fits: it moves over so that you see your man too, as long as the ball does not get to the edge
-    const both=(v,a,ra,b,rb)=>clamp(clamp(v,a-ra,a+ra),b-rb,b+rb), me=M.control;
-    x=both(x,ax(me.y),W/2-14,ax(ball.y),W/2-36); y=clamp(both(y,SY(me.x)+cam.y-TOP-VH/2-8,VH/2-24,SY(ball.x)+cam.y-TOP-VH/2,VH/2-40),-RISE,Math.max(0,camLow()));
+  const f=M.phase==='goal'&&M.pt<=PARTY-1.1?M.hero:ball, on=M.phase==='play', o=ball.owner, t=o||ball.to, near=t&&t.role!=='GK'&&inShootRange(t), F=look().F, half=Math.atan(W/2/F);
+  const to={x:near&&!o&&f===ball?(f.x+t.x)/2:f.x, y:f.y+(o||near||!on?0:ball.vy*0.2)}, l=bearing(to); let turn=l, up=0; if(on&&o&&o.role!=='GK'&&!near) turn=bearing({x:to.x,y:to.y+o.dir*W*(UI<1?0.2:0.13)/KX});
+  if(on&&near){ const m=W*(UI<1?0.38:0.36)/F, g=goalMouth(t.dir), n=clamp(88-VH*0.24,0,46); turn+=clamp(bearing(g)-turn,-m,m); up=clamp((see(to)[1]-see(g,GH/2)[1])*0.7,-n,n); }       // near their goal it turns and tilts, so that the goal can be seen; and more on a phone, where less of the pitch fits
+  if(UI<1&&on){                                          // on a phone less of the pitch fits: it moves over so that you see your man too, as long as the ball does not get to the edge
+    const both=(v,a,ra,b,rb)=>clamp(clamp(v,a-ra,a+ra),b-rb,b+rb), me=M.control, len=away(to.x)/Math.cos(l)*Math.cos(l-turn), base=VH*(1-MID)+EYE.up, row=o=>{ const b=bearing(o); return base-EYE.up*len*Math.cos(b)/away(o.x)/Math.cos(b-turn); };          // row: how far each one is from the bottom, as things are
+    turn=both(turn,bearing(me),half*(1-28/W),bearing(ball),half*(1-(near?56:72)/W)); up=both(up,row(me)-VH/2+8,VH/2-24,row(ball)-VH/2,VH/2-40);
   }
-  cam.x=lerp(cam.x, camClamp(x), near?0.07:0.09); cam.y=lerp(cam.y, y, 0.09);
+  const v=framing(to,turn,up,on&&near?{x:GOAL.x1,y:goalMouth(t.dir).y}:null), k=onScreen(f)?1:2; cam.turn=lerp(cam.turn,v.turn,(near?0.07:0.09)*k); cam.lens=lerp(cam.lens,v.lens,0.09*k); cam.up=lerp(cam.up,v.up,0.09*k);          // and in a hurry if the ball is out of the picture, as when it goes to a corner
 }
 function finishMatch(won){
   M.over=true; M.won=won;
@@ -890,7 +893,7 @@ function penaltyDone(){                              // everybody was waiting ou
   else if(end==='fuera'||end==='arriba') setDead('goalkick', other(side), CX+dir*50, line+out*48);
   else if(end==='ataja'&&shot.grip){ take(gk); gk.hold=0.8; }
   else Object.assign(ball,{last:end==='ataja'?gk:k,x:CX+x,y:line+out*30,vx:dir*rnd(20,90),vy:out*rnd(120,190),vz:60});                                     // off his gloves or the frame, and whoever gets there first
-  cam.x=camClamp(ax(ball.y)); cam.y=camClampY(ball.x);
+  pointAt(ball);
 }
 function penUserKicks(){ return pens.turn%2===0; }      // the first of the pair is always the person
 function penSettled(){

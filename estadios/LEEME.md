@@ -28,7 +28,7 @@ Solo `club` y `gradas` son obligatorios.
 | `torres` | Dónde van los postes de luz: `[3, 81]` |
 | `pantalla` | Dónde va la pantalla gigante, que muestra el marcador del partido |
 | `gradas` | Las graderías de la banda del frente. Puede haber varias |
-| `cabeceras` | Lo que hay detrás del marco izquierdo y del derecho: `[{ filas: 6 }, { filas: 6, visita: true }]`. Con `{}` se ven un muro y árboles |
+| `cabeceras` | Lo que hay detrás del marco izquierdo y del derecho: `[{ filas: 6 }, { filas: 6, visita: true }]`. Con `{}` se ven un muro y el paisaje: casas, árboles o cultivos |
 | `paisaje` | Lo que se ve al fondo |
 
 Los lugares van en metros a lo largo de la cancha: 0 es la esquina izquierda y 84 la derecha. Se puede pasar un poco, de -4 a 88.
@@ -79,7 +79,7 @@ Todo se dibuja a la escala de los jugadores, y un poco más pequeño entre más 
 
 ## Lo que ya viene resuelto
 
-- La gradería, los muros, los anuncios, las casas y los árboles se mueven igual que la cancha. Solo las montañas y el cielo quedan casi quietos.
+- La cámara no cambia de lugar: está a media cancha, a 44 metros de la banda y 20 de alto, y solo gira y acerca, como en televisión. Por eso la gradería, los muros, los anuncios, las casas, los árboles y las montañas giran junto con la cancha, y todo se pinta una sola vez.
 - La lluvia, los colores de cada club, la ropa del público y el marcador de la pantalla.
 - Si falta un dato o está mal escrito, `_ver.js` y la prueba dicen cuál es.
 

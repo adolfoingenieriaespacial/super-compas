@@ -1,22 +1,23 @@
 /* ---------- 15b. STADIUMS ----------
    Draws any ground from its sheet. The sheets are in estadios/, one file for each club, and nothing in here
-   knows about any of them. Whatever is built is fixed to the pitch and moves exactly with it; only the
-   mountains and the sky, far away, stay almost still. A cell is a quarter of a unit, like those of the players.
-   Everything is measured in metres next to the players, a little smaller the further back it is, as on
-   television: in play you see the first rows, and the whole ground only in the opening shot.
-   Heights are those of the view: 50 is the far touchline, and less is higher up. */
+   knows about any of them. The camera never leaves its place, so the stands, the houses and the mountains are
+   painted once, as they are seen from it, and then they turn with the pitch. The far side is painted on a wall
+   that goes along the hoardings; what is behind each goal, by angles. A cell is a quarter of a unit, like those
+   of the players. Everything is measured in metres next to the players, a little smaller the further back it is,
+   as on television: in play you see the first rows, and the whole ground only in the opening shot.
+   Heights in the painting of the far side: 44.6 is the grass at the hoardings, and less is higher up. */
 const STADIUMS={};
 function estadio(sheet){ STADIUMS[sheet.club]=sheet; }
 const groundOf=t=>STADIUMS[t.id]||STADIUMS['*'];         // a club without a sheet of its own plays on the plain ground
 const S=4;                                               // cells in a unit of the view
-const RISE=70;                                           // how far the camera goes up over the far touchline, in play
 const GLOW=47;                                           // the bottom of the painting
 let GTOP=-120;                                           // the top of the painting: as high as each ground needs
-const BACK=kx(PITCH.x0-18);                              // the pace of the far side: what the pitch does there, the hoardings and the stands do too
+const BACK=0.8777;                                       // the size at which the far side is painted, next to whoever has the ball
 const EDGE=86*BACK, MT=LEN/84*BACK, SPAN=LEN*BACK+EDGE*2;         // what is painted past each goal line, a metre along the touchline, and the whole width
-const LANDW=400, LTOP=-86, LANDK=[2.2,1.6], STILL=0.05;  // the mountains: the width and the top of their painting, how much it is enlarged each way, and how little they move
-const ENDW=64, ENDIN=37, ENDY=-60, ENDH=422;             // a stand behind a goal: its width, where it begins, its top and its height
-const BEND=2.46;                                         // how much wider the same lane looks across the screen than into it
+const LANDW=400, LTOP=-86, LANDK=[2.2,1.6];              // the mountains: the width and the top of their painting, and how much it is enlarged each way
+const GRASS=44.6, rowOf=z=>GRASS-z*BACK, highAt=y=>(GRASS-y)/BACK;         // from a height over the grass, in view units, to a row of the painting of the far side, and back
+const STRETCH=4;                                         // how much of that painting a metre of the ground beyond the hoardings takes
+const ARC=S*BACK*DF, WIDEST=0.835, NEAREST=0.13, PIECE=320;         // what is behind a goal: cells in a radian; how far to the side it goes, in radians; and how far below the horizon it begins
 const BIG=[66,60,54], ROWH=[38,34,30], SEATW=[33,30,27], sizeOf=r=>r<4?0:r<9?1:2;     // the first rows, the middle ones and the last: cells in a metre, from one row to the next, and from one person to the next
 const SOIL='#3f8046', CONCRETE='#99a19c';                // the ground around and the terraces, when the sheet says nothing
 let land=null, stand=null, party=null, painted=['',''];
@@ -41,7 +42,7 @@ function cells(w,h,ox,oy){
     if(f!==1&&p.lit!==f){ p.lit=f; p.dim=new Uint32Array(from.length); for(let i=0;i<from.length;i++){ const v=from[i]; if(v) p.dim[i]=(255<<24|(v>>16&255)*f<<16|(v>>8&255)*f<<8|(v&255)*f)>>>0; } }
     const src=f===1?from:p.dim, l=p.runs, last=x-ox+W-1; x-=ox; y-=oy; for(let n=0;n<l.length;n+=3){ const Y=y+l[n], i=l[n]*W; if(Y<0||Y>=h) continue;
       if(flip){ const a=Math.max(l[n+1],last-w+1), b=Math.min(l[n+2],last+1); for(let k=a,o=Y*w+last-a;k<b;k++,o--) px[o]=src[i+k]; } else { const a=Math.max(l[n+1],-x), b=Math.min(l[n+2],w-x); for(let k=a,o=Y*w+x+a;k<b;k++,o++) px[o]=src[i+k]; } } };
-  return {w,h,ox,oy,px,put,set,over,box,stamp,done(){ const c=mk(w,h); c.getContext('2d').putImageData(im,0,0); return c; }, strips(){ return Array.from({length:Math.ceil(w/STRIP)},(_,i)=>{ const t=mk(Math.min(STRIP,w-i*STRIP),h); t.getContext('2d').putImageData(im,-i*STRIP,0); return t; }); }};          // strips: a picture that is wider than what some phones can draw from, in pieces
+  return {w,h,ox,oy,px,put,set,over,box,stamp,done(){ const c=mk(w,h); c.getContext('2d').putImageData(im,0,0); return c; }, strips(){ return Array.from({length:Math.ceil(w/STRIP)},(_,i)=>{ const t=mk(Math.min(STRIP+16,w-i*STRIP),h); t.getContext('2d').putImageData(im,-i*STRIP,0); return t; }); }};          // strips: a picture that is wider than what some phones can draw from, in pieces, each a little over the next
 }
 const STRIP=1600, line=v=>Math.round((v-GTOP)*S), column=m=>Math.round((EDGE+m*MT)*S);          // from a height of the view, and from metres along the pitch, to cells
 
@@ -89,10 +90,10 @@ function boat(s,x,y,k,seed,f){                           // a small fishing boat
 
 /* --- trees, crops, houses, buildings and a church: they stand on the ground, so they are painted with the stands. u: cells in a metre, there where they are --- */
 const LEAF={copa:['#79b85a','#3a7440','#5a4432'], cipres:['#4f8f57','#24523a','#5a4432'], palma:['#74bf5c','#33783c','#a58c66']}, GROVE=new Map();             // trees and plants already drawn: each drawing is used many times
-const about=k=>Math.max(3,Math.round(Math.pow(1.2,Math.round(Math.log(k)/Math.log(1.2)))));                                                              // near sizes share a drawing
+const about=(k,step)=>Math.max(3,Math.round(Math.pow(step||1.2,Math.round(Math.log(k)/Math.log(step||1.2)))));                                                              // near sizes share a drawing
 function grown(key,w,h,draw){ let c=GROVE.get(key); if(!c){ c=cells(w,h); draw(c); GROVE.set(key,c); } return c; }
-function tree(s,kind,x,y,tall,seed,f){                   // x, y: the foot; tall: its height in cells
-  const k=about(tall), v=Math.floor(hash(seed,40)*4), w=Math.ceil(k*1.36), h=Math.ceil(k*1.16); s.stamp(grown(kind+k+v,w,h,c=>drawTree(c,kind,w>>1,h-2,k,v*13+5)),Math.round(x)-(w>>1),Math.round(y)-h+2,hash(seed,41)<0.5,f);
+function tree(s,kind,x,y,tall,seed,f,few){               // x, y: the foot; tall: its height in cells; few: there are not many shapes and sizes, because big ones take long to draw
+  const k=about(tall,few?1.35:0), v=Math.floor(hash(seed,40)*(few?2:4)), w=Math.ceil(k*1.36), h=Math.ceil(k*1.16); s.stamp(grown(kind+k+v,w,h,c=>drawTree(c,kind,w>>1,h-2,k,v*13+5)),Math.round(x)-(w>>1),Math.round(y)-h+2,hash(seed,41)<0.5,f);
 }
 function drawTree(s,kind,x,y,k,seed){
   const [l,d,t]=rgbs(LEAF[kind]), q=Math.sqrt(Math.max(1,k/50)), greens=steps(d,l,4), leaf=(X,Y,v)=>s.set(X,Y,greens[clamp(Math.round((v+grain(X,Y)*0.35)*4),0,4)]), trunk=Math.max(1,Math.round(k*0.022));
@@ -101,7 +102,9 @@ function drawTree(s,kind,x,y,k,seed){
     for(let b=0;b<11;b++){ const a=-0.25+b/10*(Math.PI+0.5), len=k*(0.32+0.08*hash(seed,b+3)); for(let i=0;i<len;i++){ const p=i/len, X=cx+Math.cos(a)*i, Y=cy-Math.sin(a)*i*0.62+p*p*len*0.55, n=Math.round(k*0.058*Math.sin(Math.min(1,p*1.5+0.12)*Math.PI*0.62)*(1-p*0.55)); for(let j=0;j<=n;j++) leaf(Math.round(X),Math.round(Y)+j,0.95-j/(n+1)*0.7-p*0.25-((i+j)%4?0:0.2)); } } return; }
   s.box(x-trunk,y-Math.round(k*0.4),trunk*2+1,Math.round(k*0.4),t);
   const B=[]; for(let i=0;i<7;i++) B.push(x+(hash(i,seed)-0.5)*k*0.62, y-k*(0.52+0.3*hash(i,seed+1)), k*(0.17+0.09*hash(i,seed+2)));          // balls of leaves
-  for(let Y=Math.floor(y-k*1.08);Y<y-k*0.2;Y++) for(let X=Math.floor(x-k*0.6);X<=x+k*0.6;X++){ let v=-1, rim=0; for(let b=0;b<21;b+=3){ const dx=(X-B[b])/B[b+2], dy=(Y-B[b+1])/B[b+2], d=dx*dx+dy*dy; if(d<1.3&&d<(rim=rim||0.7+0.6*noise(X*0.5/q,Y*0.5/q))) v=Math.max(v,0.55-0.32*dx-0.42*dy); } if(v>-1) leaf(X,Y,v+(noise(X*0.45/q,Y*0.45/q+seed)-0.5)*0.62); }
+  const X0=Math.floor(x-k*0.6), Y0=Math.floor(y-k*1.08), W=Math.floor(x+k*0.6)-X0+1, H=Math.ceil(y-k*0.2)-Y0, light=new Float32Array(W*H).fill(-1), rim=new Float32Array(W*H);
+  for(let b=0;b<21;b+=3){ const r=B[b+2], far=r*1.15; for(let Y=Math.max(Y0,Math.floor(B[b+1]-far)),to=Math.min(Y0+H-1,Math.ceil(B[b+1]+far));Y<=to;Y++) for(let X=Math.max(X0,Math.floor(B[b]-far)),end=Math.min(X0+W-1,Math.ceil(B[b]+far));X<=end;X++){ const dx=(X-B[b])/r, dy=(Y-B[b+1])/r, d=dx*dx+dy*dy; if(d>=1.3) continue; const i=(Y-Y0)*W+X-X0; if(d<(rim[i]=rim[i]||0.7+0.6*noise(X*0.5/q,Y*0.5/q))) light[i]=Math.max(light[i],0.55-0.32*dx-0.42*dy); } }
+  for(let i=0;i<W*H;i++) if(light[i]>-1){ const X=X0+i%W, Y=Y0+Math.floor(i/W); leaf(X,Y,light[i]+(noise(X*0.45/q,Y*0.45/q+seed)-0.5)*0.62); }
 }
 function house(s,x,y,w,u,seed,f){                        // x, y: the bottom left corner; w: how wide it is, in cells
   const wall=one(rgbs(['#e9e2d0','#dcc9a4','#c9dbe2','#e6cfc0','#cfe0c0']),hash(seed,1)), roof=one(rgbs(['#a4483a','#9aa5ad','#b5583f','#86979f']),hash(seed,2)), px=v=>Math.max(1,Math.round(v*u)), h=px(2.7+hash(seed,3)*0.6), top=px(1.3+hash(seed,4)*0.5), lip=px(0.5), glass=[70,92,110], trim=[250,248,240], sheet=Math.max(2,px(0.36));
@@ -145,26 +148,37 @@ function dressers(club,foe){                             // hands over what each
   return id=>{ const fan=hash(id,2)<(foe?0.86:0.64), cap=hash(id,9)<0.2; return {shirt:shades(fan?a.shirt:pickOf(plain,hash(id,3))), alt:shades(fan?a.alt:pickOf(plain,hash(id,3))), weave:fan?WEAVE[a.pattern]:0, skin:shades(pickOf(LOOKS,hash(id,4))[0]), hair:shades(cap?(hash(id,10)<0.5?a.shirt:a.alt):pickOf(HAIR,hash(id,5))), legs:shades(pickOf(['#34456e','#3a3d44','#6e6450','#26292f'],hash(id,6))), long:!cap&&hash(id,12)<0.26, beard:hash(id,12)>0.7, scarf:[a.shirt,a.alt]}; };
 }
 const BOOT=ramp('#2a2b30'), INKS=new Map(), inked=(t,l)=>{ let r=INKS.get(t); if(!r) INKS.set(t,r=[]); return r[l]||(r[l]=t.map(c=>packed(c,l/64))); };          // a colour from shade to light, seen in this much of it
+function outfit(o,L){                                    // the colours of all he wears, in this much light, by material
+  const ink=t=>inked(t,Math.round(L*64)), [skin,hair,shirt,alt,legs,boot]=[o.skin,o.hair,o.shirt,o.alt,o.legs,BOOT].map(ink), chin=o.beard?hair:skin; return [skin,skin,hair,shirt,legs,legs,boot,alt,skin,skin,skin,alt,chin,hair,ink(GREYS)];
+}
 function person(s,f,x,y,o,L,flip,cut,z){                 // f: the drawing; x, y: the middle of his seat, on the floor; cut: from there down something hides him; z: his size
-  const {w,h,x:fx,y:fy}=FR[f], {A,P}=drawing(f), {px,w:sw,h:sh}=s, X=(flip?x-fx-w:x+fx)-s.ox, Y=y+fy-s.oy, knees=-Math.round(BIG[z]*0.72)-fy, ink=t=>inked(t,Math.round(L*64)), [skin,hair,shirt,alt,legs,boot]=[o.skin,o.hair,o.shirt,o.alt,o.legs,BOOT].map(ink);
-  const chin=o.beard?hair:skin, wear=[skin,skin,hair,shirt,legs,legs,boot,alt,skin,skin,skin,alt,chin,hair,ink(GREYS)], from=Math.max(0,flip?X+w-sw:-X), to=Math.min(w,flip?X+w:sw-X), end=Math.min(h,sh-Y,cut-y-fy), step=flip?-1:1;
+  const {w,h,x:fx,y:fy}=FR[f], {A,P}=drawing(f), {px,w:sw,h:sh}=s, X=(flip?x-fx-w:x+fx)-s.ox, Y=y+fy-s.oy, knees=-Math.round(BIG[z]*0.72)-fy, wear=outfit(o,L), shirt=wear[3], legs=wear[4], alt=wear[7], from=Math.max(0,flip?X+w-sw:-X), to=Math.min(w,flip?X+w:sw-X), end=Math.min(h,sh-Y,cut-y-fy), step=flip?-1:1;
   for(let j=Math.max(0,-Y);j<end;j++){ const low=j>knees; for(let c=from,i=j*w+from,at=(Y+j)*sw+(flip?X+w-1-from:X+from);c<to;c++,i++,at+=step){ const v=A[i]; if(!v) continue; const m=v>>4; px[at]=(m===SHIRT?(!!(P[i]&o.weave)!==(flip&&o.weave===4)?alt:shirt):low&&(m===1||m===7)?legs:wear[m])[v&15]; } }
   const head=y-Math.round(BIG[z]*1.27); if(o.long) for(const d of flip?[-8,-7,-6,-5,6,7,8,9]:[-8,-7,-6,-5,4,5,6,7]) for(let j=6;j<26-z*2;j++) if(head+j<cut) s.set(x+d,head+j,o.hair[6],L*(Math.abs(d)>6?0.9:0.75));
 }
 
-/* --- what there is around the stands, smaller and smaller up to the horizon. hidden: whether something from x0 to x1, and up to y, is wholly behind one of them --- */
-function paintAround(s,P,y1,yh,hidden,day){              // y1: the wall; yh: the horizon
-  const w=s.w, span=y1-yh, earth=hex2rgb(P.suelo||SOIL), air=[158,188,192], dirt=P.suelo?0.4:1, own=(P.semilla||0)*1000, wood=P.arboles||[], near=y=>clamp((y-yh)/span,0,1), metre=y=>54*(0.07+0.93*near(y));
-  const nave=P.iglesia===undefined?-1e5:column(P.iglesia), ny=Math.round(yh+span*0.8), nk=metre(ny)*17/120, clear=(x0,x1,y)=>y<ny-8||x1<nave-38*nk||x0>nave+38*nk;
-  for(let x=0;x<w;x+=2){ const edge=yh-Math.round(noise(x*0.025,3)*5+noise(x*0.105,5)*3)*2; if(!hidden(x,x,edge)) for(let y=edge;y<y1;y+=2){ const t=near(y); s.box(x,y,2,2,mix(earth,air,(1-t)*0.4),(0.92+(0.4*noise(x*0.025/(0.25+t),(y-yh)*0.14/(0.3+t))-0.2)*dirt)*day); } }          // the bare ground
-  for(let i=0,n=Math.round(w*span/170);i<n;i++){ const x=Math.floor(hash(i,own+21)*w), y=Math.floor(yh+span*(0.12+0.86*Math.sqrt(hash(i,own+22)))); if(hidden(x,x+2,y)) continue; const t=near(y), lit=hash(i,own+23)<0.5; if(P.suelo) s.box(x,y,1+Math.round(t*3*hash(i,own+24)),1,earth,(lit?1.13:0.84)*day); else s.box(x,y-Math.round(t*2),1,1+Math.round(t*3*hash(i,own+24)),earth,(lit?1.28:0.74)*day); }          // and what grows or lies on it
-  const put=(x,y,k,crops)=>{                             // whatever stands on one plot; returns how wide it is
+/* what stands on one plot of the land around: hands over how to put it there, and that says how wide it is. near: from 0 on the horizon to 1; metre: the cells in one */
+function settler(s,P,day,near,metre,hidden,clear,few){
+  const own=(P.semilla||0)*1000, wood=P.arboles||[]; return (x,y,k,crops)=>{
     const u=metre(y), p=hash(k,own+5), t=near(y), homes=(P.casas||0)*0.72, flats=(P.edificios||0)*0.5; let wide;
     if(p<homes){ wide=Math.round((8+6*hash(k,own+7))*u); if(!hidden(x-u,x+wide+u,y-4*u)&&clear(x,x+wide,y)) house(s,Math.round(x),y,wide,u,own+k*5,day); }
     else if(p<homes+flats){ wide=Math.round((11+7*hash(k,own+8))*u); const n=2+Math.floor(hash(k,own+9)*(t>0.6?2.4:4)); if(!hidden(x,x+wide,y-(n*3.1-1)*u)&&clear(x,x+wide,y)) building(s,Math.round(x),y,wide,n,u,own+k*3,day); }
-    else if(wood.length&&hash(k,own+6)<(crops?0.5:0.86)){ const kind=pickOf(wood,hash(k,own+10)), tall=(kind==='cipres'?8:kind==='palma'?8:6)*(0.75+0.5*hash(k,own+11))*u; wide=Math.round(tall*(kind==='copa'?0.8:0.45)); if(!hidden(x-tall*0.3,x+tall,y-tall*1.1)&&clear(x,x+wide,y)) tree(s,kind,x+wide/2,y,tall,own+k*7,day); }
+    else if(wood.length&&hash(k,own+6)<(crops?0.5:0.86)){ const kind=pickOf(wood,hash(k,own+10)), tall=(kind==='cipres'?8:kind==='palma'?8:6)*(0.75+0.5*hash(k,own+11))*u; wide=Math.round(tall*(kind==='copa'?0.8:0.45)); if(!hidden(x-tall*0.3,x+tall,y-tall*1.1)&&clear(x,x+wide,y)) tree(s,kind,x+wide/2,y,tall,own+k*7,day,few); }
     else wide=Math.round(6*u);
     return wide+u*(0.8+(crops?14:4)*hash(k,own+12)); };
+}
+function sitter(s,f,x,y,o,L,k,cut){                       // the same behind a goal, where no two are at the same distance. k: cells for each one of the drawing; cut: in each column, where the wall begins to hide him
+  const {w,h,x:fx,y:fy}=FR[f], {A,P}=drawing(f), {px,w:sw,h:sh}=s, X=Math.round(x+fx*k)-s.ox, Y=Math.round(y+fy*k)-s.oy, knees=-Math.round(SIDE_M*0.72)-fy, wear=outfit(o,L), W=Math.round(w*k), H=Math.round(h*k);
+  for(let j=Math.max(0,-Y);j<H&&Y+j<sh;j++){ const r=(j+0.5)/k|0, low=r>knees; for(let c=Math.max(0,-X);c<W&&X+c<sw;c++){ if(Y+j+s.oy>=cut[X+c+s.ox]) continue; const i=r*w+((c+0.5)/k|0), v=A[i], m=v>>4; if(v) px[(Y+j)*sw+X+c]=(m===SHIRT?(P[i]&o.weave?wear[7]:wear[3]):low&&(m===1||m===7)?wear[4]:wear[m])[v&15]; } }
+}
+
+/* --- what there is around the stands, smaller and smaller up to the horizon. hidden: whether something from x0 to x1, and up to y, is wholly behind one of them --- */
+function paintAround(s,P,y1,yh,hidden,day){              // y1: the wall; yh: the horizon
+  const w=s.w, span=y1-yh, earth=hex2rgb(P.suelo||SOIL), air=[158,188,192], dirt=P.suelo?0.4:1, own=(P.semilla||0)*1000, near=y=>clamp((y-yh)/span,0,1), metre=y=>54*(0.07+0.93*near(y));
+  const nave=P.iglesia===undefined?-1e5:column(P.iglesia), ny=Math.round(yh+span*0.8), nk=metre(ny)*17/120, clear=(x0,x1,y)=>y<ny-8||x1<nave-38*nk||x0>nave+38*nk;
+  for(let x=0;x<w;x+=2){ const edge=yh-Math.round(noise(x*0.025,3)*5+noise(x*0.105,5)*3)*2; if(!hidden(x,x,edge)) for(let y=edge;y<y1;y+=2){ const t=near(y); s.box(x,y,2,2,mix(earth,air,(1-t)*0.4),(0.92+(0.4*noise(x*0.025/(0.25+t),(y-yh)*0.14/(0.3+t))-0.2)*dirt)*day); } }          // the bare ground
+  for(let i=0,n=Math.round(w*span/170);i<n;i++){ const x=Math.floor(hash(i,own+21)*w), y=Math.floor(yh+span*(0.12+0.86*Math.sqrt(hash(i,own+22)))); if(hidden(x,x+2,y)) continue; const t=near(y), lit=hash(i,own+23)<0.5; if(P.suelo) s.box(x,y,1+Math.round(t*3*hash(i,own+24)),1,earth,(lit?1.13:0.84)*day); else s.box(x,y-Math.round(t*2),1,1+Math.round(t*3*hash(i,own+24)),earth,(lit?1.28:0.74)*day); }          // and what grows or lies on it
+  const put=settler(s,P,day,near,metre,hidden,clear);
   const street=(y,n,crops)=>{ for(let i=0,x=-metre(y)*12*hash(n,own+13);x<w+40;i++) x+=put(x,Math.round(y),n*1009+i,crops); };
   if(P.cultivo){ const [gap,row]=CROP[P.cultivo]; let next=yh+span*0.05, n=0; for(let y=yh+4,i=0;y<y1+12;i++){ const u=metre(y); for(let x=(i%2)*gap*u/2,k=0;x<w;k++){ if(!hidden(x-gap*u,x+gap*u,y-3*u)&&clear(x-8,x+8,y)) plant(s,P.cultivo,x,y,u,i*400+k,day); x+=gap*u*(0.92+0.16*hash(k,i)); } y+=Math.max(4,row*0.42*u); if(y>next&&y<y1-20){ street(y,n++,true); next=y+span*0.16; } } }
   else { const rows=[]; for(let y=y1-4;y>yh+4;y-=Math.max(8,2.9*metre(y))) rows.push(y); rows.reverse().forEach((y,n)=>street(y,n,false)); }
@@ -179,7 +193,7 @@ function spell(t,mid,rows){                              // a word written with 
 
 /* --- everything that is built along the far touchline --- */
 function paintStand(G,host,guest,wet){
-  const day=wet?0.8:1, C=G.colores||{}, full=G.lleno||0.85, P=G.paisaje||{}, foot=44-(G.franja||0)*7, front=foot-1.45*BIG[0]/S;                 // front: the top of the wall there is before the public
+  const day=wet?0.8:1, C=G.colores||{}, full=G.lleno||0.85, P=G.paisaje||{}, foot=44-(G.franja||0)*STRETCH, front=foot-1.45*BIG[0]/S;                 // front: the top of the wall there is before the public
   const main=hex2rgb(C.muro||host.kit.shirt), second=hex2rgb(host.kit.alt), tones=rgbs([].concat(C.grada||CONCRETE)), GREY=tones[1]?hex2rgb(CONCRETE):tones[0], RAIL=hex2rgb('#f2c14e'), STEEL=hex2rgb('#d5dde2'), ZINC=hex2rgb(C.techo||'#d5dde2'), DARK=hex2rgb('#101a2b'), WHITE=[244,245,242];
   /* from the wall up: rows of people, the air over the last one, a parapet or the boxes, more rows, and the roof or a last wall */
   const plan=T=>{ const parts=[]; let y=0, from=0; const add=(k,h,o)=>{ parts.push(Object.assign({k,y,h:Math.round(h),from},o)); y+=Math.round(h); }, u=()=>BIG[sizeOf(from)];
@@ -194,7 +208,7 @@ function paintStand(G,host,guest,wet){
   const roofs=(G.gradas||[]).map((T,i)=>[column(T.desde),column(T.hasta),wall-plans[i].h]), hidden=(x0,x1,y)=>roofs.some(([a,b,t])=>x0>=a&&x1<=b&&y>=t);
   paintAround(s,P,wall,line(hz),hidden,day);
   const lawn=rgbs(turf()); for(let i=-2,x=0;x<w;i++){ const to=Math.min(w,Math.ceil((86+62*(i+1))*BACK*S)); if(to>x){ s.box(x,low,to-x,10,lawn[i&1],0.7); s.box(x,low+10,to-x,h-low-10,lawn[i&1],0.97); x=to; } }
-  if(G.pista){ const tone=hex2rgb(G.pista), near=line(44), a=column(0)-ENDIN*BACK*S, b=column(84)+ENDIN*BACK*S, deep=near-low-6, lane=deep/6; for(let y=low;y<near;y++) for(let x=0;x<w;x++){ const d=Math.hypot(Math.max(0,a-x,x-b)/BEND,near-y); if(d<=deep) s.set(x,y,Math.floor(d/lane)!==Math.floor((d+2.8)/lane)?[240,236,226]:tone,(0.94+0.1*noise(x*0.15,y*0.3))*day); } }          // it turns behind the goals, where drawEnds takes over
+  if(G.pista) for(let y=low;y<h;y++) for(let x=0;x<w;x++){ const z=highAt(y/S+GTOP), t=EYE.up/(EYE.up-z), c=track(G,Math.max(0,Math.abs((x/S-EDGE)/BACK-LEN/2)*t-DE),DF*(t-1)); if(c) s.set(x,y,c,(0.94+0.1*noise(x*0.15,y*0.3))*day); }          // it turns behind the goals, where paintEnd goes on with it
   s.box(0,wall,w,low-wall,main,0.98*day); s.box(0,wall,w,6,RAIL,day); s.box(0,wall,w,2,WHITE,day); s.box(0,wall+6,w,4,main,0.7*day); s.box(0,low-8,w,8,main,0.7*day); for(let x=0;x<w;x+=198){ s.box(x,wall+10,2,low-wall-18,main,0.78*day); s.box(x+2,wall+10,1,low-wall-18,main,1.08*day); }
 
   /* what gets up and sits down: the terraces with the public on them, which a goal paints again. mood: which half is on its feet, and whether they are the visitors; a, b: from where to where */
@@ -247,22 +261,45 @@ function paintStand(G,host,guest,wet){
   if(G.pantalla!==undefined){ const x=column(G.pantalla), y=line(front-82), H=232; for(const d of [-144,124]) for(let j=y;j<low;j++) s.box(x+d,j,18,1,STEEL,(j%32>3?0.62:0.9)*day);                    // the big screen, with the score of the match
     s.box(x-216,y,432,H+16,DARK,1); s.box(x-206,y+8,412,H,[14,30,66],1); s.box(x-206,y+8,206,48,main,1); s.box(x,y+8,206,48,second,1); for(let j=y+8;j<y+8+H;j+=4) for(let i=-206;i<206;i++) s.over(x+i,j,[0,0,0],0.16);
     const say=(t,size,dy)=>signs.push({t,size,ink:'#ffe27a',x:x/S,y:(y+dy*2)/S+GTOP}); say(()=>M.score.join(' - '),27,62); say(()=>M.home.team.id+'  '+M.away.team.id,13,99); }
-  const out={img:s.strips(), wide:w, high:h, y0:GTOP, top, hz, foot, front, signs, people, crowd, ends:[0,1].map(side=>paintEnd((G.cabeceras||[])[side]||{},side,host,guest,G,day))}; GROVE.clear(); return out;
+  const out={img:s.strips(), wide:w, high:h, y0:GTOP, top, hz, foot, front, gap:(G.franja||0)*M1, signs, people, crowd, ends:[0,1].map(side=>paintEnd((G.cabeceras||[])[side]||{},side,host,guest,G,day,hz,front))}; GROVE.clear(); return out;
 }
 
-/* --- what is behind a goal, painted as at the left end: its columns run along the goal line, and drawEnds gives them the slant of the pitch --- */
-function paintEnd(E,side,host,guest,G,day){
-  const w=ENDW*S, h=ENDH*S, s=cells(w,h), y0=Math.round((TOPY-5.4-ENDY)*S), C=G.colores||{}, tones=rgbs([].concat(C.grada||CONCRETE)), main=hex2rgb(C.muro||host.kit.shirt), RAIL=hex2rgb('#f2c14e'), deep=54, rise=28, wall=20, track=G.pista?Math.round(((G.franja||0)*28-6)*BEND):0, edge=w-track, rows=Math.min(E.filas||0,Math.ceil((edge-wall)/deep)), wear=dressers(E.visita?guest:host,E.visita), full=G.lleno||0.85, P=G.paisaje||{}, wood=P.arboles, clay=hex2rgb(G.pista||SOIL);        // track: the cells it takes, between the goal and everything else
-  const earth=hex2rgb(P.suelo||SOIL); for(let y=y0;y<h;y+=2) for(let x=0;x<edge-wall;x+=2) s.box(x,y,2,2,earth,(0.66+0.4*noise(x*0.03,y*0.03))*day);
-  if(edge>0){ s.box(edge-wall,y0-80,wall-6,81,main,0.8*day); s.box(edge-wall,y0+1,wall-6,h-y0-1,main,0.98*day); s.box(edge-6,y0-80,4,h-y0+80,RAIL,day); s.box(edge-6,y0-80,1,h-y0+80,RAIL,1.2*day); s.box(edge-2,y0-80,2,h-y0+80,[20,50,30],0.7); }                     // the wall, seen from above
-  if(track) for(let y=y0-2;y<h;y++) for(let x=Math.max(0,edge);x<w;x++){ const d=w-1-x, lane=track/6; s.set(x,y,Math.floor(d/lane)!==Math.floor((d+4)/lane)?[240,236,226]:clay,(0.94+0.1*noise(x*0.15,y*0.15))*day); }
-  for(let r=0;r<rows;r++){ const x1=edge-wall-r*deep; for(let y=y0-80-r*rise;y<h;y++){ const c=tones[Math.max(0,Math.floor((y-y0)/600))%tones.length]; s.box(x1-deep,y,deep,1,c,0.88*day); s.box(x1-4,y,4,1,c,1.14*day); s.box(x1-deep,y,9,1,c,0.56*day); } }
-  const seats=[]; for(let r=0;r<rows;r++) for(let y=y0+28+(r%2)*18,n=0;y<h+280;n++){ const id=r*311+n+side*77, t=hash(id,1)/full; if(t<1&&(y-y0)%600>52) seats.push([y,r,id,t]); y+=34+Math.round(hash(id,8)*8); }
-  const items=[]; if(!rows&&edge>40){ if(P.cultivo) for(let x=edge-52,i=0;x>-40;x-=CROP[P.cultivo][0]*60,i++) for(let y=y0+20+(i%2)*16;y<h+120;y+=CROP[P.cultivo][0]*48) items.push([y,i*900+Math.round(y/2),x]); else if(wood) for(let i=0,y=y0+40;y<h+400;i++){ items.push([y,i]); y+=120+Math.floor(hash(i,31+side)*140); } }
-  items.sort((a,b)=>a[0]-b[0]); seats.sort((a,b)=>a[0]-b[0]);
-  for(const [y,id,x] of items) if(P.cultivo) plant(s,P.cultivo,x,Math.round(y),58,id,day); else { const kind=pickOf(wood,hash(id,33)); tree(s,kind,16+hash(id,34+side)*(edge-140),y,(kind==='copa'?300:400)*(0.8+hash(id,35)*0.4),id*7+side,day); }
-  const sit=(s,half)=>{ for(const [y,r,id,t] of seats){ const up=half!==undefined&&id%2===half; if(half!==undefined&&!up) continue; person(s,F.side+(up?3:t<0.4?0:t<0.76?1:t<0.93?2:3),edge-wall-(r+1)*deep+(up||t>=0.93?16:-4),Math.round(y)-52-r*rise-(up?hash(id,14)*14|0:0),wear(id),day*(1-0.03*r),false,1e9,0); } };
-  sit(s); return {img:s.done(), sit, away:!!E.visita};
+/* the running track, if there is one: what it has at a place that is out past the hoardings, behind a goal (e) and on a long side (d) */
+function track(G,e,d){
+  const wide=(G.franja||0)*M1-4, l=Math.hypot(e,d)-2, lane=wide/6; return !G.pista||l<0||l>wide?null:l%lane<0.9?[240,236,226]:hex2rgb(G.pista);
+}
+/* --- what is behind a goal. The camera only turns, so from it this always looks the same. It is painted by angles: a column for each direction, and down it how far below
+   the horizon things are seen. It is done as at the left end, from the outside in to the corner; e: how far behind the hoardings; z: how high; both in view units --- */
+const M1=LEN/84, SIDE_M=78.4;                            // view units in a metre, and cells in one of the drawings of whoever sits there
+function paintEnd(E,side,host,guest,G,day,hz,front){
+  const C=G.colores||{}, P=G.paisaje||{}, tones=rgbs([].concat(C.grada||CONCRETE)), main=hex2rgb(C.muro||host.kit.shirt), RAIL=hex2rgb('#f2c14e'), WHITE=[244,245,242], full=G.lleno||0.85, wear=dressers(E.visita?guest:host,E.visita), lawn=hex2rgb(turf()[0]);
+  const gap=(G.franja||0)*M1, corner=Math.atan2(DE+gap,DF+gap), margin=0.035, w=Math.ceil((WIDEST-corner+margin)*ARC), sin=Float32Array.from({length:w},(_,x)=>Math.sin(WIDEST-x/ARC)), tan=sin.map(v=>v/Math.sqrt(1-v*v)), last=Math.floor((WIDEST-corner)*ARC);          // last: the column of the corner, where the painting of the far side ends; past it only what sticks out
+  const row=(x,e,z)=>Math.round(((EYE.up-z)*sin[x]/(DE+e)-NEAREST)*ARC), place=(e,d,z)=>{ const t=Math.atan2(DE+e,d), r=Math.hypot(DE+e,d); return [(WIDEST-t)*ARC, ((EYE.up-z)/r-NEAREST)*ARC, ARC/r]; };          // place: where something is seen, and the cells in a view unit there
+  const h=row(0,0,0)+6, s=cells(w,h), rows=E.filas||0, high=highAt(front)-highAt(44-(G.franja||0)*STRETCH), floor=high-7.4, step=8.2, deep=15.7, at=r=>gap+4+r*deep, end=DF+gap-10, rim=new Int32Array(w).fill(1e9), roof=new Int32Array(w).fill(1e9);          // floor: that of the first row; step, deep: from each row to the next; end: how far away the stand goes; rim: where the wall in front begins in each column; roof: where the stand does
+  for(let x=0;x<=last;x++) rim[x]=row(x,gap,high); for(let x=0;x<=last;x++) for(let r=0;r<=rows&&rows;r++) if(tan[x]*end>=DE+at(r)) roof[x]=Math.min(roof[x],r<rows?row(x,at(r)+deep,floor+r*step):row(x,at(r),floor+r*step+34));
+  /* the land */
+  const earth=hex2rgb(P.suelo||SOIL), air=[158,188,192], dirt=P.suelo?0.4:1, near=y=>clamp((rowOf(EYE.up-(NEAREST+y/ARC)*DF/Math.cos(corner))-hz)/(front-hz),0,1), metre=y=>(NEAREST+y/ARC)/EYE.up*ARC*M1*0.9, own=(P.semilla||0)*1000+side*500, hidden=(x0,x1,y)=>x1<0||x0>w||y>=roof[clamp(Math.round(x0),0,last)]&&y>=roof[clamp(Math.round(x1),0,last)];
+  const tones2=Array.from({length:h+2>>1},(_,i)=>{ const t=near(i*2); return [mix(earth,air,(1-t)*0.4),0.025/(0.25+t),i*0.28/(0.3+t)]; });          // the same all along a row, for the distance is the same
+  for(let x=0;x<last;x+=2) for(let y=0,to=Math.min(rim[x]+4,Math.max(roof[x],roof[x+1])+4);y<to;y+=2){ const [c,u,v]=tones2[y>>1]; s.box(x,y,2,2,c,(0.92+(0.4*noise(x*u+side*31,v)-0.2)*dirt)*day); }
+  const put=settler(s,P,day,near,metre,hidden,()=>true,true), out=900, plots=(e,every)=>{ const l=[]; for(let d=DF*1.5;d>(DE+e)/Math.tan(WIDEST)-60;d-=every) l.push(d); return l; };
+  if(P.cultivo){ const [g,r]=CROP[P.cultivo]; for(let e=out,i=0;e>gap+20;e-=r*M1*(1+e/900),i++) plots(e,g*M1).forEach((d,k)=>{ const [x,y,u]=place(e,d-(i%2)*g*M1/2,0); if(x<last&&!hidden(x-g*u*M1,x+g*u*M1,y-3*u*M1)) plant(s,P.cultivo,x,y,u*M1,i*400+k,day); }); }
+  else for(let e=out,i=0;e>gap+30;e-=70+i%2*20,i++){ let d=DF*1.45-hash(i,own)*150; const to=(DE+e)/Math.tan(WIDEST)-60; for(let k=0;d>to;k++){ const [x,y,u]=place(e,d,0), wide=x<last+20&&x>-300?put(x,Math.round(y),own+i*97+k,false):12*u*M1; d-=wide/u/Math.sin(Math.atan2(DE+e,d))+(e<200?70:10)*hash(k,own+i); } }
+  for(const [e,d,tall] of P.arboles?[[60,DF+150,150],[20,DF+44,120],[75,DF+40,165]]:[]){ const [x,y,u]=place(gap+e,d+gap,0); tree(s,pickOf(P.arboles,hash(side,e)),x,y,tall*u,own+e,day,true); }          // some trees in the corner, where the two paintings meet
+  for(let x=last+1;x<w;x++) for(let y=Math.max(0,Math.round(((EYE.up-high)*Math.sqrt(1-sin[x]*sin[x])/(DF+gap)-NEAREST)*ARC));y<h;y++) s.px[y*w+x]=0;          // their feet are behind the wall of the far side
+  /* the stand: each step, and the face of the one above; the stairs, and a wall behind the last row */
+  const every=7*M1, wide=1.1*M1, stair=d=>rows&&((end-d)%every+every)%every<wide;
+  for(let x=0;x<=last;x++) for(let r=rows;r>=0;r--){ const e=at(r), z=floor+r*step, far=(DE+e)/tan[x]; if(!rows||far>end) continue; if(r===rows){ const a=row(x,e,z+34), b=row(x,e,z-step); s.box(x,a,1,b-a,main,0.72*day); s.box(x,a,1,4,[213,221,226],0.9*day); continue; }
+    const c=tones[Math.floor(Math.max(0,end-far)/every)%tones.length], up=stair(far), L=day*(0.94-0.012*r), a=row(x,e+deep,z), b=row(x,e,z), f=row(x,e,z-step); s.box(x,a,1,b-a,c,(up?1.1:0.9)*L); if(up) s.box(x,(a+b)>>1,1,3,c,0.7*L); s.box(x,b,1,f-b,c,(up?0.82:0.58)*L); s.box(x,b,1,2,c,1.16*L); }
+  if(rows) for(let d=end;d>300;d-=every) for(const o of [0,wide]) for(let i=0;i<rows*24;i++){ const r=i/24, [x,y,u]=place(at(r),d-o,floor+r*step+14); if(x>=0&&x<last){ s.box(Math.round(x),Math.round(y),3,4,RAIL,0.95*day); if(!(i%24)) s.box(Math.round(x),Math.round(y),3,Math.round(14*u),RAIL,0.7*day); } }          // and their rails
+  const seats=[]; for(let r=rows-1;r>=0;r--) for(let d=end-6-r%2*5,n=0;d>(DE+at(r))/Math.tan(WIDEST)-14;n++,d-=9.4+hash(n,r+side*9)*1.4){ const id=r*311+n+side*77, t=hash(id,1)/full; if(t<1&&!stair(d-3)&&!stair(d+3)) seats.push([r,d,id,t]); }          // the furthest first
+  const sit=(s,half)=>{ for(const [r,d,id,t] of seats){ const up=half!==undefined&&id%2===half; if(half!==undefined&&!up) continue; const [x,y,u]=place(at(r)+deep*0.55,d,floor+r*step+(up?hash(id,14)*3.5:0));
+    if(x>-60&&x<last+30) sitter(s,F.side+(up?3:t<0.4?0:t<0.76?1:t<0.93?2:3),x,y,wear(id),day*(1-0.015*r),u*M1*0.96/SIDE_M,rim); } };
+  sit(s);
+  /* the wall in front, and the ground from there to the hoardings */
+  for(let x=0;x<=last;x++){ const a=rim[x], b=row(x,gap,0), k=ARC*sin[x]/(DE+gap)/S, d=(DE+gap)/tan[x], n=v=>Math.max(1,Math.round(v*k)); s.box(x,a,1,b-a,main,(((end-d)%59+59)%59<1?0.7:0.86)*day); s.box(x,a,1,n(6),RAIL,0.95*day); s.box(x,a,1,n(2),WHITE,day); s.box(x,a+n(6),1,n(4),main,0.6*day); s.box(x,b-n(8),1,n(8),main,0.6*day);
+    for(let y=b,to=row(x,0,0)+1;y<to;y++){ const l=EYE.up/(NEAREST+y/ARC), e=l*sin[x]-DE, f=l*Math.sqrt(1-sin[x]*sin[x]), c=track(G,e,Math.max(0,f-DF)); s.set(x,y,c||lawn,c?(0.94+0.1*noise(x*0.15,y*0.15))*day:y-b<8?0.7:0.97); } }
+  const all=s.done(), img=Array.from({length:Math.ceil(w/PIECE)},(_,i)=>{ const c=mk(Math.min(PIECE,w-i*PIECE),Math.min(h,row(Math.min(i*PIECE,last),0,0)+3)); c.getContext('2d').drawImage(all,-i*PIECE,0); return c; }); drop([all]);          // in pieces, each as high as it needs to be
+  return {img, wide:w, sit, foot:x=>rim[x], rows, away:!!E.visita};
 }
 
 const LETTERS=new Map();                                 // lettering at full resolution, made the first time it is seen
@@ -275,7 +312,7 @@ const drop=l=>{ for(const c of l) if(c) c.width=c.height=0; };          // a can
 function paintGround(G,host,guest,wet){                  // kept while the same clubs meet on the same ground
   const l=G.club+wet, k=[host.id,guest.id,wet].join();
   if(painted[0]!==l){ drop([land]); land=paintLand(G.paisaje||{},wet); painted[0]=l; }
-  if(painted[1]!==k){ if(stand) drop([...stand.img,...stand.ends.map(e=>e.img)]); quiet(); stand=paintStand(G,host,guest,wet); painted[1]=k; }
+  if(painted[1]!==k){ if(stand) drop([...stand.img,...stand.ends.flatMap(e=>e.img)]); quiet(); stand=paintStand(G,host,guest,wet); painted[1]=k; }
 }
 /* how far from the goal the nearest of their own people are, along the far touchline: the scorer runs there */
 function fansOf(side){
@@ -283,29 +320,45 @@ function fansOf(side){
   const n=away.map(d=>{ const c=(ax(line-side.dir*d)*BACK+EDGE)*S; return stand.people.reduce((k,p)=>k+(p[0]!==mine&&Math.abs(p[1]-c)<220?1:0),0); }), i=n.findIndex(v=>v>0&&v>=Math.max(...n)*0.6); return i<0?190:away[i];
 }
 /* A goal: the public of whoever scored gets up with their arms in the air, one half and then the other. Only the stretch that can be seen meanwhile, from the goal to where he runs */
-function quiet(){ if(party) drop([...party,...party.ends.flatMap(e=>e||[])]); party=null; }          // everybody sits down again
+function quiet(){ if(party) drop([...party,...party.ends||[]]); party=null; }          // everybody sits down again
 function cheers(side){
   const mine=side.team===M.host; roar(mine?1:0.5,1); chant(mine?0.13:0.06); quiet(); if(!stand||M.demo) return;
-  const at=M.phase==='pens'?LEN/2:cam.x, to=M.phase==='goal'?camClamp(ax(M.to.y)):at, x0=Math.round((Math.min(at,to)*BACK+EDGE-W/2)*S)-320, w=Math.round(Math.abs(at-to)*BACK*S+W*S)+640, y0=Math.max(0,Math.round((TOP-RISE-6-stand.y0)*S)), h=Math.round((stand.front-stand.y0)*S)-y0;
-  const up=half=>{ const s=cells(w,h,x0,y0); stand.crowd(s,x0,x0+w,{half,away:!mine}); return s.done(); }, behind=(E,half)=>{ const s=cells(ENDW*S,ENDH*S); E.sit(s,half); return s.done(); };
-  const p=party=[up(0)]; p.x=x0/S; p.y=y0/S; p.till=clock+PARTY; p.at=clock; p.ends=[null,null]; p.todo=[()=>{ p[1]=up(1); }]; stand.ends.forEach((E,i)=>{ if(E.away!==mine) p.todo.push(()=>{ p.ends[i]=[behind(E,0),behind(E,1)]; }); });          // the first half at once, and the rest in the next pictures, so that a slow phone does not stop at the goal
+  const v=look(), pens=M.phase==='pens', u=M.phase==='goal'?framing(M.to):cam, [l,r]=pens?[EDGE+LEN/2*BACK-W/2,EDGE+LEN/2*BACK+W/2]:[farSpan(v.t,v.F),farSpan(u.turn,u.lens)].reduce((a,b)=>[Math.min(a[0],b[0]),Math.max(a[1],b[1])]);
+  const x0=Math.max(0,Math.round(l*S)-240), w=Math.min(stand.wide,Math.round(r*S)+240)-x0, y0=Math.max(0,Math.round((-64-stand.y0)*S)), h=Math.round((stand.front-stand.y0)*S)-y0, i=v.t>0?1:0, E=stand.ends[i], ex=Math.max(0,Math.floor((WIDEST-Math.abs(v.t)-Math.atan(W/2/v.F)-0.03)*ARC));
+  const up=half=>{ const s=cells(w,h,x0,y0); stand.crowd(s,x0,x0+w,{half,away:!mine}); return s.done(); }, behind=half=>{ const s=cells(E.wide-ex,E.foot(ex),ex,0); E.sit(s,half); return s.done(); };
+  const p=party=[up(0)]; p.x=x0/S; p.y=stand.y0+y0/S; p.till=clock+PARTY; p.at=clock; p.end=i; p.ex=ex; p.ends=null; p.todo=[()=>{ p[1]=up(1); }]; if(!pens&&E.rows&&E.away!==mine&&ex<E.wide-300) p.todo.push(()=>{ p.ends=[behind(0)]; },()=>{ p.ends.push(behind(1)); });          // the first half at once, and the rest in the next pictures, so that a slow phone does not stop at the goal
 }
 const wholeGround=()=>stand?stand.top-52:-60;                             // where the view has to begin for the stand to fit whole, with some sky over it
-/* the far side, with the camera over the point "at" of the length of the pitch */
-function drawStand(up,at){
-  if(up>GLOW-TOP-2||!stand) return;
-  const x=q(W/2-EDGE-at*BACK), y=q(stand.y0-up), ly=stand.hz-up-(8-LTOP)*LANDK[1], smooth=ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(land,(W-LANDW*LANDK[0])/2-(at-LEN/2)*STILL,ly,LANDW*LANDK[0],(GLOW-LTOP)*LANDK[1]); ctx.imageSmoothingEnabled=smooth;                    // out of focus, like whatever is far away. From the horizon down, the ground and the stands hide it
-  const sx=Math.max(0,Math.floor(-x*S)-2), sy=Math.max(0,Math.floor((TOP-y)*S)-2), end=Math.min(stand.wide,sx+W*S+6), sh=stand.high-sy; if(sh>0) stand.img.forEach((g,i)=>{ const a=Math.max(sx,i*STRIP), n=Math.min(end,i*STRIP+g.width)-a; if(n>0) ctx.drawImage(g,a-i*STRIP,sy,n,sh,x+a/S,y+sy/S,n/S,sh/S); });
-  if(party&&clock<party.till){ const g=party[Math.floor(clock*4.4)%2]||party[0]; ctx.drawImage(g,x+party.x,y+party.y,g.width/S,g.height/S); }
-  for(const g of stand.signs) if(Math.abs(x+g.x-W/2)<W/2+130){ const m=lettering(typeof g.t==='function'?{...g,t:g.t()}:g), w=m.width/R, t=m.height/R; ctx.drawImage(m,q(x+g.x-w/2),q(g.y-up-t/2),w,t); }
-  if(M.phase!=='pens') drawBoards(TOPY-5.4+0.8-ADH-up,PITCH.x0-18);
+const farSpan=(t,F)=>[-1,1].map(i=>EDGE+(LEN/2+DF*Math.tan(t+i*Math.atan(W/2/F)))*BACK);          // which stretch of the painting of the far side is seen when the camera is turned by t
+function farSide(x0,x1,top){                             // that stretch of it, in its own units, from the row top down to the grass
+  const a=Math.max(0,Math.floor(x0*S)), b=Math.min(stand.wide,Math.ceil(x1*S)), put=(g,gx,gy,l,r)=>{ const y=Math.max(0,Math.floor((top-gy)*S)), h=Math.min(g.height,Math.ceil((GRASS-gy)*S))-y, m=Math.max(l,gx), n=Math.min(r,gx+g.width)-m; if(n>0&&h>0) ctx.drawImage(g,m-gx,y,n,h,m/S,gy+y/S,n/S,h/S); };
+  stand.img.forEach((g,i)=>put(g,i*STRIP,stand.y0,a,b)); if(party&&clock<party.till) put(party[Math.floor(clock*4.4)%2]||party[0],Math.round(party.x*S),party.y,a,b);
 }
-function drawEnds(){                                     // strip by strip, each with the scale the pitch has at that depth
+function drawSigns(put){ for(const g of stand.signs){ const m=()=>lettering(typeof g.t==='function'?{...g,t:g.t()}:g); put(g.x,()=>{ const c=m(), w=c.width/R, t=c.height/R; ctx.drawImage(c,g.x-w/2,g.y-t/2,w,t); }); } }
+/* the mountains, out of focus, like whatever is far away. x: where the middle of the painting goes; k: how big; y: where the horizon is. To the sides it goes on as in a mirror */
+function drawLand(x,y,k){ const w=LANDW*LANDK[0]*k, h=(GLOW-LTOP)*LANDK[1]*k, y0=y-(8-LTOP)*LANDK[1]*k; if(y0+h<TOP) return; x-=w/2; for(let n=Math.floor(-x/w);x+n*w<W;n++){ ctx.save(); ctx.translate(x+n*w+(n&1?w:0),y0); if(n&1) ctx.scale(-1,1); ctx.drawImage(land,0,0,w+0.5,h); ctx.restore(); } }
+function drawFar(){                                      // before the grass, which covers their foot
+  const v=look(); if(stand) drawLand(W/2-v.F*v.t,v.Y+v.F*(EYE.up-highAt(stand.hz))/DF,v.F/DF/BACK); else { ctx.fillStyle='#1b5a3c'; ctx.fillRect(0,TOP,W,VH); }          // behind the title, before the ground is painted
+}
+/* All there is around the pitch, as it is seen from the camera. The painting of the far side goes on in short stretches, each with its own size and slope */
+function drawStand(){
+  if(!stand) return; const v=look(), gap=stand.gap, reach=DF*(DE+gap)/(DF+gap)*BACK+1.5, middle=EDGE+LEN/2*BACK, [l,r]=farSpan(v.t,v.F), x0=Math.max(middle-reach,l), x1=Math.min(middle+reach,r), at=(x,z)=>pt((x-EDGE)/BACK,DF,z);          // reach: up to the corners, and a little under what is painted after them
+  if(x1>x0){ const top=Math.min(...[x0,x1].map(x=>rowOf(EYE.up-(TOP-v.Y)/at(x,0)[2])))-2, mid=(Math.max(top,stand.y0)+GRASS)/2;                // mid: the row that comes out exact; a little above and below it hardly matters
+    const on=(a,b,fn)=>{ const p=at(a,highAt(mid)), e=at(b,highAt(mid)), u=(e[0]-p[0])/(b-a), t=(e[1]-p[1])/(b-a), k=(p[2]+e[2])/2/BACK; ctx.save(); ctx.transform(u,t,0,k,p[0]-a*u,p[1]-a*t-mid*k); fn(); ctx.restore(); };
+    for(let x=x0;x<x1;x+=18){ const b=Math.min(x1,x+18); on(x,b,()=>farSide(x,b+1.5,top)); }
+    drawSigns((x,put)=>{ if(x>x0-70&&x<x1+70) on(x-9,x+9,put); }); }
+  drawEnds();
+}
+function drawPublic(up){                                 // the same seen straight on, for a penalty: only the painting, with its row "up" at the top of the view
+  if(up>GLOW-TOP-2||!stand) return; const x=q(W/2-EDGE-LEN/2*BACK), y=q(-up); drawLand(W/2,stand.hz-up,1);
+  ctx.save(); ctx.translate(x,y); farSide(-x,W-x,TOP-y); drawSigns((sx,put)=>{ if(Math.abs(x+sx-W/2)<W/2+130) put(); }); ctx.restore();
+}
+function drawEnds(){                                     // what is behind the goals, in columns: each is a direction, so it only has to be moved and made bigger or smaller
+  const v=look(), half=Math.atan(W/2/v.F)+0.01;
   for(const side of [0,1]){
-    const edge=side?LEN+ENDIN:-ENDIN; if(!stand||Math.abs(edge-cam.x)>W/2+40) continue;
-    const layers=[stand.ends[side].img], up=party&&clock<party.till&&party.ends[side]; if(up) layers.push(up[Math.floor(clock*4.4)%2]);
-    for(let y=Math.max(ENDY,Math.floor((TOP+cam.y)/2)*2);y<Math.min(H+cam.y,ENDY+ENDH);y+=2){ const k=kx(PITCH.x0+(y-TOPY)/KY), x=(edge-cam.x)*k+W/2, w=ENDW*k, v=(y-ENDY)*S;
-      if(side){ ctx.save(); ctx.translate(x+w,0); ctx.scale(-1,1); } for(const g of layers) ctx.drawImage(g,0,v,ENDW*S,2*S,side?0:x-w,y-cam.y,w,2.05); if(side) ctx.restore(); }
+    const E=stand.ends[side], dir=side?1:-1, turn=x=>dir*(WIDEST-x/ARC)-v.t, X=t=>q(W/2+v.F*Math.tan(t)), up=party&&clock<party.till&&party.end===side&&party.ends&&party.ends[Math.floor(clock*4.4)%party.ends.length];
+    for(let x=0;x<E.wide;x+=64){ const n=Math.min(64,E.wide-x), t0=turn(x), t1=turn(x+n); if(Math.min(t0,t1)>half||Math.max(t0,t1)<-half) continue;
+      const a=Math.min(X(t0),X(t1)), b=Math.max(X(t0),X(t1)), k=v.F/ARC/Math.cos((t0+t1)/2), y=v.Y+k*NEAREST*ARC, put=(g,gx)=>{ const y0=Math.max(0,Math.floor((TOP-y)/k)), h=Math.min(g.height,Math.ceil((H-y)/k)+1)-y0; if(h>0&&x>=gx) ctx.drawImage(g,x-gx,y0,Math.min(n,g.width-x+gx),h,0,y+y0*k,b-a,h*k); };
+      ctx.save(); ctx.translate(side?b:a,0); if(side) ctx.scale(-1,1); const i=Math.floor(x/PIECE); put(E.img[i],i*PIECE); if(up) put(up,party.ex); ctx.restore(); }
   }
 }

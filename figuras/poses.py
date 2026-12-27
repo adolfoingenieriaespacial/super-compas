@@ -1,6 +1,7 @@
 """Poses for figura.c. Angles in degrees, lengths in cm. Right leg leads the run phase; the left is half a cycle later."""
 import math, subprocess, numpy as np, os
 HERE=os.path.dirname(os.path.abspath(__file__)); K=2; GW,GH,AX,AY=120*K,100*K,60*K,86*K; CELL=2.55/K
+TV=33                                                  # from the camera, in the middle of the stand, the goals are seen this many degrees to one side: what only happens there is drawn turned by that much
 
 def pose(yaw=0,lift=0,root=(0,0,-1),pel=(0,0,0),chest=(0,0,0),head=(0,0,0),L=(0,3,4,3,0,0),R=(0,3,4,3,0,0),l=(0,12,10,12),r=(0,12,10,12),flow=0,ph=0,gk=0):
     """root: pitch, roll, height (-1 = stand on the ground). pel: yaw, roll, tilt. chest: pitch, yaw, roll. head: pitch, yaw, roll.
@@ -215,8 +216,8 @@ def keeper():                                          # name: the drawings, eac
         for k,b in ((7,(36,-52*s,14)),(8,(33,-44*s,13))): l[k]=got(dive(s,k,y),spot(y,b),back=(0,0,0),span=V(s,8.5,5))
         return l
     def getup(s,y): return [got(rise(s,0,y),spot(y,(26,6*s,44)),only=0 if s>0 else 1,back=(-8,0,2),span=0),got(rise(s,1,y),spot(y,(30,0,84)),back=(-6,0,3),span=8)]
-    o["lunge"]=lunge(1,14)+lunge(-1,-14); o["dive"]=flight(1,22)+flight(-1,-22); o["rise"]=getup(1,22)+getup(-1,-22)
-    run=[(p[:26]+hug[26:34]+p[34:]) for p in (gait(0,k/8,z,JOG,1) for k,z in enumerate(cycle(JOG,8)))]; o["carry"]=[(p,tuple((d[15:18]+d[21:24])/2+np.array((-6,0,3)))) for p,d in zip(run,dry(run))]
+    o["lunge"]=lunge(1,14-TV)+lunge(-1,-14-TV); o["dive"]=flight(1,22-TV)+flight(-1,-22-TV); o["rise"]=getup(1,22-TV)+getup(-1,-22-TV)
+    run=[(p[:26]+hug[26:34]+p[34:]) for p in (gait(-TV,k/8,z,JOG,1) for k,z in enumerate(cycle(JOG,8)))]; o["carry"]=[(p,tuple((d[15:18]+d[21:24])/2+np.array((-6,0,3)))) for p,d in zip(run,dry(run))]
     o["bowl"]=turn(D3,[got(bowl(0),(-58,-26,104),only=1,back=(-6,0,0),span=0),got(bowl(1),(52,-18,15),only=1,back=(7,0,3),span=0),(bowl(2),None)])
     o["punt"]=turn(D3,[got(punt(0),(52,0,104)),(punt(1),(48,-8,58)),(punt(2),(float(foot[8])+9,float(foot[9]),float(foot[10])+9)),(punt(3),None)]); o["sad"]=[(sad(k),None) for k in (0,1)]
     o["wide"]=[(wide(k),None) for k in range(3)]; o["flunge"]=lunge(1,-90); o["fdive"]=flight(1,-90); o["frise"]=getup(1,-90); return o          # penalties: facing us, and to his right, which is the left of the screen
@@ -227,6 +228,6 @@ def fan(kind,turn=0):                                  # turn: how far he looks 
     ch,hd=dict(sit=((9,-turn*0.5,2),(6,-turn,0)),fold=((2,-turn*0.4,0),(3,-turn,2)),clap=((6,-turn*0.4,-2),(4,-turn,-3)),up=((-4,0,2),(-8,-turn,0)),fist=((-2,8,4),(-6,-turn,3)),wave=((-3,0,-2),(-5,-turn,-3)))[kind]
     return pose(-90+turn*0.2,0,(0,0,-1),(0,0,0),ch,hd,(4,4,6,4,0,0),(4,4,6,4,0,0),*A,0,40+len(kind)*20)
 FRONT=[fan("sit"),fan("sit",26),fan("fold",10),fan("clap"),fan("up"),fan("fist"),fan("wave")]
-def bench(ch,hd,l,r): return pose(0,0,(0,0,-1),(0,0,0),ch,hd,(86,7,6,84,0,0),(80,9,8,96,6,0),l,r,0,90)         # behind the goals they are seen from the side, from head to foot
+def bench(ch,hd,l,r): return pose(-TV-5,0,(0,0,-1),(0,0,0),ch,hd,(86,7,6,84,0,0),(80,9,8,96,6,0),l,r,0,90)         # behind the goals they are seen from one side, from head to foot
 SIDE=[bench((10,0,0),(4,0,0),(44,8,8,30),(40,8,8,36)),bench((4,-8,0),(2,-22,0),(30,10,62,98),(36,8,58,102)),bench((16,0,0),(-2,0,0),(66,8,30,62),(62,8,30,66)),
-      pose(0,0,(0,0,-1),(0,0,0),(-4,-8,2),(-6,-14,0),(4,4,6,4,0,0),(8,5,8,10,0,0),(160,22,0,16),(150,24,0,26),0,90)]
+      pose(-TV-5,0,(0,0,-1),(0,0,0),(-4,-8,2),(-6,-14,0),(4,4,6,4,0,0),(8,5,8,10,0,0),(160,22,0,16),(150,24,0,26),0,90)]

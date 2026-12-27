@@ -176,7 +176,7 @@ function refresh(){                       // scoreboard and button names, touche
   put(bA.lastChild,air?AIR[air.k].name:near?'Tirar':!has?'Barrer':inTheBox(p)?'Centrar':'Pase largo'); put(bB.lastChild,has?'Pasar':'Quitar');
   bA.classList.toggle('hot',near); bA.classList.toggle('now',M.chance); bA.classList.toggle('on',touch.A||!!p.air||!!early&&!early.low); bB.classList.toggle('on',touch.B||!!early&&early.low);         // it stays down until he does it
   bC.hidden=!M.next;
-  dirEl.hidden=M.phase==='sede'||UI<1&&Math.abs(ax(goalMouth(M.home.dir).y)-cam.x)<W/2-8;                      // with the camera closer it would cover the goal, and by then you see where it is
+  dirEl.hidden=M.phase==='sede'||Math.abs(see(goalMouth(M.home.dir))[0]-W/2)<W/2-8;                      // it would cover the goal, and by then you see where it is
   dirEl.className=(M.home.dir<0?'der':'izq')+(M.phase==='kickoff'||M.clock<5?' big':'');
 }
 
@@ -195,7 +195,7 @@ function fit(){
   const s=home?(tall?w/nw:Math.max(h/208,(w-340)/nw)):Math.min((w-side*2)/nw,(h-hud-below)/low);
   const nv=tall?clamp(Math.floor((h-hud-(home?menu.querySelector('.panel').offsetHeight-px('paddingBottom')-6:touchUI?236:84))/s),low,300):low;            // a long phone shows more of the pitch
   UI=near?Math.min((w-side*2)/(tall?256:320),(h-hud-below)/208)/s:1;                                             // as big as they would be with the camera in its usual place
-  if(cv.width!==nw*R||cv.height!==nv*R){ VIEW=[nw,nv]; cv.width=nw*R; cv.height=nv*R; if(M&&M.phase==='sede') openingShot(); else { zoom(1); if(M){ cam.x=camClamp(cam.x); cam.y=camClampY(ball.x); } } }
+  if(cv.width!==nw*R||cv.height!==nv*R){ VIEW=[nw,nv]; cv.width=nw*R; cv.height=nv*R; if(M&&M.phase==='sede') openingShot(); else { zoom(1); if(M) pointAt(ball); } }
   const cw=Math.floor(nw*s), ch=Math.floor(nv*s); cv.style.width=cw+'px'; cv.style.height=ch+'px'; view.style.width=cw+'px'; view.style.height=ch+'px';
   app.style.setProperty('--k',(s*UI).toFixed(3)); app.style.setProperty('--low',(hud+ch+14)+'px'); app.style.setProperty('--cw',cw+'px'); app.style.setProperty('--ch',ch+'px');
   const at=(el,x,y,d)=>{ el.style.left=x+'px'; el.style.top=y+'px'; el.style.width=el.style.height=d+'px'; };

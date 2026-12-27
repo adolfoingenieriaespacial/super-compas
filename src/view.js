@@ -1,21 +1,43 @@
-/* ---------- 14. VIEW: SIDELINE PERSPECTIVE, STADIUM & PITCH ----------
-   The camera stands on the near touchline. World y (pitch length) runs across the
-   screen, world x (pitch width) runs into it: the far side is higher and slightly
-   narrower. Everything that does not move is painted once and then only scrolled. */
-const KX=0.84, KY=0.30, TOPY=50, ZK=1, GH=46, FARK=0.88;
-const ALONG=PITCH.y1-PITCH.y0, ACROSS=PITCH.x1-PITCH.x0, LEN=ALONG*KX;
+/* ---------- 14. VIEW: THE CAMERA OF TELEVISION, STADIUM & PITCH ----------
+   The camera is up in the stand, level with the halfway line, and it never leaves its place: it turns after the play and gets closer
+   or further with its lens. So the pitch is seen straight on in the middle and at an angle near the goals, whatever is near is bigger
+   than whatever is far, and whoever has the ball always has the same size, on a phone and on a computer.
+   It is a real perspective. A place on the pitch is a (along, from the left goal line) and d (away from the camera), both in view units,
+   and what comes out is where it is on the screen and k, how big things are there: 1 where the camera is looking.
+   As the camera only turns, everything that does not move looks the same from it for ever: it is painted once and then only turned. */
+const KX=0.84, KY=0.30, TOPY=50, GH=46;                  // view units in a unit of the pitch; for penalties, seen from behind the kicker, how much its depth is worth and where the far touchline is; and how high a goal is
+const EYE={x:PITCH.x1+1028, up:392};                     // where the camera is: 44 metres behind the near touchline and 20 up, as in a match of the Premier League, measured on two pictures of one
+const ALONG=PITCH.y1-PITCH.y0, ACROSS=PITCH.x1-PITCH.x0, LEN=ALONG*KX, MID=0.56;          // MID: how far down the view is whoever the camera is looking at, if nothing else counts
 function ax(wy){ return (PITCH.y1-wy)*KX; }              // 0 at the y1 goal
-function dep(wx){ return (wx-PITCH.x0)/ACROSS; }         // 0 far, 1 near
-function kx(wx){ return FARK+(1-FARK)*dep(wx); }
-function XA(a,wx){ return (a-cam.x)*kx(wx)+W/2; }
-function SX(wy,wx){ return XA(ax(wy),wx); }
-function SY(wx){ return TOPY+(wx-PITCH.x0)*KY-cam.y; }
-function camClamp(v){ return clamp(v, W*0.5-60, LEN-W*0.5+60); }
-function camLow(){ return TOPY+(ACROSS+34)*KY+ADH+0.6-H; }
-function camClampY(wx){ return clamp((wx-PITCH.x0)*KY+TOPY-TOP-VH*0.56, -RISE, Math.max(0,camLow())); }       // up to the stand, down to the near hoardings
-function onScreen(p){ const x=SX(p.y,p.x), y=SY(p.x); return x>-14&&x<W+14&&y>TOP-4&&y<H+38; }
+function away(wx){ return (EYE.x-wx)*KX; }
+const FARX=PITCH.x0-18, NEARX=PITCH.x1+64, ENDIN=37;     // the hoardings: across, on the far side and on the near one, and how far behind the goal lines
+const DF=away(FARX), DN=away(NEARX), DE=LEN/2+ENDIN;     // the same from the camera: ahead of it, and to each side
+const aim={};                                            // where it is looking now. t: turned to one side, by how much, and its cosine and sine, c and s; F: how long the lens is; Y: where the horizon would be on the screen
+function look(){
+  if(cam.turn!==aim.t||cam.lens!==aim.F||cam.up!==aim.up||VH!==aim.h) Object.assign(aim,{t:cam.turn,c:Math.cos(cam.turn),s:Math.sin(cam.turn),F:cam.lens,up:cam.up,h:VH,Y:TOP+VH*MID-EYE.up+cam.up});
+  return aim;
+}
+function pt(a,d,z){ const v=look(), u=a-LEN/2, k=v.F/(d*v.c+u*v.s); return [W/2+(u*v.c-d*v.s)*k, v.Y+(EYE.up-(z||0))*k, k]; }
+function see(o,z){ return pt(ax(o.y),away(o.x),z); }
+function flat(k){ return k*k*EYE.up/look().F; }          // how much of a step towards us is seen, where things are this big
+function ground(x,y){ const v=look(), f=v.F*EYE.up/(y-v.Y), r=(x-W/2)*f/v.F; return [LEN/2+f*v.s+r*v.c, f*v.c-r*v.s]; }           // and the other way round: which place of the pitch is there
+function edge(x){ const v=look(), u=x-W/2; return v.Y+EYE.up*Math.max((v.F*v.c-u*v.s)/DF, Math.abs(v.F*v.s+u*v.c)/DE); }           // where the ground ends in a column of the screen, at the hoardings
+function corners(){ return [[0,Math.max(TOP,edge(0))],[W,Math.max(TOP,edge(W))],[W,H],[0,H]].map(([x,y])=>ground(x,y)); }             // the stretch of ground that is on the screen
+/* From up there nobody is seen quite as from the touchline: the further along the pitch he is, the more to one side. It depends on where he is, never on where the camera is looking */
+const bearing=o=>Math.atan2(ax(o.y)-LEN/2,away(o.x));    // by how much
+function asSeen(o,x,y){ const t=bearing(o), c=Math.cos(t), n=Math.sin(t); return [x*n-y*c, x*c+y*n]; }          // a step on the pitch, as he is seen taking it: so much to the right and so much towards you
+function onPitch(o,right,near){ const t=bearing(o), c=Math.cos(t), n=Math.sin(t); return {x:right*n+near*c, y:near*n-right*c}; }          // and the other way round
+/* How the camera has to be to have somebody in the picture: turned towards him, or towards turn, with the lens that makes him as big as always, and as high as up says. It shows
+   a little of what there is past the goals, a stretch of the stand, and nothing on this side of the near hoardings, but for the corners */
+const RISE=104;                                          // how much of the view there can be over the far touchline
+function framing(o, turn, up, post){                      // post: a goalpost that should fit too
+  const l=bearing(o), d=away(o.x), g=Math.atan2(LEN/2,d), most=Math.max(0,g-(W/2-60)*Math.cos(g)/d,post?Math.abs(bearing(post))-(W/2-12)*Math.cos(l)/d:0), t=clamp(turn===undefined?l:turn,-most,most), F=d/Math.cos(l)*Math.cos(l-t);
+  return {turn:t, lens:F, up:level(t,F,up||0)};
+}
+function level(t,F,up){ const Y=TOP+VH*MID-EYE.up, D=F*Math.cos(t); return Math.min(Math.max(up,H-EYE.up*D/DN-Y),TOP+RISE-EYE.up*D/away(PITCH.x0)-Y,TOP-(NEAREST+0.001)*F/Math.cos(Math.atan(W/2/F))-Y); }
+function pointAt(o){ Object.assign(cam,framing(o)); }
+function onScreen(p){ const [x,y,k]=see(p); return k>0&&x>-14&&x<W+14&&y>TOP-4&&y<H+38; }
 function hash(i,j){ const n=Math.sin(i*12.9898+j*78.233)*43758.5453; return n-Math.floor(n); }
-function pt(a,wx){ return [XA(a,wx), SY(wx)]; }
 function mk(w,h){ const c=document.createElement('canvas'); c.width=Math.ceil(w); c.height=Math.ceil(h); return c; }
 function path(pts,close){ ctx.beginPath(); pts.forEach((p,i)=> i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); if(close) ctx.closePath(); }
 function quad(pts, fill, stroke, lw){
@@ -41,43 +63,50 @@ function paintBoards(){
   ADS.forEach((d,i)=>{ c.fillStyle=d[1]; c.fillRect(i*ADW,0,ADW,ADH); c.fillStyle=d[2]; c.fillText(d[0],i*ADW+ADW/2,ADH*0.54);
     c.fillStyle='rgba(0,0,0,.28)'; c.fillRect(i*ADW,ADH-1.2,ADW,1.2); c.fillRect((i+1)*ADW-0.8,0,0.8,ADH); });
 }
-function drawBoards(y,wx){                                // along a line of the pitch, from one corner to the other. They are fixed to the ground, so they never slide over it
-  if(!boards) paintBoards(); const w=ADS.length*ADW, x=W/2-cam.x*kx(wx), a=Math.max(0,q(XA(-ENDIN-2,wx))), b=Math.min(W,q(XA(LEN+ENDIN+2,wx))); if(b<=a) return;
-  ctx.save(); ctx.beginPath(); ctx.rect(a,q(y),b-a,ADH); ctx.clip(); for(let p=x-Math.ceil(x/w)*w; p<b; p+=w) if(p+w>a) ctx.drawImage(boards,q(p),q(y),w,ADH); ctx.restore();
+function wall(a0,d0,a1,d1){                               // hoardings on the ground from one place to another, the left one first. In short pieces, because each is seen at its own size
+  if(!boards) paintBoards(); const l=Math.hypot(a1-a0,d1-d0), n=Math.ceil(l/ADW*2), w=l/n; let p=pt(a0,d0);
+  for(let i=1;i<=n;i++){ const e=pt(lerp(a0,a1,i/n),lerp(d0,d1,i/n)); if(p[2]>0&&e[2]>0&&e[0]>0&&p[0]<W&&Math.min(p[1],e[1])-ADH*2<H){ const k=(p[2]+e[2])/2, u=(i-1)%(ADS.length*2)*ADW/2;
+      ctx.save(); ctx.transform((e[0]-p[0])/w,(e[1]-p[1])/w,0,k,p[0],p[1]); ctx.drawImage(boards,u*R,0,ADW/2*R,ADH*R,0,-ADH,w+0.6,ADH); ctx.restore(); } p=e; }
 }
 
-/* --- goals: 124 wide and 46 high, so a player reaches three quarters of the bar --- */
-function drawGoal(gy, inward){
-  const aL=ax(gy), aB=ax(gy-inward*GOAL.depth), F=GOAL.x0, N=GOAL.x1;
-  const fb=pt(aL,F), nb=pt(aL,N), Fb=pt(aB,F), Nb=pt(aB,N);
-  if(Math.min(fb[0],Fb[0],nb[0],Nb[0])>W+10 || Math.max(fb[0],Fb[0],nb[0],Nb[0])<-10) return;
-  const up=(p,k)=>[p[0],p[1]-GH*k], mid=(p,r,t)=>[lerp(p[0],r[0],t),lerp(p[1],r[1],t)];
-  const ft=up(fb,1), nt=up(nb,1), Ft=up(Fb,0.86), Nt=up(Nb,0.86);
+/* --- goals: 124 wide and 46 high, so a player reaches three quarters of the bar. The post that is nearer to us and the net beside it go in front of whoever is inside --- */
+function drawGoal(gy, inward, front){
+  const [g,b]=[0,GOAL.depth].map(v=>ax(gy-inward*v)), F=away(GOAL.x0), N=away(GOAL.x1), [fb,nb,ft,nt]=[[F,0],[N,0],[F,GH],[N,GH]].map(([d,z])=>pt(g,d,z)), [Fb,Nb,Ft,Nt]=[[F,0],[N,0],[F,GH*0.86],[N,GH*0.86]].map(([d,z])=>pt(b,d,z)), X=[fb,nb,Fb,Nb].map(p=>p[0]), k=nb[2];
+  if(!(k>0)||Math.min(...X)>W+10||Math.max(...X)<-10) return;
+  const mid=(p,r,t)=>[lerp(p[0],r[0],t),lerp(p[1],r[1],t)], line=(a,b)=>{ ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }, net=()=>{ ctx.strokeStyle='rgba(255,255,255,.40)'; ctx.lineWidth=0.28*k; ctx.stroke(); };
+  const bar=(pts,d)=>{ ctx.lineCap='round'; chain(pts,'#0d1a3a',3*k); chain(pts,'#ffffff',2*k); ctx.lineCap='butt'; const s=0.62*k; for(let i=1;i<pts.length;i++) chain([pts[i-1],pts[i]].map(p=>[p[0]+s,p[1]+(p[1]<fb[1]-GH*k*0.4||p[1]<nb[1]-GH*k*0.6?s:0)]),'#b9c3d2',0.6*k); };          // round: one side in the shade
+  if(front){ ctx.beginPath(); for(let i=1;i<=9;i++){ const t=i/10; line(mid(nt,nb,t),mid(Nt,Nb,t)); } for(let i=0;i<=5;i++) line(mid(nt,Nt,i/5),mid(nb,Nb,i/5)); net(); bar([nb,nt]); return; }
   quad([fb,nb,Nb,Fb],'rgba(8,26,16,.35)');
   quad([Ft,Nt,Nb,Fb],'rgba(12,30,60,.30)');
   ctx.beginPath();                                                  // net
-  const line=(a,b)=>{ ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); };
   for(let i=0;i<=24;i++){ const t=i/24; line(mid(ft,nt,t),mid(Ft,Nt,t)); line(mid(Ft,Nt,t),mid(Fb,Nb,t)); }
   for(let i=1;i<=9;i++){ const t=i/10; line(mid(Ft,Fb,t),mid(Nt,Nb,t)); line(mid(ft,fb,t),mid(Ft,Fb,t)); line(mid(ft,Ft,t),mid(nt,Nt,t)); }
-  ctx.strokeStyle='rgba(255,255,255,.40)'; ctx.lineWidth=0.28; ctx.stroke();
-  chain([Fb,Ft,Nt,Nb],'#cfd8e6',0.8);
-  ctx.lineCap='round'; chain([fb,ft,nt,nb],'#0d1a3a',3); chain([fb,ft,nt,nb],'#ffffff',2); ctx.lineCap='butt'; const s=0.62; chain([[fb[0]+s,fb[1]],[ft[0]+s,ft[1]+s]],'#b9c3d2',0.6); chain([[nb[0]+s,nb[1]],[nt[0]+s,nt[1]+s]],'#b9c3d2',0.6); chain([[ft[0]+s,ft[1]+s],[nt[0]+s,nt[1]+s]],'#b9c3d2',0.6);          // round: one side in the shade
+  for(let i=1;i<=5;i++) line(mid(ft,Ft,i/5),mid(fb,Fb,i/5));
+  net(); chain([Fb,Ft,Nt,Nb],'#cfd8e6',0.8*k); bar([fb,ft,nt]);
 }
 function drawFlag(wy,wx){
-  const x=q(SX(wy,wx)), y=q(SY(wx));
-  ctx.fillStyle='#ffffff'; ctx.fillRect(x,y-15,0.75,15); ctx.fillStyle='#aeb8c6'; ctx.fillRect(x+0.5,y-15,0.25,15);
-  for(let i=0;i<28;i++){ const a=i*0.3-clock*5, d=q(Math.sin(a)*0.5*Math.min(1,i/9)); ctx.fillStyle=Math.cos(a)>0.35?'#ffdb6b':Math.cos(a)<-0.45?'#dba514':'#ffc72c'; ctx.fillRect(x+0.75+i*0.25,y-15+d,0.25,4.5); }          // it waves
+  const [x,y,k]=pt(ax(wy),away(wx)); if(!(k>0)||x<-20||x>W+20||y>H+20) return; ctx.save(); ctx.translate(x,y); ctx.scale(k,k);
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,-15,0.75,15); ctx.fillStyle='#aeb8c6'; ctx.fillRect(0.5,-15,0.25,15);
+  for(let i=0;i<28;i++){ const a=i*0.3-clock*5, d=q(Math.sin(a)*0.5*Math.min(1,i/9)); ctx.fillStyle=Math.cos(a)>0.35?'#ffdb6b':Math.cos(a)<-0.45?'#dba514':'#ffc72c'; ctx.fillRect(0.75+i*0.25,-15+d,0.3,4.5); }          // it waves
+  ctx.restore();
 }
-/* The grass: patches, blades and here and there a tuft. A sheet as deep as the pitch is painted once and copied in lanes, each going at the pace the pitch has at
-   that depth: the ground goes by under whoever runs, and nothing slides over it. */
-const LANE=4, SWARD=400, FARX=PITCH.x0-18, NEARX=PITCH.x1+34;          // how deep a lane is and how long the sheet, in units; and where the green begins and ends
-let blades=null, sward=null;
+/* The grass: blades and here and there a tuft. It is a sheet in lanes, and each lane is a ring around the camera, so that when it turns the ring just goes round and
+   nothing slides over the ground. Every ring is a little wider than the one before it: the blades are upright, and as big as whoever stands on them. The patches, lighter and darker, lie on the ground, so they are
+   painted once as they are seen from up there, by angles, small, and stretched over the blades. */
+const LANE=4, LANES=88, SWARD=400, RIM=1900;              // how deep a lane is, how many there are and how long the sheet is, next to whoever has the ball; and how far away the first ring is
+const TONES={res:560, side:0.86, from:0.2, to:0.53};       // their painting: cells in a radian, how far it goes to each side, and from how far below the horizon to how far
+let blades=null, sward=null, tones=null;
+function paintTones(){
+  const {res,side,from,to}=TONES, w=Math.round(side*2*res), h=Math.round((to-from)*res), g=(tones=mk(w,h)).getContext('2d'), im=g.createImageData(w,h), px=new Uint32Array(im.data.buffer);
+  for(let y=0;y<h;y++){ const l=EYE.up/(from+(y+0.5)/res); for(let x=0;x<w;x++){ const t=(x+0.5)/res-side, a=l*Math.sin(t)+3000, d=l*Math.cos(t), v=(noise(a/70,d/95)-0.5)*0.4+(noise(a/27+9,d/40+5)-0.5)*0.22, c=v<0?[4,60,18]:[200,240,140]; px[y*w+x]=(byte(Math.abs(v)*255)<<24|c[2]<<16|c[1]<<8|c[0])>>>0; } }
+  g.putImageData(im,0,0);
+}
 function growGrass(){                                    // how much lighter or darker than plain green each cell is: the same for every ground
-  const w=SWARD*S, h=Math.ceil((NEARX-FARX)*KY/LANE)*LANE*S, lane=LANE*S, v=new Int16Array(w*h), sw=w>>3, sh=(h>>3)+2, soft=new Float32Array(sw*sh); let seed=7; const any=()=>(seed=Math.imul(seed,1103515245)+12345&0x7fffffff)/0x7fffffff, ease=t=>t*t*(3-2*t);
-  for(const [nx,ny,much] of [[9,7,75],[22,24,48],[60,80,27]]){ const g=Float32Array.from({length:nx*(ny+2)},()=>(any()-0.5)*much); for(let y=0,i=0;y<sh;y++) for(let x=0;x<sw;x++,i++){ const X=x*nx/sw, Y=y*ny/sh, c=X|0, d=(c+1)%nx, p=(Y|0)*nx, a=ease(X-c), b=ease(Y%1); soft[i]+=lerp(lerp(g[p+c],g[p+d],a),lerp(g[p+nx+c],g[p+nx+d],a),b); } }       // the patches, eight cells at a time
+  const w=SWARD*S, h=LANES*LANE*S, lane=LANE*S, v=new Int16Array(w*h), sw=w>>3, sh=(h>>3)+2, soft=new Float32Array(sw*sh); let seed=7; const any=()=>(seed=Math.imul(seed,1103515245)+12345&0x7fffffff)/0x7fffffff, ease=t=>t*t*(3-2*t);
+  for(const [nx,ny,much] of [[60,94,27]]){ const g=Float32Array.from({length:nx*(ny+2)},()=>(any()-0.5)*much); for(let y=0,i=0;y<sh;y++) for(let x=0;x<sw;x++,i++){ const X=x*nx/sw, Y=y*ny/sh, c=X|0, d=(c+1)%nx, p=(Y|0)*nx, a=ease(X-c), b=ease(Y%1); soft[i]+=lerp(lerp(g[p+c],g[p+d],a),lerp(g[p+nx+c],g[p+nx+d],a),b); } }       // the finest patches, eight cells at a time
   for(let y=0,i=0;y<h;y++){ const p=(y>>3)*sw, b=(y&7)/8; for(let c=0;c<sw;c++){ const d=(c+1)%sw, l=soft[p+c]+(soft[p+sw+c]-soft[p+c])*b, r=soft[p+d]+(soft[p+sw+d]-soft[p+d])*b, k=(r-l)/8; for(let x=0;x<8;x++) v[i++]=l+k*x; } }
   for(let n=0;n<w*h/26;n++){ const x=any()*w|0, tall=2+(any()*3|0), y=(any()*h/lane|0)*lane+tall+(any()*(lane-tall)|0), lit=any()<0.5, a=(lit?46:58)*(0.45+any()*0.75), lean=any()<0.3?1:0; for(let k=0;k<tall;k++) v[(y-k)*w+(x+(k>1?lean:0))%w]+=lit?a*(0.55+k*0.25):-a*(1.1-k*0.2); }
-  for(let n=0;n<620;n++){ const x=any()*w|0, y=(any()*h/lane|0)*lane+8+(any()*(lane-9)|0), lit=n%3===0; for(let b=0;b<6;b++){ const lean=(b-2.5)*0.42+(any()-0.5)*0.4, tall=4+any()*4*(1-Math.abs(b-2.5)*0.22); for(let j=0;j<tall;j++) v[(y-j)*w+(x+b+Math.round(lean*j*j/9)+w)%w]=lit?50+j*13:-(100-j*11); } }
+  for(let n=0;n<730;n++){ const x=any()*w|0, y=(any()*h/lane|0)*lane+8+(any()*(lane-9)|0), lit=n%3===0; for(let b=0;b<6;b++){ const lean=(b-2.5)*0.42+(any()-0.5)*0.4, tall=4+any()*4*(1-Math.abs(b-2.5)*0.22); for(let j=0;j<tall;j++) v[(y-j)*w+(x+b+Math.round(lean*j*j/9)+w)%w]=lit?50+j*13:-(100-j*11); } }
   return {w,h,v};
 }
 function lawn(){                                         // the sheet, in the green of this ground
@@ -85,36 +114,42 @@ function lawn(){                                         // the sheet, in the gr
   const {w,h,v}=blades, c=hex2rgb(green), ink=Uint32Array.from({length:512},(_,i)=>{ const t=clamp((i-256)*k/255,-1,1); return packed(mix(c,t<0?[4,60,18]:[200,240,140],Math.abs(t)),1); });
   if(!sward) sward=mk(w,h); const g=sward.getContext('2d'), im=g.createImageData(w,h), px=new Uint32Array(im.data.buffer); for(let i=0;i<px.length;i++) px[i]=ink[Math.max(0,Math.min(511,v[i]+256))]; g.putImageData(im,0,0); sward.key=key; return sward;
 }
-function drawSward(){                                    // lane by lane: the grass, and over it the bands that the mower left darker
-  const s=lawn(), y0=SY(FARX), rows=s.height/S/LANE, from=Math.max(0,Math.floor((TOP-y0)/LANE)), to=Math.min(rows,Math.ceil((H-y0)/LANE)), at=j=>FARX+(j+0.5)*LANE/KY;
-  for(let j=from;j<to;j++){ const x0=q(XA(0,at(j))); for(let x=x0-Math.ceil(x0/SWARD)*SWARD;x<W;x+=SWARD) if(x>-SWARD) ctx.drawImage(s,0,j*LANE*S,SWARD*S,LANE*S,x,q(y0+j*LANE),SWARD,LANE); }
-  ctx.fillStyle=mown(); for(let j=from;j<to;j++) for(let i=Math.floor((cam.x-W)/62/2)*2+1;(i-1)*62<cam.x+W;i+=2){ const a=Math.max(0,q(XA(i*62,at(j)))), b=Math.min(W,q(XA(i*62+62,at(j)))); if(b>a) ctx.fillRect(a,q(y0+j*LANE),b-a,LANE); }
+function drawSward(){                                    // ring by ring
+  const s=lawn(), v=look(), c=LANE/EYE.up, y=i=>v.Y+v.F*EYE.up/RIM*Math.exp(i*c), x=W/2-v.F*v.t, top=Math.max(TOP,Math.min(edge(0),edge(W),...[-1,1].map(i=>edge(clamp(pt(LEN/2+i*DE,DF)[0],0,W))))); let i=Math.max(0,Math.floor(Math.log((top-v.Y)*RIM/v.F/EYE.up)/c));
+  for(let y0=q(y(i));y0<H;i++){ const y1=q(y(i+1)), w=SWARD*v.F/RIM*Math.exp((i+0.5)*c); for(let n=Math.floor(-x/w);x+n*w<W;n++){ const x0=q(x+n*w); ctx.drawImage(s,0,i%LANES*LANE*S,SWARD*S,LANE*S,x0,y0,q(x+n*w+w)-x0,y1-y0); } y0=y1; }
+  if(!tones) paintTones(); const {res,side,from,to}=TONES; ctx.globalAlpha=M.ground.cesped==='sintetico'?0.7:1; ctx.drawImage(tones,x-side*v.F,v.Y+from*v.F,side*2*v.F,(to-from)*v.F); ctx.globalAlpha=1;
 }
 const TURF={ seca:['#37a24c','#2e9143'], lluvia:['#2b8544','#247539'], 'sintética':['#2a9a72','#238763'], mojada:['#21805f','#1b7053'] };
 const turf=()=>TURF[M.weather==='lluvia'&&M.ground.cesped==='sintetico'?'mojada':M.weather];
 const mown=()=>{ const [a,b]=turf().map(hex2rgb), c=a.map((v,i)=>Math.max(0,Math.round((b[i]-v*0.8)/0.2))); return `rgba(${c.join()},.2)`; };          // what turns the light green into the dark one, with the blades still to be seen
+const WHITE='rgba(244,249,244,.93)', BAND=62;               // the lines are paint on the blades: some green shows through
+const THIN=1.8, WIDE=2.6;                                // the ones that go away from us, and the ones that go across, which are seen much narrower
+function stripe(a0,d0,a1,d1,w){                          // a line of the pitch, as wide as it is on the ground. What is behind the camera is left out
+  const v=look(), f=(a,d)=>(a-LEN/2)*v.s+d*v.c-v.F*0.3, p=f(a0,d0), r=f(a1,d1); if(p<=0&&r<=0) return; if(p<0){ a0=lerp(a0,a1,p/(p-r)); d0=lerp(d0,d1,p/(p-r)); } else if(r<0){ a1=lerp(a1,a0,r/(r-p)); d1=lerp(d1,d0,r/(r-p)); }
+  const l=Math.hypot(a1-a0,d1-d0), x=(d1-d0)/l*w/2, y=(a1-a0)/l*w/2; quad([pt(a0-x,d0+y),pt(a0+x,d0-y),pt(a1+x,d1-y),pt(a1-x,d1+y)],WHITE);
+}
+function arc(a,wx,r,from,to){                            // and a round one: from the side of the right goal, towards us
+  const o=[], n=Math.ceil(Math.abs(to-from)*r/6), at=(k,side)=>{ const t=lerp(from,to,k/n), l=r+side*lerp(THIN,WIDE,Math.abs(Math.sin(t)))/2/KX; return pt(a+Math.cos(t)*l*KX,away(wx+Math.sin(t)*l)); }; for(let i=0;i<=n;i++) o.push(at(i,1)); for(let i=n;i>=0;i--) o.push(at(i,-1)); if(o.every(p=>p[2]>0)&&o.some(p=>p[0]>-9&&p[0]<W+9)) quad(o,WHITE);
+}
 function drawPitch(){
-  drawStand(cam.y,cam.x);
-  const xB=NEARX, white='rgba(244,249,244,.93)';           // the lines are paint on the blades: some green shows through
-  drawSward(); const aMid=ax(CY);
-  quad([pt(0,PITCH.x0),pt(LEN,PITCH.x0),pt(LEN,PITCH.x1),pt(0,PITCH.x1)],null,white,1);
-  chain([pt(aMid,PITCH.x0),pt(aMid,PITCH.x1)],white,1);
-  const arc=(wy,wx,s,r,from,to)=>{ const o=[], n=Math.ceil(Math.abs(to-from)*r/9); for(let i=0;i<=n;i++){ const th=from+(to-from)*i/n; o.push(pt(ax(wy+Math.cos(th)*s*r),wx+Math.sin(th)*r)); } return o; };
-  chain(arc(CY,CX,1,BOX.arc,0,Math.PI*2),white,1);
-  const spot=(wy)=>{ const p=pt(ax(wy),CX); ctx.fillStyle=white; ctx.fillRect(q(p[0]-1),q(p[1]-0.7),2.4,1.5); };
-  spot(CY);
+  drawFar(); drawSward(); const c=corners(), [from,to]=[Math.min(...c.map(p=>p[0])),Math.max(...c.map(p=>p[0]))], D0=away(PITCH.x0), D1=away(PITCH.x1);
+  ctx.fillStyle=mown(); for(let i=Math.floor((from/BAND+1)/2)*2-1;i*BAND<to;i+=2) if((i+1)*BAND>from) quad([pt(i*BAND,DF),pt(i*BAND+BAND,DF),pt(i*BAND+BAND,DN),pt(i*BAND,DN)],mown());          // the bands that the mower left darker
+  stripe(0,D0,LEN,D0,WIDE); stripe(0,D1,LEN,D1,WIDE); stripe(LEN/2,D1,LEN/2,D0,THIN); arc(LEN/2,CX,BOX.arc,0,Math.PI*2);
+  const spot=a=>{ const [x,y,k]=pt(a,away(CX)); ctx.fillStyle=WHITE; ctx.beginPath(); ctx.ellipse(x,y,1.5*k,0.7*k,0,0,Math.PI*2); ctx.fill(); }; spot(LEN/2);
   const bite=Math.acos((BOX.deep-BOX.spot)/BOX.arc);
   for(const s of [1,-1]){
-    const gy=s>0?PITCH.y0:PITCH.y1, aG=ax(gy), box=(d,w)=>quad([pt(aG,CX-w),pt(ax(gy+d*s),CX-w),pt(ax(gy+d*s),CX+w),pt(aG,CX+w)],null,white,1);
-    if(Math.abs(aG-cam.x)>W+BOX.deep) continue;
-    box(BOX.deep,BOX.half); box(BOX.small,BOX.smallHalf); spot(gy+BOX.spot*s);
-    chain(arc(gy+BOX.spot*s,CX,s,BOX.arc,-bite,bite),white,1);      // the arc outside the box
-    chain(arc(gy,PITCH.x0,s,16,0,Math.PI/2),white,1); chain(arc(gy,PITCH.x1,s,16,0,-Math.PI/2),white,1);
+    const g=s>0?0:LEN, at=v=>g+s*v*KX, box=(d,h)=>{ const F=away(CX-h), N=away(CX+h); stripe(g,F,at(d),F,WIDE); stripe(at(d),N,at(d),F,THIN); stripe(g,N,at(d),N,WIDE); }, turn=s>0?0:Math.PI;
+    stripe(g,D1,g,D0,THIN); if(at(BOX.deep+60)<from&&s>0||at(BOX.deep+60)>to&&s<0) continue;
+    box(BOX.deep,BOX.half); box(BOX.small,BOX.smallHalf); spot(at(BOX.spot));
+    arc(at(BOX.spot),CX,BOX.arc,turn-bite,turn+bite);           // the arc outside the box
+    arc(g,PITCH.x0,16,s>0?0:Math.PI/2,s>0?Math.PI/2:Math.PI); arc(g,PITCH.x1,16,s>0?-Math.PI/2:Math.PI,s>0?0:Math.PI*1.5);
   }
-  ctx.fillStyle='rgba(0,0,0,.20)'; ctx.fillRect(0,SY(FARX),W,2);
-  drawEnds(); drawFlag(PITCH.y0,PITCH.x0); drawFlag(PITCH.y1,PITCH.x0);
-  drawGoal(PITCH.y0,1); drawGoal(PITCH.y1,-1);
-  drawBoards(SY(xB)+0.6,xB);
+  drawApron(); drawStand(); wall(-ENDIN,DF,LEN+ENDIN,DF); wall(-ENDIN,DN,-ENDIN,DF); wall(LEN+ENDIN,DF,LEN+ENDIN,DN);
+  drawFlag(PITCH.y0,PITCH.x0); drawFlag(PITCH.y1,PITCH.x0); drawGoal(PITCH.y0,1); drawGoal(PITCH.y1,-1);
+}
+function drawApron(){                                    // on our side of the near hoardings: the shade of the stand where the camera is
+  const v=look(), y=x=>v.Y+EYE.up*(v.F*v.c-(x-W/2)*v.s)/DN; if(y(0)>H&&y(W)>H) return;
+  path([[0,y(0)],[W,y(W)],[W,Math.max(H,y(W))+9],[0,Math.max(H,y(0))+9]],true); ctx.fillStyle='rgba(6,26,24,.42)'; ctx.fill();
 }
 
 /* ---------- 15. PLAYERS ----------
@@ -180,20 +215,21 @@ function limbs(img, f, flip, s, ex, ey, draw, n){        // hands over the drawi
   if(cut<r.h) draw(()=>ctx.drawImage(img,0,cut/n,r.w,(r.h-cut)/n,x,(r.y+cut)*s,r.w*s,(r.h-cut)*s),ex,ey);
 }
 function stamp(img, f, x, y, flip, scale, ex, ey){       // drawn from the point on the grass under the hips
-  limbs(img,f,flip,CELL*(scale||1),ex||0,ey||0,(part,a,b)=>{ ctx.save(); ctx.transform(1,0,a/HIP,1+b/HIP,q(x)+a,q(y)+b); part(); ctx.restore(); },1);
+  const h=HIP*(scale||1); limbs(img,f,flip,CELL*(scale||1),ex||0,ey||0,(part,a,b)=>{ ctx.save(); ctx.transform(1,0,a/h,1+b/h,x+a,y+b); part(); ctx.restore(); },1);
 }
 const CAST=new Map();                                    // every shadow is kept: they are the same for everybody
-function cast(f, x, y, flip, lift, scale, ex, ey){       // the shadow on the grass: the same outline laid down, away from the sun
+const SUN=[-0.5,0.26];                                   // where a shadow falls for each unit of height: to the left and up the screen, less than nothing being to the right
+function cast(f, x, y, flip, lift, scale, ex, ey, sun){  // the shadow on the grass: the same outline laid down, away from the sun
   const key=flip?-1-f:f, r=FR[f]; let c=CAST.get(key);
   if(!c){ const {A}=drawing(f), w=r.w, h=Math.ceil(r.h/4); c=mk(w,h); const g=c.getContext('2d'), im=g.createImageData(w,h), px=new Uint32Array(im.data.buffer), dark=(96<<24|0x101804)>>>0;       // lying down it is a quarter as tall, so one row in four will do
     for(let y=0;y<h;y++) for(let x=0,i=Math.min(r.h-1,y*4+2)*w,o=y*w+(flip?w-1:0),d=flip?-1:1;x<w;x++,i++,o+=d) if(A[i]) px[o]=dark; g.putImageData(im,0,0); CAST.set(key,c); }
-  const up=lift||0;
-  limbs(c,f,flip,CELL*(scale||1),ex||0,ey||0,(part,a,b)=>{ ctx.save(); if(M.weather==='lluvia') ctx.globalAlpha=0.4; ctx.transform(1,0,a/HIP-0.5,b/HIP+0.26,x+up*0.5+a,y-up*0.26+b); part(); ctx.restore(); },4);
+  const up=lift||0, h=HIP*(scale||1), [u,v]=sun||SUN;
+  limbs(c,f,flip,CELL*(scale||1),ex||0,ey||0,(part,a,b)=>{ ctx.save(); if(M.weather==='lluvia') ctx.globalAlpha=0.4; ctx.transform(1,0,a/h+u,b/h+v,x-up*u+a,y-up*v+b); part(); ctx.restore(); },4);
 }
 /* which way a body faces on the screen, in eighths of a turn: 0 right, 2 towards you, 4 left, -2 away */
 const FACING={'0':[0,0],'1':[1,0],'2':[2,0],'3':[1,1],'4':[0,1],'-4':[0,1],'-3':[3,1],'-2':[4,0],'-1':[3,0]};
 function facing(p, dx, dy, margin){                       // turns only when the change is clear, so that nobody flickers between two views
-  const a=Math.atan2(dx,-dy)*4/Math.PI, d=p.look===undefined?9:Math.abs(((a-p.look+12)%8+8)%8-4); if(d>margin) p.look=Math.round(a); return FACING[p.look]||FACING[0];
+  const a=(Math.atan2(dx,-dy)-bearing(p))*4/Math.PI, d=p.look===undefined?9:Math.abs(((a-p.look+12)%8+8)%8-4); if(d>margin) p.look=Math.round(a); return FACING[p.look]||FACING[0];
 }
 const BEATS={over:[-0.17,-0.05,0.1,0.22], nod:[-0.04,0.08], fly:[-0.12,0.05,0.2], volley:[-0.05,0.04,0.14]};        // when each drawing of a finish in the air gives way to the next: 0 is when he hits it
 function poseOf(p){                                       // the frame a player is in, whether it is mirrored, and how high he is off the ground
@@ -222,11 +258,11 @@ function keeperPose(p, a, won){
 }
 function shadow(x,y,w){ ctx.fillStyle='rgba(4,24,16,.36)'; ctx.beginPath(); ctx.ellipse(x,y,w/2,w*0.19,0,0,Math.PI*2); ctx.fill(); }
 /* --- who you are, and who a pass would reach --- */
-function ring(x,y,c,r){ r=r||11; ctx.strokeStyle=c; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(x,y,r,r*0.4,0,0,Math.PI*2); ctx.stroke(); }
+function ring(x,y,k,c,r){ r=(r||11)*k; ctx.strokeStyle=c; ctx.lineWidth=1.6*k; ctx.beginPath(); ctx.ellipse(x,y,r,r*0.38,0,0,Math.PI*2); ctx.stroke(); }
 /* a team-mate out of sight: where the way to him leaves the view, and whether he is free */
 function offMark(o){
   if(onScreen(o)) return null;
-  const p=M.control, e=13*UI, x0=clamp(SX(p.y,p.x),e,W-e), y0=clamp(SY(p.x)-10,TOP+e,H-e), dx=SX(o.y,o.x)-x0, dy=SY(o.x)-10-y0, map=radar();
+  const p=M.control, e=13*UI, [px,py]=see(p), [ox,oy,k0]=see(o), x0=clamp(px,e,W-e), y0=clamp(py-10,TOP+e,H-e), far=k0>0?1:-1, dx=(ox-x0)*far, dy=(oy-10-y0)*far, map=radar();
   const k=Math.min(1,dx?((dx>0?W-e:e)-x0)/dx:1,dy?((dy>0?H-e:TOP+e)-y0)/dy:1), x=x0+dx*k, sign=TOP+VH*0.6+11*UI; let y=y0+dy*k;
   if(x<map.x+map.w+e) y=Math.max(y,TOP+map.y+map.h+e);                                       // not on the map
   if((x>W/2)===(M.home.dir<0) && Math.abs(y-sign)<21*UI) y=sign+(y<sign?-21:21)*UI;         // nor on the sign that says which way you attack (#dir)
@@ -239,26 +275,25 @@ function star(x,y,r){                                      // the best player of
 }
 function drawMarks(){
   const p=M.control; if(!p || M.demo || M.phase==='goal' || M.phase==='sede') return;
-  for(const s of [M.home,M.away]){ const o=s.list[1+ACE], y=SY(o.x)-34-5*UI; if(o!==p&&onScreen(o)&&y>TOP+4) star(SX(o.y,o.x),y,4.2*UI); }
-  if(M.next && M.phase==='play'){ if(onScreen(M.next)) ring(SX(M.next.y,M.next.x),SY(M.next.x),'#8fd3ff'); }                                    // whom the third button would give you
-  if(M.flash>0) ring(SX(p.y,p.x),SY(p.x),'#ffffff',11+M.flash*52);
+  for(const s of [M.home,M.away]){ const o=s.list[1+ACE], [x,y0,k]=see(o), y=y0-34*k-5*UI; if(o!==p&&onScreen(o)&&y>TOP+4) star(x,y,4.2*UI); }
+  if(M.next && M.phase==='play'){ if(onScreen(M.next)) ring(...see(M.next),'#8fd3ff'); }                                    // whom the third button would give you
+  const [px,py,pk]=see(p); if(M.flash>0) ring(px,py,pk,'#ffffff',11+M.flash*52);
   if((ball.owner===p||coming(p)||p.act) && inShootRange(p) && M.phase==='play'){                                     // the corner a shot would go to
-    const g=goalMouth(p.dir), a=pointing(), keeper=other(p.side).gk, side=a&&Math.abs(a.x)>0.4?Math.sign(a.x):keeper.x>g.x?-1:1, wx=g.x+side*57, x=SX(g.y+p.dir*-8,wx), y=SY(wx)-GH*0.42, r=5.2+Math.sin(clock*9)*0.7;
+    const g=goalMouth(p.dir), a=pointing(), keeper=other(p.side).gk, side=a&&Math.abs(a.x)>0.4?Math.sign(a.x):keeper.x>g.x?-1:1, [x,y]=see({x:g.x+side*57,y:g.y+p.dir*-8},GH*0.42), r=5.2+Math.sin(clock*9)*0.7;
     if(x>-8&&x<W+8) sign(x,y,()=>sight(r,'#ffc72c'));
   }
   if(p.act) return;                                       // nothing over him while he does it
   ctx.font='700 9px Compas,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  sign(clamp(SX(p.y,p.x),12*UI,W-12*UI),Math.max(TOP+13*UI,SY(p.x)-34-5*UI)+Math.sin(clock*6)*1.2*UI,()=>{
+  sign(clamp(px,12*UI,W-12*UI),Math.max(TOP+13*UI,py-34*pk-5*UI)+Math.sin(clock*6)*1.2*UI,()=>{
     ctx.fillStyle='#12307c'; path([[-10,-11],[10,-11],[10,0],[4.5,0],[0,5],[-4.5,0],[-10,0]],true); ctx.fill();
     ctx.fillStyle='#ffc72c'; path([[-9,-10],[9,-10],[9,-1],[4,-1],[0,3.4],[-4,-1],[-9,-1]],true); ctx.fill();
     ctx.fillStyle='#12307c'; ctx.fillText('VOS',0,-5); if(p.ace) star(10,-10,4.4); });
   const mate=ball.owner===p||coming(p)&&!p.air?M.mate:null; if(!mate||mate===p) return;
-  const mx=SX(mate.y,mate.x), my=SY(mate.x), fx=SX(p.y,p.x), fy=SY(p.x), d=Math.hypot(mx-fx,my-fy)||1, ux=(mx-fx)/d, uy=(my-fy)/d;
-  const m=offMark(mate); if(!m) ring(mx,my,'#8fd3ff');
+  const [mx,my,mk]=see(mate), m=offMark(mate), d=Math.hypot(mx-px,my-py)||1, ux=m?Math.cos(m.a):(mx-px)/d, uy=m?Math.sin(m.a):(my-py)/d; if(!m) ring(mx,my,mk,'#8fd3ff');
   else sign(m.x,m.y,()=>{ const c=Math.cos(m.a), s=Math.sin(m.a), on=m.free?'#8fd3ff':'#0b1f55', off=m.free?'#0b1f55':'#8fd3ff'; ctx.fillStyle=on; ctx.strokeStyle=off; ctx.lineWidth=1.1;       // his number: light when he is free, dark when he is marked
     path([[c*12,s*12],[c*4-s*5.6,s*4+c*5.6],[c*4+s*5.6,s*4-c*5.6]],true); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(0,0,7.2,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle=off; ctx.fillText(mate.num,0,0.4); if(mate.ace) star(m.x>W/2?-6:6,-6.5,3.8); });
-  sign(fx+ux*(11+11*UI),fy+uy*(4+9*UI),()=>{ path([[ux*8,uy*8],[-ux*5-uy*4.8,-uy*5+ux*4.8],[-ux*2,-uy*2],[-ux*5+uy*4.8,-uy*5-ux*4.8]],true); ctx.fillStyle='#8fd3ff'; ctx.fill(); ctx.strokeStyle='#0b1f55'; ctx.lineWidth=0.9; ctx.stroke(); });
+  sign(px+ux*(11*pk+11*UI),py+uy*(4*pk+9*UI),()=>{ path([[ux*8,uy*8],[-ux*5-uy*4.8,-uy*5+ux*4.8],[-ux*2,-uy*2],[-ux*5+uy*4.8,-uy*5-ux*4.8]],true); ctx.fillStyle='#8fd3ff'; ctx.fill(); ctx.strokeStyle='#0b1f55'; ctx.lineWidth=0.9; ctx.stroke(); });
 }
 /* --- the ball: twelve dark patches on a sphere that really rolls --- */
 const BALL_R=2.75, ball3d={at:[1,0,0,0,1,0,0,0,1], x:0, y:0, img:mk(24,24)};
@@ -273,26 +308,29 @@ function ballAt(x,y,r){                                    // one cell for each 
   for(let i=0;i<n*n;i++){ const X=(i%n-mid)/mid, Y=(mid-Math.floor(i/n))/mid, d=X*X+Y*Y; if(d>1) continue; const Z=Math.sqrt(1-d), u=m[0]*X+m[3]*Y+m[6]*Z, v=m[1]*X+m[4]*Y+m[7]*Z, w=m[2]*X+m[5]*Y+m[8]*Z;
     let best=-2, next=-2, dark=0; for(const p of PANELS){ const k=p[0]*u+p[1]*v+p[2]*w+p[3]*0.012; if(k>best){ next=best; best=k; dark=p[3]; } else if(k>next) next=k; }
     const lit=clamp(0.7+0.5*(-0.38*X+0.72*Y+0.55*Z),0.52,1), shine=Math.max(0,-0.45*X+0.6*Y+0.66*Z-0.9)*5; px[i]=packed(dark?[46+shine*90,48+shine*90,60+shine*90]:best-next<seam*n*0.5?[176,180,194]:[252,252,255],lit); }
-  g.putImageData(im,0,0); ctx.drawImage(c,q(x-n/R/2),q(y-n/R/2),n/R,n/R);
+  g.putImageData(im,0,0); ctx.drawImage(c,x-n/R/2,y-n/R/2,n/R,n/R);
 }
 function drawRain(){
   for(const [n,speed,long,wide,c] of [[80,210,6,0.35,'rgba(190,214,244,.38)'],[60,290,11,0.55,'rgba(214,233,255,.5)']]){           // the far drops, and the near ones
     ctx.strokeStyle=c; ctx.lineWidth=wide; ctx.beginPath(); for(let i=0;i<n;i++){ const y=(clock*speed+hash(i,n)*(H+30))%(H+30)-10, x=((hash(i,n+1)*(W+30)-clock*speed*0.33)%(W+30)+W+30)%(W+30)-10; ctx.moveTo(x,y); ctx.lineTo(x-long*0.33,y+long); } ctx.stroke(); }
   ctx.strokeStyle='rgba(222,238,255,.45)'; ctx.lineWidth=0.3; ctx.beginPath();                                   // and where they land
-  for(let i=0;i<26;i++){ const t=clock*3+hash(i,5), k=Math.floor(t), u=t-k, x=hash(i,k%997)*W, y=TOP+hash(i+40,k%997)*VH; if(y>SY(FARX)+2){ ctx.moveTo(x+u*3.4,y); ctx.ellipse(x,y,u*3.4,u*1.2,0,0,Math.PI*2); } } ctx.stroke();
+  for(let i=0;i<26;i++){ const t=clock*3+hash(i,5), k=Math.floor(t), u=t-k, x=hash(i,k%997)*W, y=TOP+hash(i+40,k%997)*VH; if(y>edge(x)+2){ ctx.moveTo(x+u*3.4,y); ctx.ellipse(x,y,u*3.4,u*1.2,0,0,Math.PI*2); } } ctx.stroke();
 }
 function drawMatchScene(){
-  drawPitch();
-  const ents=[], o=ball.owner, held=o&&o.role==='GK', bx=SX(ball.y,ball.x), by=SY(ball.x);
-  for(const p of players){ const x=SX(p.y,p.x), y=SY(p.x); if(x>-40&&x<W+40&&y>TOP-6&&y<H+42) { const at=poseOf(p), on=!at[2]&&at[0]<F.stand; ents.push({p, d:p.x, x, y, at, ex:on?p.ex:0, ey:on?p.ey*KY/KX:0}); } }
-  for(const e of ents) cast(e.at[0],e.x,e.y,e.at[1],e.at[2],1,e.ex,e.ey);                          // everything lying on the grass first
-  if(!held) shadow(bx,by,7/(1+ball.z*0.012));
-  if(!M.demo&&M.control&&M.phase!=='goal'&&M.phase!=='sede') ring(SX(M.control.y,M.control.x),SY(M.control.x),'#ffc72c');
-  roll((ball3d.y-ball.y)*KX,(ball.x-ball3d.x)*KX); ball3d.x=ball.x; ball3d.y=ball.y;
-  if(!held) ents.push({d:o?o.x+0.5:ball.x}); ents.sort((a,b)=>a.d-b.d);                                       // far touchline first
-  for(const e of ents){ if(!e.p){ ballAt(bx,by-ball.z-BALL_R,BALL_R); continue; } const [f,m,up]=e.at, p=e.p, gk=p.role==='GK', h=held&&p===o&&hands(f,m); stamp(figure(p.side,gk,p.num,f,m),f,e.x,e.y-up,m,1,e.ex,e.ey);
-    if(h){ ballAt(e.x-h.y*KX,e.y+h.x*KY-h.z-BALL_R-up,BALL_R); stamp(figure(p.side,gk,p.num,f,m,true),f,e.x,e.y-up,m,1,0,0); } }        // in his hands: the ball over him, and his gloves over the ball
-  for(const b of M.bits){ const x=q(SX(b.y,b.x)), y=q(SY(b.x)-b.z); ctx.fillStyle=b.c; if(b.g===0){ const k=Math.cos(b.t*11+b.vx); ctx.fillRect(x,y,q(0.4+Math.abs(k)),1.5); } else ctx.fillRect(x,y,1,1); }          // the paper turns as it falls
+  ctx.imageSmoothingEnabled=true; drawPitch();             // nobody is exactly as big as his drawing
+  const ents=[], o=ball.owner, held=o&&o.role==='GK', [bx,by,bk]=see(ball);
+  for(const p of players){ const [x,y,k]=see(p); if(k>0&&x>-40&&x<W+40&&y>TOP-6&&y<H+42*k){ const at=poseOf(p), on=!at[2]&&at[0]<F.stand, t=bearing(p), c=Math.cos(t), n=Math.sin(t); ents.push({p, d:k, x, y, k, at, ex:on?p.ex*k:0, ey:on?p.ey*flat(k):0, sun:[-0.5*c+0.73*n,(0.5*n+0.73*c)*flat(k)/k]}); } }          // the sun is as far away as the mountains: every shadow falls the same way on the pitch
+  for(const e of ents) cast(e.at[0],e.x,e.y,e.at[1],e.at[2]*e.k,e.k,e.ex,e.ey,e.sun);                          // everything lying on the grass first
+  if(!held) shadow(bx,by,7*bk/(1+ball.z*0.012));
+  if(!M.demo&&M.control&&M.phase!=='goal'&&M.phase!=='sede') ring(...see(M.control),'#ffc72c');
+  roll(...asSeen(ball,(ball.x-ball3d.x)*KX,(ball.y-ball3d.y)*KX)); ball3d.x=ball.x; ball3d.y=ball.y;
+  if(!held) ents.push({d:o?see(o)[2]+0.0005:bk, ball:true}); for(const [y,s] of [[PITCH.y0,1],[PITCH.y1,-1]]) ents.push({d:pt(ax(y),away(GOAL.x1))[2], goal:[y,s]});
+  ents.sort((a,b)=>a.d-b.d);                              // the furthest first
+  for(const e of ents){ if(e.ball){ ballAt(bx,by-(ball.z+BALL_R)*bk,BALL_R*bk); continue; } if(e.goal){ drawGoal(...e.goal,true); continue; }
+    const [f,m,up]=e.at, p=e.p, k=e.k, gk=p.role==='GK', h=held&&p===o&&HANDS[f-F.ready]; stamp(figure(p.side,gk,p.num,f,m),f,e.x,e.y-up*k,m,k,e.ex,e.ey);
+    if(h){ ballAt(e.x+(m?-h[0]:h[0])*KX*k,e.y+h[1]*KX*flat(k)-(h[2]+up)*k,BALL_R*k); stamp(figure(p.side,gk,p.num,f,m,true),f,e.x,e.y-up*k,m,k,0,0); } }        // in his hands: the ball over him, and his gloves over the ball
+  drawFlag(PITCH.y0,PITCH.x1); drawFlag(PITCH.y1,PITCH.x1); wall(-ENDIN,DN,LEN+ENDIN,DN);
+  for(const b of M.bits){ const [x,y,k]=see(b,b.z); if(!(k>0)) continue; ctx.fillStyle=b.c; if(b.g===0) ctx.fillRect(x,y,(0.4+Math.abs(Math.cos(b.t*11+b.vx)))*k,1.5*k); else ctx.fillRect(x,y,k,k); }          // the paper turns as it falls
   if(M.weather==='lluvia') drawRain();
   drawMarks(); if(!M.demo&&M.phase!=='sede') drawRadar();
 }
@@ -304,7 +342,7 @@ function drawRadar(){
   ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=0.5; ctx.strokeRect(x0,y0,w,h); ctx.beginPath(); ctx.moveTo(x0+w/2,y0); ctx.lineTo(x0+w/2,y0+h);
   for(const s of [0,1]){ const d=BOX.deep*kx2, b=BOX.half*2*ky2; ctx.rect(s?x0+w-d:x0,y0+(h-b)/2,d,b); } ctx.stroke();
   ctx.save(); ctx.beginPath(); ctx.rect(x0-2,y0-2,w+4,h+4); ctx.clip(); ctx.strokeStyle='#ffc72c'; ctx.lineWidth=0.7;
-  ctx.strokeRect(x0+(cam.x-W/2)/KX*kx2, y0+(TOP-TOPY+cam.y)/KY*ky2, W/KX*kx2, VH/KY*ky2); ctx.restore();
+  path([[0,TOP],[W,TOP],[W,H],[0,H]].map(([u,v])=>{ const [a,d]=ground(u,v); return [x0+a/KX*kx2,y0+(EYE.x-d/KX-PITCH.x0)*ky2]; }),true); ctx.stroke(); ctx.restore();
   const dot=(p,c,k)=>{ const [x,y]=at(p.x,p.y), r=k*UI; ctx.fillStyle=c; ctx.fillRect(x-r,y-r,r*2,r*2); };
   const tone=s=>{ const c=hex2rgb(s.kit.shirt), l=c[0]*0.3+c[1]*0.59+c[2]*0.11; return l<45?(kitClash(s.kit.alt,other(s).kit.shirt)?'#f2f2f2':s.kit.alt):l<85?shade(s.kit.shirt,1.45):s.kit.shirt; };       // dark shirts would not show on the map
   for(const s of [M.away,M.home]){ const c=tone(s); for(const p of s.list) dot(p,p.role==='GK'?s.gkPal.base:c,1.15); }
@@ -326,8 +364,9 @@ function penKeeper(k){                                   // how he is drawn: whi
 }
 function drawPenScene(){
   const mine=penUserKicks(), g0=W/2-PEN.post, g1=W/2+PEN.post, gy=62, line=gy+PEN.bar, P=pens;
-  const edge=78, near=1.25; ctx.save(); ctx.imageSmoothingEnabled=true; ctx.translate(W/2,TOP); ctx.scale(near,near); ctx.translate(-W/2,-TOP); drawStand(stand?stand.foot-TOP-(edge-TOP)/near:0,LEN/2); ctx.restore();         // the public at the size that goes with the keeper
+  const edge=78, near=1.25; ctx.save(); ctx.imageSmoothingEnabled=true; ctx.translate(W/2,TOP); ctx.scale(near,near); ctx.translate(-W/2,-TOP); drawPublic(stand?stand.foot-TOP-(edge-TOP)/near:0); ctx.restore();         // the public at the size that goes with the keeper
   const grass=lawn(); ctx.imageSmoothingEnabled=true; for(let y=edge,j=9;y<H;j++){ const k=1+1.3*(y-edge)/(H-edge), to=q(y+LANE*k); for(let x=W/2-SWARD*k*Math.ceil(W/2/SWARD/k);x<W;x+=SWARD*k) ctx.drawImage(grass,0,(j*LANE*S)%grass.height,SWARD*S,LANE*S,x,y,SWARD*k,to-y); y=to; }          // the same grass, bigger the nearer it is
+  if(!tones) paintTones(); ctx.globalAlpha=M.ground.cesped==='sintetico'?0.7:1; ctx.drawImage(tones,tones.width*0.38,0,tones.width*0.24,tones.height,0,edge,W,H-edge); ctx.globalAlpha=1;
   ctx.imageSmoothingEnabled=false; ctx.fillStyle=mown(); for(let y=edge,h=9;y<H;y+=h*2,h*=1.4) ctx.fillRect(0,q(y+h),W,q(y+h*2)-q(y+h));
   ctx.fillStyle='rgba(244,249,244,.95)'; ctx.fillRect(0,line,W,1.4);
   ctx.fillStyle='rgba(0,0,0,.22)'; ctx.fillRect(0,edge,W,2.5);

@@ -5,10 +5,10 @@ W=[90-22.5*k for k in range(9)]; D=(0,-45,-90,45,90); N=16      # moving: nine v
 def moving(G): z=cycle(G,N); return [gait(y,k/N,z[k],G) for y in W for k in range(N)]
 SETS=[("run",moving(RUN)), ("jog",moving(JOG)), ("walk",moving(WALK)), ("kick",[kick(y,k) for y in W for k in range(4)]), ("stand",[stand(y) for y in D]),
       ("slide",[slide(y) for y in D]), ("fall",[fall(0,0),fall(0,1)]), ("cheer",[cheer(-90,k) for k in range(4)]),
-      ("nod",[nod(0,k) for k in range(3)]), ("volley",[volley(0,k) for k in range(4)]), ("fly",[fly(0,k) for k in range(4)]), ("over",[over(0,k) for k in range(5)])]      # the four finishes in the air
+      ("nod",[nod(TV,k) for k in range(3)]), ("volley",[volley(TV,k) for k in range(4)]), ("fly",[fly(TV,k) for k in range(4)]), ("over",[over(-TV,k) for k in range(5)])]      # the four finishes in the air: towards the goal is always a little away from the camera
 KEEPER=keeper(); SETS+=[(k,[p for p,_ in l]) for k,l in KEEPER.items()]; BALLS=[b for l in KEEPER.values() for _,b in l]          # and the goalkeeper, with the place of the ball in each drawing
 BIG=(0.84,0.77,0.69); SEAT=50                          # the public: the size of the first rows, the middle ones and the last next to a player; cm they are lowered to sit
-FANS=[("fan",[(p,CELL/k,12) for k in BIG for p in FRONT]), ("side",[(p,CELL/BIG[0],16) for p in SIDE])]                       # a pose, the cm of a cell and how much it is seen from above
+FANS=[("fan",[(p,CELL/k,12) for k in BIG for p in FRONT]), ("side",[(p,CELL,14) for p in SIDE])]          # a pose, the cm of a cell and how much it is seen from above. Those behind the goals are as big as a player, and the game makes each one as small as he is seen
 CACHE=os.environ.get("CACHE",HERE+"/frames.pkl"); LV=12; SHIRT=3; CM=5.1; BALL=2.75                # cm in a view unit; the radius of the ball, in view units
 def small(f):                                          # only the part of the sheet he is on, to keep every drawing in memory
     ys,xs=np.nonzero(f["mat"]); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; return dict({k:v[y0:y1,x0:x1].astype(np.float32 if v.dtype==np.float32 else np.uint8) for k,v in f.items()},at=(x0-AX,y0-AY))
