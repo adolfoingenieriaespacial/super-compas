@@ -1,13 +1,13 @@
 /* Real fingers on a phone: two-thumb play, interruptions, turning the phone, every mode to its end, layout rules. */
 const { chromium, devices } = require('playwright');
-const FILE='file://'+require('path').resolve(__dirname,'../index.html');
+const FILE='file://'+require('path').resolve(process.env.JUEGO||__dirname+'/../index.html');
 let bad=0; const ok=(c,t,x)=>{ if(!c) bad++; console.log((c?'  ok   ':'  FAIL ')+t+(x!==undefined?'  ['+x+']':'')); };
 (async () => {
   const b=await chromium.launch(); const errs=[];
   const open=async(o)=>{ const c=await b.newContext(o), p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{ if(['error','warning'].includes(m.type())) errs.push(m.text()); }); await p.goto(FILE); await p.waitForTimeout(500); return [c,p]; };
   const dev=n=>{ const {defaultBrowserType,...o}=devices[n]; return o; };
   const ev=(p,f,...a)=>p.evaluate(f,...a), sc=p=>ev(p,()=>scene), tap=(p,t)=>p.locator(t).first().tap();
-  const start=async(p)=>{ await tap(p,'text=Jugar la copa'); await tap(p,'text=Saprissa'); await tap(p,'.main'); if(await sc(p)==='HELP') await tap(p,'.main'); };
+  const start=async(p)=>{ await tap(p,'text=Jugar la copa'); await tap(p,'[data-arg=TIB]'); await tap(p,'.main'); if(await sc(p)==='HELP') await tap(p,'.main'); };
 
   console.log('1. Two thumbs at once');
   let [c,p]=await open(dev('Pixel 7')); await start(p); ok(await sc(p)==='MATCH','four taps from opening the link to playing');
@@ -54,11 +54,11 @@ let bad=0; const ok=(c,t,x)=>{ if(!c) bad++; console.log((c?'  ok   ':'  FAIL ')
   await ev(p,()=>{ tour.stage='final'; tour.idx=4; go('CUP'); }); await tap(p,'.main'); await win(); ok(/Campeón/.test(await p.locator('h2').innerText()),'winning the final makes you champion'); await p.screenshot({path:'e_champ.png'}); await tap(p,'text=Terminar'); ok(await sc(p)==='TITLE'&&/Jugar la copa/.test(await p.locator('.main').innerText()),'and a new cup can begin');
 
   console.log('4. League season');
-  await tap(p,'text=Torneo Apertura'); await tap(p,'#menu >> text=Cartaginés'); await p.screenshot({path:'e_liga.png'}); let games=0;
+  await tap(p,'text=Torneo Apertura'); await tap(p,'#menu [data-arg=CAR]'); await p.screenshot({path:'e_liga.png'}); let games=0;
   while(games++<14){ if(await ev(p,()=>liga.stage==='out'||liga.stage==='done')) break; await tap(p,'.main'); await win(); await tap(p,'text=Ver la tabla'); }
   ok(await ev(p,()=>liga.stage==='done'&&liga.champion===userTeam&&Object.values(liga.table).every(r=>r.pj===9)&&Object.values(liga.table).reduce((s,r)=>s+r.gf-r.gc,0)===0),'nine rounds, semi-final and final; the table adds up',games-1+' matches');
 
-  console.log('5. Friendly'); await tap(p,'text=Volver'); await tap(p,'text=Partido amistoso'); await tap(p,'#menu >> text=Herediano'); ok(await p.locator('button:disabled').count()===1,'you cannot pick the same club twice'); await tap(p,'#menu >> text=Alajuelense'); await tap(p,'text=Queda empate'); await tap(p,'.main');
+  console.log('5. Friendly'); await tap(p,'text=Volver'); await tap(p,'text=Partido amistoso'); await tap(p,'#menu [data-arg=HER]'); ok(await p.locator('button:disabled').count()===1,'you cannot pick the same club twice'); await tap(p,'#menu [data-arg=ALA]'); await tap(p,'text=Queda empate'); await tap(p,'.main');
   ok(await ev(p,()=>M.home.kit.shirt!==M.away.kit.shirt),'red against red: the visitor changes shirt'); await ev(p,()=>{ M.half=2; M.phase='play'; M.dead=null; M.score=[1,1]; M.clock=halfLen; }); await p.waitForFunction(()=>scene==='OVER',null,{timeout:9000}); ok((await p.locator('h2').innerText())==='Empate','a drawn friendly stays a draw if you say so'); await c.close();
 
   console.log('6. Layout on eight screens');
@@ -76,7 +76,7 @@ let bad=0; const ok=(c,t,x)=>{ if(!c) bad++; console.log((c?'  ok   ':'  FAIL ')
         if(!$('ask').textContent) o.push('no words'); for(const i of ['ask','tally']){ const e=$(i), r=R(i); if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight) o.push(i+' off screen'); if(e.scrollWidth>e.clientWidth+1) o.push(i+' cut'); if(hit(r,at(-103,59,103,127))) o.push(i+' covers the goal'); if(hit(r,at(-78,sy-60,32,sy+8))) o.push(i+' covers the kicker'); for(const j of ['bP','hud','bA'].concat(touchUI?['wheel']:[])) if(hit(r,R(j))) o.push(i+' over '+j); } if(hit(R('ask'),R('tally'))) o.push('words overlap'); }
       return o.map(x=>w+': '+x); },where); bads.push(...r); };
     await audit('title'); const act=touch?'tap':'click', go=async t=>q.locator(t).first()[act]();
-    await go('text=Opciones'); await audit('options'); await go('.main'); await go('text=Torneo Apertura'); await audit('teams'); await go('text=Escorpiones'); await audit('league'); await go('text=Volver'); await go('text=Jugar la copa'); await go('text=Alajuelense'); await audit('cup'); await go('text=Volver'); await go('text=Partido amistoso'); await go('text=Alajuelense'); await go('text=Saprissa'); await audit('friendly'); await go('.main'); await audit('help'); await go('.main'); await q.waitForTimeout(300); await audit('match'); await ev(q,()=>{ M.phase='play'; zoom(1); startPens(); hideMsg(); pens.t=0; updateMatch(); fit(); refresh(); }); await q.waitForTimeout(80); await audit('penalty, kicking'); await ev(q,()=>{ pens.turn=1; Object.assign(pens,PEN0,{t:0}); updateMatch(); refresh(); }); await q.waitForTimeout(80); await audit('penalty, keeping'); await go('#bP'); await audit('pause');
+    await go('text=Opciones'); await audit('options'); await go('.main'); await go('text=Torneo Apertura'); await audit('teams'); await go('[data-arg=BEL]'); await audit('league'); await go('text=Volver'); await go('text=Jugar la copa'); await go('[data-arg=ALA]'); await audit('cup'); await go('text=Volver'); await go('text=Partido amistoso'); await go('[data-arg=ALA]'); await go('[data-arg=TIB]'); await audit('friendly'); await go('.main'); await audit('help'); await go('.main'); await q.waitForTimeout(300); await audit('match'); await ev(q,()=>{ M.phase='play'; zoom(1); startPens(); hideMsg(); pens.t=0; updateMatch(); fit(); refresh(); }); await q.waitForTimeout(80); await audit('penalty, kicking'); await ev(q,()=>{ pens.turn=1; Object.assign(pens,PEN0,{t:0}); updateMatch(); refresh(); }); await q.waitForTimeout(80); await audit('penalty, keeping'); await go('#bP'); await audit('pause');
     await ev(q,()=>{ M.score=[3,1]; matchEnded(); }); await audit('result'); ok(!bads.length,name+' '+w+'x'+h,[...new Set(bads)].join(' | ')||undefined); await c2.close();
   }
   console.log('\nscript errors:',errs.length?[...new Set(errs)]:'none','| failed checks:',bad); await b.close(); process.exit(bad||errs.length?1:0);

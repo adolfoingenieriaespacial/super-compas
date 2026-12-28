@@ -1,16 +1,15 @@
-/* Estadio Miguel «Lito» Pérez, Puntarenas: la Olla Mágica. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
+/* El de Puntarenas. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
   club: 'PUN',
-  nombre: 'Estadio Lito Pérez',
   ciudad: 'Puntarenas',
   cesped: 'natural',
   lleno: 0.9,
-  colores: { grada: '#d98a4e' },                  // el naranja con que pintaron la Oeste
+  colores: { grada: '#d98a4e' },                  // pintada de naranja
 
   gradas: [                                       // Norte, la de sombra
-    { desde: 13, hasta: 71, pisos: [6], techo: true, letreros: ['LA OLLA MÁGICA', 'PUNTARENAS'], muro: 'FUERZA NARANJA' },
+    { desde: 13, hasta: 71, pisos: [6], techo: true, letreros: ['{ESTADIO}', '{CLUB}'], muro: '{CLUB}' },
   ],
-  cabeceras: [{ filas: 5 }, { filas: 5, visita: true }],        // Oeste, la de la samba, y Este
+  cabeceras: [{ filas: 5 }, { filas: 5, visita: true }],        // Oeste y Este
   torres: [6, 78],
 
   paisaje: {                                      // el estero, el manglar y, al otro lado, la cordillera

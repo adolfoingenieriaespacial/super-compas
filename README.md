@@ -1,12 +1,18 @@
-# SÚPER COMPAS ’26
+# MEJENGA, copia interna
 
-Fútbol de recreativa con los diez clubes de la primera división de Costa Rica: escogés club, jugás con los dos pulgares y vas por la copa.
+El mismo juego de [mejenga](https://github.com/adolfoingenieriaespacial/mejenga), con los nombres reales de los diez clubes de la primera división de Costa Rica y de sus estadios. Hasta la versión 10 se llamó Súper Compas ’26.
 
 **Jugar: https://adolfoingenieriaespacial.github.io/super-compas/**
 
-Es gratis y se juega en el navegador, en el teléfono o en la computadora. Tiene copa, torneo y partidos amistosos, con cinco niveles de dificultad. El avance se guarda en el aparato de cada quien; no hay cuentas ni servidor.
+Es para uso personal. La que se comparte en público es la otra, con equipos inventados: https://adolfoingenieriaespacial.github.io/mejenga/
 
 Juego de aficionados, sin relación con los clubes, la UNAFUT ni sus patrocinadores. Los jugadores, los uniformes y los escudos están dibujados para el juego: no son los oficiales.
+
+## Las dos copias
+
+El código es el mismo y se cambia primero en la pública. Después se copian aquí `src/`, `estadios/`, `figuras/` y `pruebas/`, y se arma con `python3 src/build.py`. Lo propio de esta copia es `nombres.js`, los cuatro `icono-*.png` (amarillos), `manifest.webmanifest` y este archivo.
+
+Con las dos carpetas una al lado de la otra, `node pruebas/nombres.js ../super-compas`, desde la pública, revisa que el código sea el mismo y que ningún nombre real haya quedado en la pública.
 
 ## Versiones
 
@@ -14,6 +20,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 
 | Versión | Fecha | Qué trae |
 |---|---|---|
+| 11.1 | a prueba | Se llama «Mejenga», con un jugador que patea la bola en la portada y en el ícono. Los nombres de los equipos y de los estadios se pueden cambiar en Opciones |
 | [10](https://github.com/adolfoingenieriaespacial/super-compas/tree/646a595c2fb413503fc7befc6de7573b832083bf) | 28 de diciembre de 2026 | En la computadora se tira con A, se pasa con S y se cambia de jugador con la barra espaciadora, lejos de las flechas, y cada quien puede escoger sus teclas. La gradería de enfrente tiene profundidad, con cada fila más atrás y más alta. El público está sentado y solo se pone de pie con un gol de su equipo |
 | [9](https://github.com/adolfoingenieriaespacial/super-compas/tree/dd6eb76275f1d017ec904e4108f0a714999d5536) | 28 de diciembre de 2026 | El partido se ve como en televisión: desde lo alto de la gradería, a media cancha, con una cámara que gira hacia donde va la bola. Quien la lleva se ve del mismo tamaño que en la 8. Cada gol se ve completo, y el mensaje sale después, abajo |
 | [8](https://github.com/adolfoingenieriaespacial/super-compas/tree/73ee7bc8240add969521d16f2a73a3b662cf8480) | 26 de diciembre de 2026 | El doble de resolución: caras, manos y números que se leen, césped con textura, líneas curvas sin esquinas, bola más redonda, público más definido, casas con puertas y ventanas, y lluvia que salpica. Se juega igual que la 7 |
@@ -28,8 +35,9 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 
 ## Para quien quiera tocar el código
 
-`index.html` es el juego completo y lo que se publica. No se edita a mano: lo arma `python3 src/build.py` con los archivos de `src/` y de `estadios/`. Lo que se sube a la rama `main` queda en línea en cerca de un minuto.
+`index.html` es el juego completo y lo que se publica. No se edita a mano: lo arma `python3 src/build.py` con `nombres.js` y los archivos de `src/` y de `estadios/`. Lo que se sube a la rama `main` queda en línea en cerca de un minuto.
 
+- `nombres.js`: cómo se llaman el juego, los equipos y los estadios. Están todos aquí y en ningún otro lado: con otro `nombres.js`, el mismo juego lleva otros nombres.
 - `estadios/`: un archivo por estadio, solo con datos. Agregar uno es agregar un archivo, sin tocar nada más: ver [estadios/LEEME.md](estadios/LEEME.md).
 - `src/`: el juego por partes. El número de versión es la línea `const VERSION` de `core.js`.
 - `manifest.webmanifest` y los cuatro `icono-*.png`: lo que pide un teléfono para instalar el juego, con su nombre y su ícono. Instalado o no, al abrirlo y al volver a él pregunta cuál versión está en línea y arranca con esa (`newest`, en `ui.js`); si hay un partido a medias, espera.
@@ -46,6 +54,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/empates.js` | Los empates: qué partidos se definen, el tiempo extra y los penales |
 | `node pruebas/jugabilidad.js` | Las jugadas de primera, el número en el borde, los cinco niveles y que lo guardado con versiones anteriores siga abriendo |
 | `node pruebas/jugadas.js` | El botón «Cambiar», los cuatro remates en el aire, el momento de peligro, la estrella, el penal a media jugada, los goles contados, que el público solo se ponga de pie con un gol de los suyos y que el gol se vea sin nada encima |
+| `node pruebas/nombres.js` | Que cada quien pueda cambiar los nombres, que nada de lo que escriba dañe el juego y que lo guardado con versiones anteriores siga abriendo. Con la carpeta de otra copia, `node pruebas/nombres.js ../otra`, que sea el mismo juego y que ninguno de sus nombres esté en esta |
 | `node pruebas/teclas.js` | Las teclas de la computadora: A, S y espacio, y que cada quien pueda escoger las suyas, también a media jugada, sin mouse y con lo que ya tenía guardado; en el teléfono no cambia nada |
 | `node pruebas/portero.js` | El portero: que los guantes y la bola se encuentren en cada parada, que la tenga en las manos hasta soltarla, una jugada para cada tiro y que nunca se quede como estatua |
 | `node pruebas/penales.js` | Los penales: la rueda, el botón, las teclas, el mouse y el dedo sobre el marco, al patear y al atajar; los pasos de los dos porteros sobre la línea y el lado que dejan abierto; que lo que se ve sea lo que pasa, y qué tan difíciles son en cada nivel |
@@ -54,5 +63,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/piernas.js` | Que el pie de apoyo se quede donde pisó |
 | `node pruebas/kits.js` | Que en los noventa cruces, en las dos canchas, se distingan los dos equipos y sus porteros, también en el mapa |
 | `node pruebas/estadios.js` | Que las fichas estén bien llenas, que todo gire junto con la cancha y la gradería tenga profundidad y el tamaño de quien se sienta en ella, y que cada partido se juegue donde el local |
+
+El jugador de la portada y de los íconos es el mismo modelo de los del partido, con uniforme neutro. Lo dibuja `python3 figuras/logo.py`, que escribe `src/jugador.png` y los cuatro `icono-*.png` en azul; los amarillos de esta copia salen con `python3 figuras/logo.py '#ffc72c' '#f6b912'`.
 
 Letra: Barlow Condensed, licencia SIL OFL 1.1 (ver `LICENCIA-letra-Barlow-Condensed.txt`).

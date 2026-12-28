@@ -1,11 +1,11 @@
 /* What happens to a draw: which matches have to be settled, extra time with its two halves, and the shoot-out. */
 const { chromium } = require('playwright');
-const FILE='file://'+require('path').resolve(__dirname,'../index.html');
+const FILE='file://'+require('path').resolve(process.env.JUEGO||__dirname+'/../index.html');
 let bad=0; const ok=(c,t,x)=>{ if(!c) bad++; console.log((c?'  ok   ':'  FAIL ')+t+(x!==undefined?'  ['+x+']':'')); };
 (async()=>{ const b=await chromium.launch(), errs=[], p=await b.newPage(); p.on('pageerror',e=>errs.push(e.message)); await p.goto(FILE); await p.waitForTimeout(400); await p.evaluate(require('./penal'));
  // the clock of the page stops: from here on the test moves the match, one step at a time
  await p.evaluate(()=>{ frame=()=>{}; seen=true; const id=x=>TEAMS.find(t=>t.id===x);
-  window.set=(m,stage)=>{ mode=m; userTeam=id('CAR'); oppTeam=id('SAP'); if(m==='copa'){ newCup(); tour.stage=stage; tour.idx=stage==='grupo'?0:4; } if(m==='liga'){ newLiga(); if(stage!=='regular'){ liga.round=9; liga.top=[id('CAR'),id('SAP'),id('LDA'),id('HER')]; liga.stage=stage; liga.semi=[id('CAR'),id('HER')]; liga.otherSemi=[id('SAP'),id('LDA')]; liga.final=[id('CAR'),id('SAP')]; } } startMatch(); };
+  window.set=(m,stage)=>{ mode=m; userTeam=id('CAR'); oppTeam=id('TIB'); if(m==='copa'){ newCup(); tour.stage=stage; tour.idx=stage==='grupo'?0:4; } if(m==='liga'){ newLiga(); if(stage!=='regular'){ liga.round=9; liga.top=[id('CAR'),id('TIB'),id('ALA'),id('HER')]; liga.stage=stage; liga.semi=[id('CAR'),id('HER')]; liga.otherSemi=[id('TIB'),id('ALA')]; liga.final=[id('CAR'),id('TIB')]; } } startMatch(); };
   window.step=(n,stop)=>{ let k=0; while(k++<n&&!(stop&&stop())){ penBot(); updateMatch(); latch.A=latch.B=false; } return k<=n; };
   window.still=()=>{ const o=scoreGoal, f=maybeFoul; window.putBack=()=>{ scoreGoal=o; maybeFoul=f; }; scoreGoal=()=>{ resetPositions(M.home); }; maybeFoul=()=>false; };          // nobody scores and there are no penalties while the clock is being looked at
   window.jump=(a,b)=>{ step(1200,()=>M.phase==='play'); M.dead=null; M.score=[a,b]; M.half=2; M.clock=halfLen; }; });

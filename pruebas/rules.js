@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const FILE='file://'+require('path').resolve(__dirname,'../index.html');
+const FILE='file://'+require('path').resolve(process.env.JUEGO||__dirname+'/../index.html');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto(FILE); await p.waitForTimeout(400);
   const r = await p.evaluate(() => {

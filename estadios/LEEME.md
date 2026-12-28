@@ -8,7 +8,7 @@ Cada archivo de esta carpeta es un estadio. Solo tiene datos: quien lo dibuja es
 2. Mírelo: `node estadios/_ver.js PUN`. Revisa la ficha, arma el juego y deja la imagen `e_PUN.png` en la carpeta del juego.
 3. Pruébelo: `node pruebas/estadios.js`.
 
-No hay que tocar ningún otro archivo. `python3 src/build.py` mete al juego todo lo que haya aquí, menos lo que empieza con `_`.
+Aquí no van nombres de equipos ni de estadios: están todos en `nombres.js`, en la carpeta del juego, y los letreros los toman de ahí. Fuera de eso, no hay que tocar ningún otro archivo. `python3 src/build.py` mete al juego todo lo que haya aquí, menos lo que empieza con `_`.
 
 Los pasos 2 y 3 necesitan Playwright (`npm install playwright`).
 
@@ -19,7 +19,7 @@ Solo `club` y `gradas` son obligatorios.
 | Dato | Qué es |
 |---|---|
 | `club` | El código del club en `src/teams.js`, como `'PUN'`. Uno por archivo |
-| `nombre`, `ciudad` | Salen en la toma inicial. Sin `nombre`, el partido empieza de una vez |
+| `ciudad` | Sale en la toma inicial, debajo del nombre del estadio |
 | `cesped` | `'natural'` o `'sintetico'`. Sin este dato, se sortea en cada partido |
 | `lleno` | Qué tan lleno está, de 0.1 a 1 |
 | `franja` | Metros de césped entre los anuncios y la gradería, de 0 a 8. Con 3 o más se ve menos público durante el partido |
@@ -44,9 +44,9 @@ Los lugares van en metros a lo largo de la cancha: 0 es la esquina izquierda y 8
 | `visita` | Dónde se sienta la afición visitante: `[64, 75]` |
 | `entradas` | Cuántas bocas la parten |
 | `escaleras` | Cada cuántos metros hay una escalera. Si no se dice, 7 |
-| `letreros` | Los textos de la franja de arriba, que se van turnando. `{CLUB}` pone el nombre del club |
-| `muro` | El texto del muro de abajo |
-| `butacas` | Un nombre escrito con las butacas del primer piso, en mayúsculas y sin tildes. Necesita cinco filas o más, y se ve mejor si no lo parte una escalera |
+| `letreros` | Los textos de la franja de arriba, que se van turnando. `{CLUB}` pone el nombre del equipo y `{ESTADIO}`, el del estadio |
+| `muro` | El texto del muro de abajo, casi siempre `'{CLUB}'` |
+| `butacas` | Un nombre escrito con las butacas del primer piso, casi siempre `'{CLUB}'`. Necesita cinco filas o más, y se ve mejor si no lo parte una escalera |
 
 ### El paisaje
 

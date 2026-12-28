@@ -1,7 +1,6 @@
-/* Estadio Ricardo Saprissa Aymá, San Juan de Tibás. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
+/* El de Tibás. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
-  club: 'SAP',
-  nombre: 'Estadio Ricardo Saprissa',
+  club: 'TIB',
   ciudad: 'San Juan de Tibás',
   cesped: 'natural',
   lleno: 0.96,
@@ -9,9 +8,9 @@ estadio({
 
   gradas: [                                       // Oeste, la más grande: platea, dos niveles de palcos y sombra
     { desde: 2, hasta: 82, pisos: [5, 'palcos', 'palcos', 5], techo: true,
-      letreros: ['LA CUEVA', 'DEPORTIVO SAPRISSA'], muro: 'SAPRISSA' },
+      letreros: ['{ESTADIO}', '{CLUB}'], muro: '{CLUB}' },
   ],
-  cabeceras: [{ filas: 7 }, { filas: 7, visita: true }],        // Sol Sur, de la Ultra Morada, y Sol Norte
+  cabeceras: [{ filas: 7 }, { filas: 7, visita: true }],        // Sur y Norte
   torres: [-1, 85],
 
   paisaje: {                                      // Tibás y, a la izquierda, los cerros de Escazú

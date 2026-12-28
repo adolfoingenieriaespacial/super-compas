@@ -1,14 +1,13 @@
-/* Estadio Alejandro Morera Soto, Alajuela. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
+/* El de Alajuela. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
-  club: 'LDA',
-  nombre: 'Estadio Alejandro Morera Soto',
+  club: 'ALA',
   ciudad: 'Alajuela',
   cesped: 'natural',
   lleno: 0.95,
 
   gradas: [                                       // Este: dos pisos, y paneles solares en el techo
     { desde: 5, hasta: 79, pisos: [5, 'palcos', 5], techo: 'solar', palcos: [26, 58], visita: [70, 79],
-      letreros: ['LA CATEDRAL DEL FÚTBOL', 'ALAJUELENSE'], muro: 'LIGA DEPORTIVA ALAJUELENSE' },
+      letreros: ['{ESTADIO}', '{CLUB}'], muro: '{CLUB}' },
   ],
   cabeceras: [{ filas: 7 }, { filas: 7 }],        // Norte y Sur
   torres: [2, 82],                                // los postes están en las esquinas

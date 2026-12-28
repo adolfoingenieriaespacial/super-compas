@@ -1,19 +1,19 @@
 /* The game installed on a phone: that it can be installed, and that it always opens the version that is online. */
 const { chromium } = require('playwright'), http=require('http'), fs=require('fs'), path=require('path'), crypto=require('crypto');
-const ROOT=path.resolve(__dirname,'..'), HERE=fs.readFileSync(ROOT+'/index.html','utf8'), NOW=HERE.match(/const VERSION='(.+?)'/)[1], TYPES={html:'text/html; charset=utf-8',png:'image/png',webmanifest:'application/manifest+json'};
+const ROOT=path.dirname(path.resolve(process.env.JUEGO||__dirname+'/../index.html')), HERE=fs.readFileSync(ROOT+'/index.html','utf8'), NOW=HERE.match(/const VERSION='(.+?)'/)[1], TYPES={html:'text/html; charset=utf-8',png:'image/png',webmanifest:'application/manifest+json'};
 let bad=0; const ok=(c,t,x)=>{ if(!c) bad++; console.log((c?'  ok   ':'  FAIL ')+t+(x!==undefined?'  ['+x+']':'')); };
 const part=async(name,f)=>{ console.log(name); try{ await f(); }catch(e){ ok(false,'it runs',String(e.message).split('\n')[0]); } };
 
 // answers like GitHub: whoever has a copy may use it for ten minutes without asking
 let online=NOW, stuck=false, asked=0;
 const page=v=>HERE.replace(/const VERSION='.+?'/,`const VERSION='${v}'`);
-const server=http.createServer((q,a)=>{ const f=q.url.replace(/^\/super-compas\//,'').split('?')[0]||'index.html', file=path.join(ROOT,f);
-  if(!q.url.startsWith('/super-compas/')||!fs.existsSync(file)){ a.writeHead(404); return a.end(); }
+const server=http.createServer((q,a)=>{ const f=q.url.replace(/^\/mejenga\//,'').split('?')[0]||'index.html', file=path.join(ROOT,f);
+  if(!q.url.startsWith('/mejenga/')||!fs.existsSync(file)){ a.writeHead(404); return a.end(); }
   if(f==='index.html') asked++;
   const doc=stuck&&q.headers['sec-fetch-dest']==='document', body=f==='index.html'?Buffer.from(page(doc?NOW:online)):fs.readFileSync(file), tag='"'+crypto.createHash('md5').update(body).digest('hex')+'"';
   const h={'content-type':TYPES[f.split('.').pop()]||'text/plain','cache-control':'max-age=600',etag:tag}; if(q.headers['if-none-match']===tag){ a.writeHead(304,h); return a.end(); } a.writeHead(200,h); a.end(body); });
 
-(async()=>{ await new Promise(r=>server.listen(0,'127.0.0.1',r)); const URL='http://127.0.0.1:'+server.address().port+'/super-compas/', b=await chromium.launch(), errs=[];
+(async()=>{ await new Promise(r=>server.listen(0,'127.0.0.1',r)); const URL='http://127.0.0.1:'+server.address().port+'/mejenga/', b=await chromium.launch(), errs=[];
  const phone=async()=>{ const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}), p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message)); await p.goto(URL); await p.waitForFunction(()=>scene==='TITLE'); return p; };
  const version=p=>p.evaluate(()=>VERSION), wait=ms=>new Promise(r=>setTimeout(r,ms));
  // the phone goes to another app and comes back

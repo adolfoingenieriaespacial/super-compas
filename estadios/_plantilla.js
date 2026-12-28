@@ -2,15 +2,14 @@
    Los archivos que empiezan con _ no entran al juego. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
   club: 'PUN',                                    // el código del club en src/teams.js
-  nombre: 'Estadio de ejemplo',                   // sale en la toma inicial; sin nombre, no hay toma
-  ciudad: 'Ciudad',
+  ciudad: 'Ciudad',                               // sale en la toma inicial, debajo del nombre del estadio
   cesped: 'natural',                              // natural o sintetico
   lleno: 0.85,                                    // qué tan lleno está, de 0.1 a 1
   franja: 0.5,                                    // metros de césped entre los anuncios y la gradería, de 0 a 8
 
   // Graderías de la banda del frente. Los metros van de la esquina izquierda (0) a la derecha (84); los pisos, de abajo hacia arriba.
   gradas: [
-    { desde: 6, hasta: 52, pisos: [3, 3, 'palcos'], techo: true, palcos: [18, 40], letreros: ['ESTADIO DE EJEMPLO'], muro: '{CLUB}' },
+    { desde: 6, hasta: 52, pisos: [3, 3, 'palcos'], techo: true, palcos: [18, 40], letreros: ['{ESTADIO}', '{CLUB}'], muro: '{CLUB}' },
     { desde: 56, hasta: 78, pisos: [4], visita: [56, 78] },
   ],
 

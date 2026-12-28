@@ -1,14 +1,13 @@
-/* Estadio Carlos Ugalde Álvarez, Ciudad Quesada. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
+/* El de Ciudad Quesada. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
-  club: 'SC',
-  nombre: 'Estadio Carlos Ugalde',
+  club: 'QUE',
   ciudad: 'Ciudad Quesada',
   cesped: 'sintetico',
   lleno: 0.86,
   colores: { grada: ['#b8484c', '#4a6fae'] },     // las graderías llevan el rojo y el azul del club
 
   gradas: [                                       // Este
-    { desde: 10, hasta: 74, pisos: [6], visita: [63, 74], letreros: ['TOROS DEL NORTE', 'SAN CARLOS'], muro: 'SAN CARLOS' },
+    { desde: 10, hasta: 74, pisos: [6], visita: [63, 74], letreros: ['{ESTADIO}', '{CLUB}'], muro: '{CLUB}' },
   ],
   cabeceras: [{ filas: 5 }, { filas: 5 }],        // Norte y Sur: hay gradería en los cuatro lados
   torres: [5, 79],

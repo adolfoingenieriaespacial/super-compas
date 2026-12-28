@@ -1,8 +1,8 @@
 const { chromium, devices } = require('playwright');
-const FILE='file://'+require('path').resolve(__dirname,'../index.html');
+const FILE='file://'+require('path').resolve(process.env.JUEGO||__dirname+'/../index.html');
 (async()=>{ const b=await chromium.launch(); const {defaultBrowserType,...o}=devices['Pixel 7'];
  // a phone that says it has a mouse
- { const c=await b.newContext(o), p=await c.newPage(); await p.goto(FILE); await p.waitForTimeout(300); await p.evaluate(()=>{ touchUI=false; fit(); }); await p.locator('text=Jugar la copa').tap(); await p.locator('text=Saprissa').tap(); await p.locator('.main').tap(); const h=await p.locator('.how').innerText(); await p.locator('.main').tap(); console.log('phone that claims to have a mouse:', await p.evaluate(()=>touchUI&&getComputedStyle(wheel).display!=='none'&&scene)==='MATCH'&&/Pulgar/.test(h)?'thumb controls appear':'FAIL'); await c.close(); }
+ { const c=await b.newContext(o), p=await c.newPage(); await p.goto(FILE); await p.waitForTimeout(300); await p.evaluate(()=>{ touchUI=false; fit(); }); await p.locator('text=Jugar la copa').tap(); await p.locator('[data-arg=TIB]').tap(); await p.locator('.main').tap(); const h=await p.locator('.how').innerText(); await p.locator('.main').tap(); console.log('phone that claims to have a mouse:', await p.evaluate(()=>touchUI&&getComputedStyle(wheel).display!=='none'&&scene)==='MATCH'&&/Pulgar/.test(h)?'thumb controls appear':'FAIL'); await c.close(); }
  // hours of unattended play through the real screens, natural endings only
  const runs=await Promise.all([1,2,3,4].map(async n=>{ const c=await b.newContext(o), p=await c.newPage(), e=[]; p.on('pageerror',x=>e.push(x.message)); await p.goto(FILE); await p.waitForTimeout(300); await p.evaluate(require('./penal'));
   const r=await p.evaluate(async n=>{ const S={matches:0,extra:0,pens:0,champion:0,lost:0,rain:0,screens:{},maxSprites:0,stuck:null,nan:0,minutes:0}; seen=true; halfLen=30; diff=n-1; const pressed=q=>{ const b=typeof q==='string'?menu.querySelector(q):q; if(b) b.click(); }; let idle=0;

@@ -90,7 +90,7 @@ function newMatch(home, away, knockout, level, demo, step, host){          // kn
      heat:0, chance:false, spare:0.8, shake:0, bits:[], goals:[], saved:-9,                             // how near a goal is; what flies about; the goals, to be told afterwards; when a keeper last let one go
      weather:demo?'seca':(Math.random()<0.2?'lluvia':(Math.random()<0.25?'sintética':'seca'))};
   if(M.ground.cesped&&M.weather!=='lluvia') M.weather=M.ground.cesped==='sintetico'?'sintética':'seca';       // a ground that is known has the turf it has
-  if(M.ground.nombre&&!demo){ M.phase='sede'; M.pt=LOOK; }
+  if(M.host.ground&&!demo){ M.phase='sede'; M.pt=LOOK; }
   players=M.home.list.concat(M.away.list);
   buildPal(M.home); buildPal(M.away);
   const own=M.host===M.home.team?M.home:M.away, guest=other(own);
@@ -675,7 +675,7 @@ function setDead(type, side, x, y){
   show(label, side.team.short, 1.0);
   sfx.whistle();
 }
-/* a goal in words, the way one tells it: «De chilena, el 9 de Saprissa» and, in the list, who gave it to him */
+/* a goal in words, the way one tells it: «De chilena, el 9 de Irazú» and, in the list, who gave it to him */
 function tale(g, all){
   const how=g.how?g.how[0].toUpperCase()+g.how.slice(1)+', el ':'El ', from=all&&g.fed?(g.fed.by===1?', a pase del portero':`, a ${g.fed.high?'centro':'pase'} del ${g.fed.by}`):'';
   return how+g.num+' de '+g.team.short+from;

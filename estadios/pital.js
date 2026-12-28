@@ -1,15 +1,13 @@
-/* Estadio de Pital, San Carlos. En la temporada 2026-2027 el club juega en el Carlos Ugalde, de prestado: esta es la cancha de su pueblo.
-   Qué significa cada dato: LEEME.md, en esta misma carpeta. */
+/* El de Pital de San Carlos. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
-  club: 'INT',
-  nombre: 'Estadio de Pital',
+  club: 'PIT',
   ciudad: 'Pital de San Carlos',
   cesped: 'natural',
   lleno: 0.8,
-  colores: { grada: '#b08d62' },                  // la gradería era de madera, según la prensa de 2010
+  colores: { grada: '#b08d62' },                  // una gradería de madera
 
   gradas: [                                       // Este
-    { desde: 18, hasta: 62, pisos: [4], techo: true, visita: [54, 62], letreros: ['ESTADIO DE PITAL', 'INTER SAN CARLOS'], muro: 'INTER SAN CARLOS' },
+    { desde: 18, hasta: 62, pisos: [4], techo: true, visita: [54, 62], letreros: ['{ESTADIO}', '{CLUB}'], muro: '{CLUB}' },
   ],
   torres: [12, 68],
 

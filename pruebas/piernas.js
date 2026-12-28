@@ -1,7 +1,7 @@
 // does the foot that carries a player stay where it landed? In cm of grass, for every step of every player. node piernas.js [matches]
 const { chromium } = require('playwright');
 (async () => {
-  const file=require('path').resolve(__dirname,'../index.html'), N=+(process.argv[2]||6); const b = await chromium.launch(); const p = await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+file); await p.waitForTimeout(300);
+  const file=require('path').resolve(process.env.JUEGO||__dirname+'/../index.html'), N=+(process.argv[2]||6); const b = await chromium.launch(); const p = await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+file); await p.waitForTimeout(300);
   const r = await p.evaluate(N => {
     let done=false; finishMatch=()=>{ done=true; }; go=()=>{}; scene='TEST'; halfLen=60; hideMsg=()=>{};
     const kinds=['kick','walk','jog','run'];

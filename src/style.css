@@ -89,23 +89,26 @@ h2{font-size:clamp(30px,8vmin,40px);line-height:1.05;text-align:center;margin-bo
 
 #menu.m-title{background:none;padding:0;display:flex;flex-direction:column}
 #menu.m-title::before,#menu.m-title::after{display:none}
-.hero{flex:1 1 0;min-height:128px;display:grid;place-items:center;overflow:hidden;background:rgba(11,31,85,.42)}
-.logo{position:relative;color:#fff;line-height:.8;font-size:min(29vw,21vh);text-shadow:0 .035em 0 var(--rojo),0 .07em 0 var(--noche),0 0 .22em rgba(11,31,85,.75)}
-.logo small{display:block;font-size:.42em;margin:0 0 .06em .1em}.logo span{display:flex;align-items:center}
-.logo svg{width:.72em;height:.72em;margin:0 .02em;animation:gira 26s linear infinite}
-.logo i{position:absolute;right:-.02em;top:-.02em;font-style:normal;font-size:.42em;color:var(--sol)}
+.hero{container-type:size;flex:1 1 0;min-height:128px;display:grid;place-items:center;overflow:hidden;background:rgba(11,31,85,.42)}
+.logo{color:#fff;line-height:.8;font-size:min(24vw,9vh);font-size:min(25cqw,31cqh);text-align:center;text-transform:uppercase;text-shadow:0 .04em 0 var(--rojo),0 .08em 0 var(--noche),0 0 .22em rgba(11,31,85,.75)}
+.logo img{display:block;height:2.3em;margin:0 auto -.1em}
 @keyframes gira{to{transform:rotate(360deg)}}
 .panel{background:var(--azul);border-top:7px solid;border-image:linear-gradient(90deg,#fff 0 25%,var(--rojo) 25% 75%,#fff 75%) 1;padding:4px max(5vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(5vw,16px,env(safe-area-inset-left,0px))}
 .panel .fine{margin-top:10px}
 #app:not(.tall) #menu.m-title{flex-direction:row}
-#app:not(.tall) .logo{font-size:min(15.5vw,38vh)}
+#app:not(.tall) .logo{font-size:min(13vw,26vh);font-size:min(19cqw,31cqh)}
 #app:not(.tall) .panel{flex:0 0 340px;border-top:0;border-left:7px solid;border-image:linear-gradient(#fff 0 25%,var(--rojo) 25% 75%,#fff 75%) 1;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;padding:10px max(16px,env(safe-area-inset-right,0px)) 14px 16px}
 #app[data-s=TITLE]:not(.tall){place-content:center start}
 
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,46%),1fr));gap:10px}
 .teams button{display:flex;align-items:center;gap:11px;min-height:66px;padding:8px 5px 8px 11px;border-radius:14px;background:#fff;color:var(--noche);text-align:left;box-shadow:0 4px 0 #8ea2d4}
 .teams button:active{transform:translateY(3px);box-shadow:none}.teams button:disabled{opacity:.35}
-.teams b{display:block;line-height:1}.teams span>b{font-size:clamp(16.5px,5.3vw,21px)}.teams .crest b{font-size:calc(var(--s)*.38);line-height:1.2}.teams small{font-size:14px;line-height:1.2;color:#3d4d80}
+.teams b,.versus b,td,.lead{overflow-wrap:anywhere}.teams b{display:block;line-height:1}.teams span>b{font-size:clamp(16.5px,5.3vw,21px)}.teams .crest b{font-size:calc(var(--s)*.38);line-height:1.2}.teams small{font-size:14px;line-height:1.2;color:#3d4d80}
+
+.names{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}#menu.m-names>.names{max-width:980px}
+.names li{display:grid;grid-template-columns:46px 1fr 62px;align-items:center;gap:7px 11px;padding:10px 11px;border-radius:14px;background:#fff;color:var(--noche)}.names .crest{grid-row:span 2}
+.names input{width:100%;height:42px;padding:0 9px;border:2px solid #b9c6ea;border-radius:9px;background:#fff;color:inherit;font:700 21px/1 Compas,"Arial Narrow",system-ui,sans-serif;-webkit-user-select:text;user-select:text}
+.names input:focus{outline:0;border-color:var(--rojo)}.names [data-k=siglas]{text-align:center;padding:0;text-transform:uppercase}.names [data-k=estadio]{grid-column:2/4;height:36px;font:500 16px/1 system-ui,sans-serif}
 
 .versus{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center}
 .versus p{display:grid;justify-items:center;gap:12px}.versus p>b{font-size:24px;line-height:1}.versus em{font-style:normal;color:var(--suave);font-size:16px}
@@ -142,4 +145,4 @@ fieldset button{min-height:52px;border-radius:12px;background:var(--noche);font-
 .cup{position:relative;width:min(230px,38vh);margin:0 auto 12px;display:grid;place-items:center}.cup svg{animation:gira 14s linear infinite}.cup .crest{position:absolute}
 @media(max-height:430px){.how{grid-template-columns:1fr 1fr;gap:10px 18px}.how li{grid-template-columns:70px 1fr;font-size:15px;line-height:1.3}.pic i{width:56px;height:56px;font-size:18px}.pic .c{font-size:15px}.pic .n{width:27px;height:27px;font-size:16px}.versus p{gap:9px}.bars{grid-template-columns:1fr 1fr;gap:5px 22px;margin:12px 0 10px}#menu:not(.m-title){padding-top:10px;padding-bottom:10px}#menu.m-help:not(.m-title)>.how,#menu.m-help:not(.m-title)>.main{max-width:none}.teams button{min-height:58px}.btn{min-height:46px;margin-top:9px}.btn.main{min-height:52px}.btn b{font-size:22px}.btn.main b{font-size:25px}.panel .fine{display:none}.card{padding:14px}.score>b{font-size:42px}.cup{display:none}h2{margin-bottom:8px}}
 @media(max-height:640px) and (orientation:portrait){.versus .crest{--s:52px!important}.versus p{gap:7px}.bars{gap:3px;margin:9px 0 8px}.steps li{padding:4px 0 3px}.m-cup .lead,.m-liga .lead{margin-bottom:4px}}
-@media(prefers-reduced-motion:reduce){.logo svg,.cup svg,#bA.now{animation:none}}
+@media(prefers-reduced-motion:reduce){.cup svg,#bA.now{animation:none}}

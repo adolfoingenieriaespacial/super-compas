@@ -1,14 +1,13 @@
-/* Estadio Puente de Piedra, La Argentina de Grecia. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
+/* El de Grecia, en La Argentina. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
-  club: 'SPO',
-  nombre: 'Estadio Puente de Piedra',
+  club: 'GRE',
   ciudad: 'La Argentina de Grecia',
   cesped: 'sintetico',
   lleno: 0.72,
   colores: { grada: '#33373e' },                  // butacas
 
   gradas: [                                       // una sola, con el nombre del club escrito en las butacas
-    { desde: 24, hasta: 64, pisos: [7], escaleras: 20, butacas: 'SPORTING', letreros: ['SPORTING FC'], muro: 'SPORTING FC' },
+    { desde: 24, hasta: 64, pisos: [7], escaleras: 20, butacas: '{CLUB}', letreros: ['{CLUB}'], muro: '{CLUB}' },
   ],
   cabeceras: [{}, { filas: 4, visita: true }],    // Sur, la nueva
   torres: [18, 70],

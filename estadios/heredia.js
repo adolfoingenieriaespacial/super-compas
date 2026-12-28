@@ -1,16 +1,14 @@
-/* Estadio Carlos Alvarado, Santa Bárbara de Heredia: la casa de Herediano mientras termina el nuevo Rosabal Cordero.
-   Qué significa cada dato: LEEME.md, en esta misma carpeta. */
+/* El de Heredia, en Santa Bárbara. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
   club: 'HER',
-  nombre: 'Estadio Carlos Alvarado',
   ciudad: 'Santa Bárbara de Heredia',
   cesped: 'sintetico',
   lleno: 0.92,
   colores: { letras: '#f5c518' },
 
   gradas: [
-    { desde: 12, hasta: 53, pisos: [6], techo: true, letreros: ['HEREDIANO', 'ESTADIO CARLOS ALVARADO'], muro: 'EL TEAM' },        // Oeste, la más vieja; el techo de zinc es de 2025
-    { desde: 57, hasta: 77, pisos: [4], escaleras: 10, visita: [66, 77] },                                                          // las que se agregaron en 2023; el lugar es supuesto
+    { desde: 12, hasta: 53, pisos: [6], techo: true, letreros: ['{CLUB}', '{ESTADIO}'], muro: '{CLUB}' },        // Oeste, la más vieja, con techo de zinc
+    { desde: 57, hasta: 77, pisos: [4], escaleras: 10, visita: [66, 77] },        // y una más baja
   ],
   cabeceras: [{ filas: 4 }, { filas: 4 }],
   torres: [8, 80],

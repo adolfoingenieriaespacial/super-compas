@@ -7,7 +7,7 @@ const part=async(name,f)=>{ console.log(name); try{ await f(); }catch(e){ ok(fal
  const open=async(size,saved)=>{ const p=await b.newPage({viewport:size||{width:844,height:390}}); p.on('pageerror',e=>errs.push(e.message)); if(saved) await p.addInitScript(s=>localStorage.setItem('super-compas-26',s),saved); await p.goto(FILE); await p.waitForTimeout(400); return p; };
  // the clock of the page stops: from here on the test moves the match, one step at a time
  const still=p=>p.evaluate(()=>{ frame=()=>{}; seen=true; const id=x=>TEAMS.find(t=>t.id===x);
-  window.fresh=()=>{ mode='amistoso'; userTeam=id('CAR'); oppTeam=id('SAP'); startMatch(); step(1200,()=>M.phase==='play'); M.dead=null; };
+  window.fresh=()=>{ mode='amistoso'; userTeam=id('CAR'); oppTeam=id('TIB'); startMatch(); step(1200,()=>M.phase==='play'); M.dead=null; };
   window.step=(n,stop)=>{ let k=0; while(k++<n&&!(stop&&stop())){ updateMatch(); latch.A=latch.B=false; } return k<=n; };
   // a pass from one of yours to another, with the rivals far away; near: the one who gets it is in front of their goal
   window.pass=near=>{ fresh(); const [a,z]=[M.home.list[6],M.home.list[9]], g=goalMouth(M.home.dir), y=near?g.y-M.home.dir*190:CY;
@@ -43,6 +43,6 @@ const part=async(name,f)=>{ console.log(name); try{ await f(); }catch(e){ ok(fal
  await part('4. The length of a match, and what was saved before',async()=>{ const read=p=>p.evaluate(()=>({halfLen,diff:DIFFS[diff],tie,seen}));
   const a=await open(); ok((await read(a)).halfLen===120,'somebody new starts with halves of 2:00'); const old=(o)=>JSON.stringify(Object.assign({v:2,halfLen:90,diff:1,tie:1,muted:false,seen:true,tour:null,liga:null},o));
   for(const [o,h,d] of [[{},120,'Normal'],[{diff:0},120,'Fácil'],[{diff:3},120,'Experto'],[{halfLen:180,diff:2},180,'Difícil'],[{halfLen:60},60,'Normal'],[{v:3,halfLen:120,diff:0.75},120,'Intermedio'],[{v:3,halfLen:90},90,'Normal']]){ const p=await open(null,old(o)), r=await read(p); ok(r.halfLen===h&&r.diff===d&&!r.seen,'saved with version '+(o.v===3?5:4)+': '+JSON.stringify(o)+', and the controls are explained once more',r.halfLen+' s, '+r.diff); await p.close(); }
-  const p=await open(); await still(p); const r=await p.evaluate(()=>{ halfLen=90; diff=0.75; save(); const t=localStorage.getItem('super-compas-26'); halfLen=30; diff=3; load(t); return halfLen+' '+DIFFS[diff]; }); ok(r==='90 Intermedio','what you choose from now on is kept',r); });
+  const p=await open(); await still(p); const r=await p.evaluate(()=>{ halfLen=90; diff=0.75; save(); const t=localStorage.getItem(KEY); halfLen=30; diff=3; load(t); return halfLen+' '+DIFFS[diff]; }); ok(r==='90 Intermedio','what you choose from now on is kept',r); });
 
  console.log('\nscript errors: '+([...new Set(errs)].join(' | ')||'none')+' | failed checks: '+bad); await b.close(); process.exit(bad||errs.length?1:0); })();

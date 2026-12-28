@@ -1,19 +1,18 @@
-/* Estadio Fello Meza, Cartago. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
+/* El de Cartago. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
   club: 'CAR',
-  nombre: 'Estadio Fello Meza',
   ciudad: 'Cartago',
   cesped: 'natural',
   lleno: 0.93,
-  franja: 2,                                      // la gradería queda lejos de la cancha: se pensó como estadio olímpico
+  franja: 2,                                      // la gradería queda lejos de la cancha
 
   gradas: [                                       // Sombra
     { desde: 6, hasta: 78, pisos: [3, 4, 'palcos'], techo: true, palcos: [28, 56],
-      letreros: ['ESTADIO FELLO MEZA', 'CARTAGINÉS'], muro: 'CARTAGINÉS' },
+      letreros: ['{ESTADIO}', '{CLUB}'], muro: '{CLUB}' },
   ],
   cabeceras: [
-    { filas: 6 },                                 // Preferencial Norte
-    { filas: 6, visita: true },                   // Popular Sur
+    { filas: 6 },                                 // Norte
+    { filas: 6, visita: true },                   // Sur
   ],
   torres: [2, 82],
 

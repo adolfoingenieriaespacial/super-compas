@@ -1,14 +1,13 @@
-/* Estadio Municipal de Pérez Zeledón, San Isidro de El General. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
+/* El de San Isidro de El General. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
-  club: 'PZ',
-  nombre: 'Estadio Municipal',
+  club: 'SIS',
   ciudad: 'San Isidro de El General',
   cesped: 'sintetico',
   lleno: 0.8,
 
   gradas: [                                       // Sol
     { desde: 9, hasta: 75, pisos: [6], entradas: 3, escaleras: 5.5, visita: [64, 75],
-      letreros: ['GUERREROS DEL SUR', 'PÉREZ ZELEDÓN'], muro: 'PÉREZ ZELEDÓN' },
+      letreros: ['{ESTADIO}', '{CLUB}'], muro: '{CLUB}' },
   ],
   torres: [4, 80],
 

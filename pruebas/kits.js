@@ -1,6 +1,6 @@
 // can everybody be told apart? Every pair of clubs, on both grounds: shirts, keepers and the dots on the little map. node kits.js
 const { chromium } = require('playwright');
-(async()=>{ const b=await chromium.launch(), p=await b.newPage({viewport:{width:390,height:664}}); await p.goto('file://'+require('path').resolve(__dirname,'../index.html')); await p.waitForTimeout(300);
+(async()=>{ const b=await chromium.launch(), p=await b.newPage({viewport:{width:390,height:664}}); await p.goto('file://'+require('path').resolve(process.env.JUEGO||__dirname+'/../index.html')); await p.waitForTimeout(300);
  const r=await p.evaluate(()=>{ go=()=>{}; scene='T'; const o={pairs:0,shirts:[],keepers:[],map:[],closest:{shirts:999,map:999}};
    const rgb=v=>v[0]==='#'?hex2rgb(v):v.match(/\d+/g).slice(0,3).map(Number), far=(a,b)=>{ const x=rgb(a), y=rgb(b); return Math.round(Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])); };
    const dots=()=>{ const seen=[]; ctx.fillRect=(x,y,w)=>{ if(Math.abs(w-2.3)<0.01) seen.push(ctx.fillStyle); }; drawRadar(); delete ctx.fillRect; return [seen[1],seen[12]]; };      // eleven of the visitors, then eleven at home

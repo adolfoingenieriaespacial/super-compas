@@ -195,6 +195,7 @@ function paintAround(s,P,y1,yh,hidden,day,nave){         // y1: the wall; yh: th
 }
 
 const LETTER={A:'69F99',B:'E9E9E',C:'78887',D:'E999E',E:'F8E8F',F:'F8E88',G:'78B97',H:'99F99',I:'E444E',J:'1119E',K:'9ACA9',L:'8888F',M:'9FF99',N:'9DB99',O:'69996',P:'E9E88',Q:'699A5',R:'E9EA9',S:'7861E',T:'E4444',U:'99996',V:'99966',W:'99FF9',X:'99699',Y:'99716',Z:'F124F'};
+const named=(t,club)=>t.replace('{CLUB}',club.short).replace('{ESTADIO}',club.ground||club.short).toUpperCase();          // what a sign says
 function spell(t,seats,rows){                            // a word written with the seats, five rows high and four seats for each letter: 2 in a letter, 1 around it, 0 far from it
   const n=t.length*5-1, from=seats-n>>1, up=Math.max(0,(rows-5)>>1), at=Array.from({length:5},(_,j)=>Array.from({length:n+2},(_,k)=>1+(k&&k<=n&&(k-1)%5<4?parseInt((LETTER[t[Math.floor((k-1)/5)]]||'00000')[4-j],16)>>(3-(k-1)%5)&1:0)));
   return (i,r)=>(at[r-up]||[])[i-from+1]||0;
@@ -211,7 +212,7 @@ function paintStand(G,host,guest,wet){
     T.pisos.forEach((n,j)=>{ const end=j===T.pisos.length-1;
       if(n==='palcos'){ l.push({k:'palcos',d,z,h:2.6*M1,j}); z+=2.6*M1; return; }
       if(j){ l.push({k:'baranda',d,z,h:1.1*M1,j}); z+=1.1*M1-7.4; d+=4; }
-      l.push(rows={k:'filas',d,z,rows:n,word:!j&&T.butacas,j}); d+=n*TREAD; z+=(n-1)*RISER; const h=(!end?0.85:T.techo?3.4:2.7)*M1; l.push({k:'fondo',d,z,h,open:end&&!T.techo}); if(!end) z+=h; });
+      l.push(rows={k:'filas',d,z,rows:n,word:!j&&T.butacas?bare(named(T.butacas,host)):'',j}); d+=n*TREAD; z+=(n-1)*RISER; const h=(!end?0.85:T.techo?3.4:2.7)*M1; l.push({k:'fondo',d,z,h,open:end&&!T.techo}); if(!end) z+=h; });
     const box=l[l.length-1].k==='palcos'; if(box&&T.techo) l.push({k:'fondo',d,z,h:1.3*M1}); if(T.techo){ const e=Math.max(D0+8,rows.d-1.5*M1), y=EYE.up-(EYE.up-(box?z:z+1.42*M1))*e/(box?d:d-TREAD*0.4)+0.35*M1; roof={d:e,z:y,lid:y+1.9*M1,to:d+6,up:y+1.9*M1+(d+6-e)*0.05}; }
     const back=roof?[roof.to,roof.up]:[d,box?z:z+2.7*M1]; return {T,i,l,rows,roof,back,A0,A1,every,wide,first,doors,foe:T.visita&&T.visita.map(along),top:Math.min(seenAt(...back),roof?seenAt(roof.d,roof.lid):1e9),
       stair:a=>a>=first&&(a-first)%every<wide, block:a=>Math.floor((a-first)/every)+1, door:a=>doors.some(c=>Math.abs(a-c)<1.1*M1)}; };
@@ -271,13 +272,13 @@ function paintStand(G,host,guest,wet){
     if(G.pantalla!==undefined){ const a=along(G.pantalla), z=highAt(front-82), d=D0-1; for(const o of [-41,35]) face(s,a+o,a+o+5,d,0,z,(x,b,y,y0)=>s.bar(x,y,y0,STEEL,0.75*day));
       face(s,a-61,a+61,d,z-71,z,(x,b,y,y0)=>{ s.bar(x,y,y0,DARK,1); if(Math.abs(b-a)>58) return; const m=y+8+Math.round((y0-y)*0.2); s.bar(x,m,y0-8,[14,30,66],1); s.bar(x,y+8,m,b<a?main:second,1); for(let j=y+8;j<y0-8;j+=4) s.over(x,j,[0,0,0],0.16); }); } };
   const ink=C.letras||(lumOf(C.muro||host.kit.shirt)>150?'#12203c':'#ffffff'), write=(t,a,d,z,size,c)=>signs.push({t,a,d,z,size,ink:c||ink}), hides=Math.max(0,EYE.up-(EYE.up-ADH)*D0/DF);          // hides: how much of the wall is behind the hoardings
-  for(const p of plans){ const {T,A0,A1,rows,roof:R}=p, named=t=>t.replace('{CLUB}',host.short.toUpperCase()), names=(T.letreros||[]).map(named), many=m=>Math.max(1,Math.round((T.hasta-T.desde)/m)), last=p.l[p.l.length-1], seats=p.l[0];
+  for(const p of plans){ const {T,A0,A1,rows,roof:R}=p, own=host.signs, names=(T.letreros&&own.letreros||T.letreros||[]).map(t=>named(t,host)), many=m=>Math.max(1,Math.round((T.hasta-T.desde)/m)), last=p.l[p.l.length-1], seats=p.l[0];
     if(names.length&&(R||last.open)) for(let k=0,m=many(17);k<m;k++) write(names[k%names.length],A0+(A1-A0)*(k+0.5)/m,R?R.d:last.d,R?R.z+1.25*M1:last.z+2.1*M1,R?12:10.2);
-    if(T.muro) for(let k=0,m=many(15);k<m;k++) write(named(T.muro),A0+(A1-A0)*(k+0.5)/m,D0,(hides+PARAPET-3)/2,Math.min(9.1,(PARAPET-3-hides)*0.84));
-    for(let i=0,m=many(8);i<m;i++){ const a=A0+(A1-A0)*(i+0.2+hash(i,121+p.i)*0.6)/m; if(T.butacas&&Math.abs(a+12-(A0+A1)/2)<T.butacas.length*2.5*SEAT+24) continue; const away=p.foe&&a>p.foe[0]&&a<p.foe[1], [c,d]=away?rgbs([guest.kit.shirt,guest.kit.alt]):[main,second], r=Math.floor(hash(i,122)*Math.max(1,seats.rows-2)), [x,y]=spot(a,seats.d+r*TREAD,seats.z+r*RISER+8); flags.push({p,q:seats,r,x:Math.round(x),y:Math.round(y),away:!!away,c:i%3?c:d,d:i%3?d:c,n:i}); } }
+    if(T.muro) for(let k=0,m=many(15);k<m;k++) write(named(own.muro||T.muro,host),A0+(A1-A0)*(k+0.5)/m,D0,(hides+PARAPET-3)/2,Math.min(9.1,(PARAPET-3-hides)*0.84));
+    for(let i=0,m=many(8);i<m;i++){ const a=A0+(A1-A0)*(i+0.2+hash(i,121+p.i)*0.6)/m; if(seats.word&&Math.abs(a+12-(A0+A1)/2)<seats.word.length*2.5*SEAT+24) continue; const away=p.foe&&a>p.foe[0]&&a<p.foe[1], [c,d]=away?rgbs([guest.kit.shirt,guest.kit.alt]):[main,second], r=Math.floor(hash(i,122)*Math.max(1,seats.rows-2)), [x,y]=spot(a,seats.d+r*TREAD,seats.z+r*RISER+8); flags.push({p,q:seats,r,x:Math.round(x),y:Math.round(y),away:!!away,c:i%3?c:d,d:i%3?d:c,n:i}); } }
   crowd(s);
   const lawn=rgbs(turf()); for(let x=0;x<w;x++){ const y0=row(x,D0,0), y1=row(x,DF,0)+2, sin=tan[x]*cos[x]; for(let y=y0;y<y1;y++){ const l=EYE.up*ARC/(y+0.5+low), a=l*sin, c=track(G,Math.max(0,Math.abs(a)-DE),Math.max(0,l*cos[x]-DF)); s.set(x,y,c||lawn[Math.floor((a+LEN/2)/BAND)&1],c?(0.94+0.1*noise(x*0.15,y*0.15))*day:y-y0<8?0.7:0.97); } for(let y=y1;y<h;y++) s.px[y*w+x]=0; }          // the ground from there to the hoardings
-  poles(s); if(G.pantalla!==undefined){ const a=along(G.pantalla), d=D0-1, z=highAt(front-82); write(()=>M.score.join(' - '),a,d,z-37,30.8,'#ffe27a'); write(()=>M.home.team.id+'  '+M.away.team.id,a,d,z-58,14.8,'#ffe27a'); }
+  poles(s); if(G.pantalla!==undefined){ const a=along(G.pantalla), d=D0-1, z=highAt(front-82); write(()=>M.score.join(' - '),a,d,z-37,30.8,'#ffe27a'); write(()=>M.home.team.code+'  '+M.away.team.code,a,d,z-58,14.8,'#ffe27a'); }
   const out={img:s.strips(), wide:w, high:h, mid, low, y0:GTOP, top, hz, foot, front, gap, signs, people, crowd:(s,mood)=>{ crowd(s,mood); poles(s); }, ends:[0,1].map(side=>paintEnd((G.cabeceras||[])[side]||{},side,host,guest,G,day,hz,front))}; GROVE.clear(); return out;
 }
 
@@ -326,7 +327,7 @@ function lettering({t,size,ink}){
 }
 const drop=l=>{ for(const c of l) if(c) c.width=c.height=0; };          // a canvas that nobody will look at again: phones allow so many, and take their time to clear them
 function paintGround(G,host,guest,wet){                  // kept while the same clubs meet on the same ground
-  const l=G.club+wet, k=[host.id,guest.id,wet].join();
+  const l=G.club+wet, k=[host.id,host.short,host.ground,guest.id,wet].join();
   if(painted[0]!==l){ drop([land]); land=paintLand(G.paisaje||{},wet); painted[0]=l; }
   if(painted[1]!==k){ if(stand) drop([...stand.img,...stand.ends.flatMap(e=>e.img)]); quiet(); stand=paintStand(G,host,guest,wet); painted[1]=k; }
 }
