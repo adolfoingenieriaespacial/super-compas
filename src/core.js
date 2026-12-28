@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const R=4;                                // canvas pixels per view unit
-const VERSION='10, prueba 1';              // shown on the title screen; it goes up with every version worth keeping
+const VERSION='10, prueba 2';              // shown on the title screen; it goes up with every version worth keeping
 const TOP=16;                             // the view starts at y 16
 let VIEW=[320,208], ZOOM=1, W, VH, H;     // what you see of the pitch, in units. On a phone it is less, so that the players are bigger
 let UI=1;                                 // and what keeps the map and the marks there at the size they always had
@@ -90,7 +90,7 @@ function buzz(ms){ if(!muted&&!inDemo&&touchUI&&navigator.vibrate) try{ navigato
    A press is latched until the next game step, so a quick tap is never lost on a slow phone.
    On a keyboard there is one key for each thing, and whoever plays can choose another: [which one it is, what is written on it]. */
 const keys={}, touch={jx:0, jy:0, A:false, B:false, C:false}, latch={A:false, B:false, C:false};
-const USUAL={A:['KeyF','F'], B:['KeyD','D'], C:['Space','Espacio'], up:['ArrowUp','↑'], down:['ArrowDown','↓'], left:['ArrowLeft','←'], right:['ArrowRight','→']};
+const USUAL={A:['KeyA','A'], B:['KeyS','S'], C:['Space','Espacio'], up:['ArrowUp','↑'], down:['ArrowDown','↓'], left:['ArrowLeft','←'], right:['ArrowRight','→']};
 const WAYS={up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]}, CAPS={Space:'Espacio',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ShiftLeft:'Mayús',ShiftRight:'Mayús',Backspace:'Borrar'};
 let binds={...USUAL};
 const bound=code=>Object.keys(binds).find(k=>binds[k][0]===code), isDown=k=>!!keys[binds[k][0]];

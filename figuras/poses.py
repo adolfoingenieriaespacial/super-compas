@@ -222,12 +222,13 @@ def keeper():                                          # name: the drawings, eac
     o["punt"]=turn(D3,[got(punt(0),(52,0,104)),(punt(1),(48,-8,58)),(punt(2),(float(foot[8])+9,float(foot[9]),float(foot[10])+9)),(punt(3),None)]); o["sad"]=[(sad(k),None) for k in (0,1)]
     o["wide"]=[(wide(k),None) for k in range(3)]; o["flunge"]=lunge(1,-90); o["fdive"]=flight(1,-90); o["frise"]=getup(1,-90); return o          # penalties: facing us, and to his right, which is the left of the screen
 
-# ---- the public. Of those in front of the camera only what shows over the row before them is drawn, so they are standing men cut at the knees and brought down to the height of a seat
-def fan(kind,turn=0):                                  # turn: how far he looks to one side
-    A=dict(sit=((30,10,26,58),(24,12,24,66)),fold=((38,12,66,100),(44,10,62,104)),clap=((50,6,40,88),(54,4,38,84)),up=((160,19,0,18),(154,22,0,24)),fist=((172,12,0,16),(18,14,24,54)),wave=((156,30,-8,28),(150,32,-8,32)))[kind]
-    ch,hd=dict(sit=((9,-turn*0.5,2),(6,-turn,0)),fold=((2,-turn*0.4,0),(3,-turn,2)),clap=((6,-turn*0.4,-2),(4,-turn,-3)),up=((-4,0,2),(-8,-turn,0)),fist=((-2,8,4),(-6,-turn,3)),wave=((-3,0,-2),(-5,-turn,-3)))[kind]
-    return pose(-90+turn*0.2,0,(0,0,-1),(0,0,0),ch,hd,(4,4,6,4,0,0),(4,4,6,4,0,0),*A,0,40+len(kind)*20)
-FRONT=[fan("sit"),fan("sit",26),fan("fold",10),fan("clap"),fan("up"),fan("fist"),fan("wave")]
+# ---- the public. Whoever sits on the far side is seen from the front, and the further along the pitch he is, the more to one side: three views, that the game mirrors. They look at the pitch, so their heads turn back towards its middle
+VIEWS=(4,13,22)
+SEAT=((85,15,-2,82,0,0),(81,18,-5,90,6,0)); FEET=((4,4,6,4,0,0),(8,5,8,10,0,0))
+def fan(v,legs,ch,hd,l,r): return pose(-90+v,0,(0,0,-1),(0,0,0),ch,(hd[0],hd[1]-v*0.9,hd[2]),*legs,l,r,0,90)
+def front(v): return [fan(v,SEAT,(10,0,0),(6,0,0),(44,8,8,34),(40,8,8,40)), fan(v,SEAT,(3,-6,0),(2,-20,2),(30,10,62,98),(36,8,58,102)), fan(v,SEAT,(30,0,0),(-14,10,0),(62,2,30,58),(58,4,32,62)), fan(v,SEAT,(14,0,-2),(-2,8,-3),(66,8,30,62),(62,8,30,66)),
+      fan(v,FEET,(-4,0,2),(-8,-6,0),(160,19,0,18),(154,22,0,24)), fan(v,FEET,(-2,8,4),(-6,-10,3),(172,12,0,16),(18,14,24,54)), fan(v,FEET,(-3,0,-2),(-5,6,-3),(156,30,-8,28),(150,32,-8,32))]
+FRONT=[p for v in VIEWS for p in front(v)]
 def bench(ch,hd,l,r): return pose(-TV-5,0,(0,0,-1),(0,0,0),ch,hd,(86,7,6,84,0,0),(80,9,8,96,6,0),l,r,0,90)         # behind the goals they are seen from one side, from head to foot
 SIDE=[bench((10,0,0),(4,0,0),(44,8,8,30),(40,8,8,36)),bench((4,-8,0),(2,-22,0),(30,10,62,98),(36,8,58,102)),bench((16,0,0),(-2,0,0),(66,8,30,62),(62,8,30,66)),
       pose(-TV-5,0,(0,0,-1),(0,0,0),(-4,-8,2),(-6,-14,0),(4,4,6,4,0,0),(8,5,8,10,0,0),(160,22,0,16),(150,24,0,26),0,90)]

@@ -45,13 +45,13 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/empates.js` | Los empates: qué partidos se definen, el tiempo extra y los penales |
 | `node pruebas/jugabilidad.js` | Las jugadas de primera, el número en el borde, los cinco niveles y que lo guardado con versiones anteriores siga abriendo |
 | `node pruebas/jugadas.js` | El botón «Cambiar», los cuatro remates en el aire, el momento de peligro, la estrella, el penal a media jugada, los goles contados, el público y que el gol se vea sin nada encima |
-| `node pruebas/teclas.js` | Las teclas de la computadora: F, D y espacio, y que cada quien pueda escoger las suyas, también a media jugada, sin mouse y con lo que ya tenía guardado; en el teléfono no cambia nada |
+| `node pruebas/teclas.js` | Las teclas de la computadora: A, S y espacio, y que cada quien pueda escoger las suyas, también a media jugada, sin mouse y con lo que ya tenía guardado; en el teléfono no cambia nada |
 | `node pruebas/portero.js` | El portero: que los guantes y la bola se encuentren en cada parada, que la tenga en las manos hasta soltarla, una jugada para cada tiro y que nunca se quede como estatua |
 | `node pruebas/penales.js` | Los penales: la rueda, el botón, las teclas, el mouse y el dedo sobre el marco, al patear y al atajar; los pasos de los dos porteros sobre la línea y el lado que dejan abierto; que lo que se ve sea lo que pasa, y qué tan difíciles son en cada nivel |
 | `node pruebas/camara.js` | La cámara: una perspectiva real en la que quien lleva la bola siempre mide lo mismo, más cerca en el teléfono e igual en la tableta y la computadora; su jugador siempre a la vista, la rueda, la toma inicial y los penales |
 | `node pruebas/instalar.js` | Que se pueda instalar en un teléfono y que siempre abra la versión que está en línea |
 | `node pruebas/piernas.js` | Que el pie de apoyo se quede donde pisó |
 | `node pruebas/kits.js` | Que en los noventa cruces, en las dos canchas, se distingan los dos equipos y sus porteros, también en el mapa |
-| `node pruebas/estadios.js` | Que las fichas estén bien llenas, que todo gire junto con la cancha y la gradería tenga el tamaño de quien se sienta en ella, y que cada partido se juegue donde el local |
+| `node pruebas/estadios.js` | Que las fichas estén bien llenas, que todo gire junto con la cancha y la gradería tenga profundidad y el tamaño de quien se sienta en ella, y que cada partido se juegue donde el local |
 
 Letra: Barlow Condensed, licencia SIL OFL 1.1 (ver `LICENCIA-letra-Barlow-Condensed.txt`).

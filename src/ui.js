@@ -314,7 +314,7 @@ function newest(){
 /* ---------- 19. SAVED PROGRESS ----------
    Kept on this phone or computer only. Everything works without it. */
 const KEY='super-compas-26';
-const pack=()=>JSON.stringify({v:4,halfLen,diff,tie,muted,seen,keys:binds,tour,liga},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
+const pack=()=>JSON.stringify({v:4,halfLen,diff,tie,muted,seen,binds,tour,liga},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
 function save(){ try{ localStorage.setItem(KEY,pack()); }catch(e){} }
 function load(text){
   try{
@@ -323,8 +323,8 @@ function load(text){
     else if(![2,3,4].includes(s.v)) return;
     if(s.v<3){ if(s.halfLen===90) s.halfLen=120; }                                                  // so did the longer halves
     if(s.v<4) s.seen=false;                                                                     // and the third button
-    if(PERIODS.includes(s.halfLen)) halfLen=s.halfLen; if(DIFFS[s.diff]) diff=s.diff; if(s.tie===0) tie=0; muted=!!s.muted; seen=!!s.seen&&(touchUI||!!s.keys);          // on a computer the keys changed, so it says once more which ones they are
-    const ks=s.keys&&Object.keys(USUAL).map(k=>s.keys[k]); if(ks&&ks.every(v=>Array.isArray(v)&&usable(v[0])&&typeof v[1]==='string'&&v[1].length<9)&&new Set(ks.map(v=>v[0])).size===ks.length) Object.keys(USUAL).forEach((k,i)=>{ binds[k]=ks[i]; });
+    if(PERIODS.includes(s.halfLen)) halfLen=s.halfLen; if(DIFFS[s.diff]) diff=s.diff; if(s.tie===0) tie=0; muted=!!s.muted; seen=!!s.seen&&(touchUI||!!s.binds);          // on a computer the keys changed, so it says once more which ones they are
+    const ks=s.binds&&Object.keys(USUAL).map(k=>s.binds[k]); if(ks&&ks.every(v=>Array.isArray(v)&&usable(v[0])&&typeof v[1]==='string'&&v[1].length<9)&&new Set(ks.map(v=>v[0])).size===ks.length) Object.keys(USUAL).forEach((k,i)=>{ binds[k]=ks[i]; });
     const c=s.tour, l=s.liga;
     if(c&&c.user.kit&&c.group.length===4&&c.semiOpp.kit&&c.finalOpp.kit&&['grupo','semi','final'].includes(c.stage)&&c.idx>=0&&c.idx<=4) tour=c;
     if(l&&l.user.kit&&l.rounds.length===9&&l.round>=0&&l.round<=9&&['regular','semi','final','out','done'].includes(l.stage)&&TEAMS.every(t=>l.table[t.id].t===t)) liga=l;

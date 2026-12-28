@@ -80,6 +80,7 @@ Todo se dibuja a la escala de los jugadores, y un poco más pequeño entre más 
 ## Lo que ya viene resuelto
 
 - La cámara no cambia de lugar: está a media cancha, a 44 metros de la banda y 20 de alto, y solo gira y acerca, como en televisión. Por eso la gradería, los muros, los anuncios, las casas, los árboles y las montañas giran junto con la cancha, y todo se pinta una sola vez.
+- La profundidad de las graderías. La ficha dice qué hay y dónde; el dibujante pone cada fila más atrás y más alta que la anterior, inclina las escaleras hacia el centro, saca el techo por delante y sienta al público mirando a la cancha, tal como se ve desde la cámara.
 - La lluvia, los colores de cada club, la ropa del público y el marcador de la pantalla.
 - Si falta un dato o está mal escrito, `_ver.js` y la prueba dicen cuál es.
 
