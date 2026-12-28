@@ -7,9 +7,11 @@ if shutil.which('node'):                                  # a comma missing in o
     for f in [path('../nombres.js')]+sheets:
         r=subprocess.run(['node','--check',f],capture_output=True,text=True)
         if r.returncode: sys.exit('No se armó el juego. Hay un error en '+'\n'.join(r.stderr.split('\n')[:5]))
-names=rd('../nombres.js'); app=re.search(r"const APP='([^']+)'",names)
-if not app: sys.exit("No se armó el juego. En nombres.js falta la línea const APP='…', el nombre que queda debajo del ícono.")
-head=rd('head.html').replace('@APP@',app[1])
+names=rd('../nombres.js'); head=rd('head.html')
+for k in ('JUEGO','APP'):                                 # what the game is called, and what it is called under its icon
+    name=re.search(r"const %s='([^']+)'"%k,names)
+    if not name: sys.exit("No se armó el juego. En nombres.js falta la línea const %s='…', el nombre del juego."%k)
+    head=head.replace('@%s@'%k,name[1])
 if 'const OCULTA=true' in names: head=head.replace('<title>','<meta name="robots" content="noindex">\n<title>')      # it does not come out in searches
 font=base64.b64encode(open(path('compas.woff2'),'rb').read()).decode()
 player=base64.b64encode(open(path('jugador.png'),'rb').read()).decode()          # the one on the cover: figuras/logo.py

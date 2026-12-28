@@ -45,7 +45,7 @@ const VIEWS={
   TITLE(){
     const c=tour?`Seguís con ${tour.user.short}, partido ${cupGame()} de 6`:'Ganá 6 partidos y sos campeón';
     const l=liga&&liga.stage!=='out'&&liga.stage!=='done'?`Seguís con ${liga.user.short}, ${ligaRound().toLowerCase()}`:'Todos contra todos, 9 jornadas';
-    return `<div class="hero"><h1 class="logo"><img src="data:image/png;base64,@JUGADOR@" alt="">Mejenga</h1></div>
+    return `<div class="hero"><h1 class="logo" aria-label="${JUEGO}"><img src="data:image/png;base64,@JUGADOR@" alt="">${JUEGO.replace(/^(\S+) (\S+) (\S+)$/,(m,a,b,c)=>`<small>${a}</small>${b.replace('o',wheelSVG)}<i>${c}</i>`)}</h1></div>
       <div class="panel">${btn('play',tour?'Seguir la copa':'Jugar la copa','main',c,'copa')}${btn('play','Torneo Apertura','',l,'liga')}${btn('play','Partido amistoso','','Vos elegís los dos equipos','amistoso')}
       <p class="pair">${btn('help','Cómo jugar','low')}${btn('opts','Opciones','low')}</p>
       <p class="fine">${AVISO} Versión ${VERSION}.</p></div>`;
@@ -147,7 +147,7 @@ function matchEnded(){
   result={head,sub,buttons:buttons.replace('</button>','</button>'+btn('share','Compartir el partido','low')),champ,score:[a,b],pens:pk,extra:M.half>2,step,goals:M.goals}; save(); go('OVER');
 }
 const LINK='https://adolfoingenieriaespacial.github.io/mejenga/';          // what is shared always leads to the public copy
-const story=()=>`Mejenga\n${M.home.team.short} ${result.score.join(' – ')} ${M.away.team.short}${result.pens?` (${result.pens.join(' – ')} en penales)`:''}\n${result.goals.map(g=>g.at+' '+tale(g,true)+'\n').join('')}${LINK}`;
+const story=()=>`${JUEGO}\n${M.home.team.short} ${result.score.join(' – ')} ${M.away.team.short}${result.pens?` (${result.pens.join(' – ')} en penales)`:''}\n${result.goals.map(g=>g.at+' '+tale(g,true)+'\n').join('')}${LINK}`;
 const DO={
   title(){ startDemo(); go('TITLE'); },
   play(m){ mode=m; picking=0;
@@ -331,7 +331,7 @@ function newest(){
 
 /* ---------- 19. SAVED PROGRESS ----------
    Kept on this phone or computer only, and each copy of the game has its own. Everything works without it. */
-const KEY=APP.toLowerCase().replace(/[^a-z]+/g,'-'), FIRST='super-compas-26';          // FIRST: where it was kept until version 10
+const KEY=bare(JUEGO).toLowerCase().replace(/ /g,'-'), FIRST='super-compas-26';          // FIRST: where it was kept until version 10
 const MOVED={LDA:'ALA',SAP:'TIB',PZ:'SIS',SPO:'GRE',SC:'QUE',INT:'PIT'};                 // and what some clubs were called in there
 const pack=()=>JSON.stringify({v:5,halfLen,diff,tie,muted,seen,binds,tour,liga,mine},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
 function save(){ try{ localStorage.setItem(KEY,pack()); }catch(e){} }

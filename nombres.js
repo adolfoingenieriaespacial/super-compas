@@ -1,11 +1,12 @@
 /* LOS NOMBRES REALES. Este archivo es lo que hace que esta sea la copia interna: el código es el mismo de la pública.
-   Si se cambia APP, el avance de cada persona empieza de cero.
+   JUEGO va en la portada y en lo que se comparte, y con ese nombre se guarda el avance de cada persona: si se cambia, empieza de cero. APP va debajo del ícono y en una de las vallas.
 
    equipo: hasta 16 letras. siglas: hasta 3, para el escudo y el marcador. estadio: hasta 30.
    letreros y muro: lo que dicen la franja de arriba y el muro de abajo de la gradería. Sin ellos, el nombre del estadio y el del equipo. */
-const APP='Mejenga interna';
+const JUEGO='Súper Compas ’26';
+const APP='Súper Compas';
 const OCULTA=true;                                                // para que no salga en los buscadores
-const AVISO='Copia interna, con los nombres reales. Para compartir en público está la otra.';          // va en la portada, abajo
+const AVISO='Juego de aficionados. No tiene relación oficial con los clubes ni con la liga.';          // va en la portada, abajo
 const NOMBRES={
   HER:{ equipo:'Herediano', siglas:'HER', estadio:'Estadio Carlos Alvarado', letreros:['HEREDIANO','ESTADIO CARLOS ALVARADO'], muro:'EL TEAM' },
   ALA:{ equipo:'Alajuelense', siglas:'LDA', estadio:'Estadio Alejandro Morera Soto', letreros:['LA CATEDRAL DEL FÚTBOL','ALAJUELENSE'], muro:'LIGA DEPORTIVA ALAJUELENSE' },

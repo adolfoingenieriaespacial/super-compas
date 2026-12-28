@@ -49,7 +49,7 @@ function chain(pts,c,lw){ path(pts); ctx.strokeStyle=c; ctx.lineWidth=lw; ctx.st
 
 /* --- the hoardings --- */
 const SKINS=['#f0c59a','#c98a5e','#e2ab7c','#8d5a3b'];
-const ADS=[['PURA VIDA','#ffffff','#c8202f'],['MEJENGA','#12307c','#ffc72c'],['¡QUÉ GOLAZO!','#ffc72c','#12307c'],
+const ADS=[['PURA VIDA','#ffffff','#c8202f'],[APP.toUpperCase(),'#12307c','#ffc72c'],['¡QUÉ GOLAZO!','#ffc72c','#12307c'],
            ['¡TUANIS!','#e8542a','#ffffff'],['¡VAMOS!','#ffffff','#12307c'],['BUENA NOTA','#1d7a46','#ffffff']];
 let boards=null;
 const ADW=112, ADH=15;                                   // eighty centimetres high, next to a player

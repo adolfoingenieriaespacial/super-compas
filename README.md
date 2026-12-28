@@ -1,18 +1,20 @@
-# MEJENGA, copia interna
+# SÚPER COMPAS ’26
 
-El mismo juego de [mejenga](https://github.com/adolfoingenieriaespacial/mejenga), con los nombres reales de los diez clubes de la primera división de Costa Rica y de sus estadios. Hasta la versión 10 se llamó Súper Compas ’26.
+Fútbol de recreativa con los diez clubes de la primera división de Costa Rica: escogés club, jugás con los dos pulgares y vas por la copa.
 
 **Jugar: https://adolfoingenieriaespacial.github.io/super-compas/**
 
-Es para uso personal. La que se comparte en público es la otra, con equipos inventados: https://adolfoingenieriaespacial.github.io/mejenga/
+Es gratis y se juega en el navegador, en el teléfono o en la computadora. Tiene copa, torneo y partidos amistosos, con cinco niveles de dificultad. El avance se guarda en el aparato de cada quien; no hay cuentas ni servidor.
 
 Juego de aficionados, sin relación con los clubes, la UNAFUT ni sus patrocinadores. Los jugadores, los uniformes y los escudos están dibujados para el juego: no son los oficiales.
 
 ## Las dos copias
 
-El código es el mismo y se cambia primero en la pública. Después se copian aquí `src/`, `estadios/`, `figuras/` y `pruebas/`, y se arma con `python3 src/build.py`. Lo propio de esta copia es `nombres.js`, los cuatro `icono-*.png` (amarillos), `manifest.webmanifest` y este archivo.
+Esta es la interna: lleva los nombres reales y es para uso personal. La que se comparte en público se llama [Mejenga](https://github.com/adolfoingenieriaespacial/mejenga), y es el mismo juego con equipos inventados.
 
-Con las dos carpetas una al lado de la otra, `node pruebas/nombres.js ../super-compas`, desde la pública, revisa que el código sea el mismo y que ningún nombre real haya quedado en la pública.
+El código se cambia primero en Mejenga. Después se copian aquí `src/`, `estadios/`, `figuras/` y `pruebas/`, y se arma con `python3 src/build.py`. Lo propio de esta copia es `nombres.js`, los cuatro `icono-*.png` (amarillos), `manifest.webmanifest` y este archivo.
+
+Con las dos carpetas una al lado de la otra, `node pruebas/nombres.js ../super-compas`, desde la de Mejenga, revisa que el código sea el mismo y que ningún nombre real haya quedado en la pública.
 
 ## Versiones
 
@@ -20,7 +22,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 
 | Versión | Fecha | Qué trae |
 |---|---|---|
-| 11.1 | a prueba | Se llama «Mejenga», con un jugador que patea la bola en la portada y en el ícono. Los nombres de los equipos y de los estadios se pueden cambiar en Opciones |
+| 11.2 | 28 de diciembre de 2026 | Un jugador que patea la bola en la portada y en el ícono. Los nombres de los equipos y de los estadios se pueden cambiar en Opciones, y solo cambian en el aparato de cada quien |
 | [10](https://github.com/adolfoingenieriaespacial/super-compas/tree/646a595c2fb413503fc7befc6de7573b832083bf) | 28 de diciembre de 2026 | En la computadora se tira con A, se pasa con S y se cambia de jugador con la barra espaciadora, lejos de las flechas, y cada quien puede escoger sus teclas. La gradería de enfrente tiene profundidad, con cada fila más atrás y más alta. El público está sentado y solo se pone de pie con un gol de su equipo |
 | [9](https://github.com/adolfoingenieriaespacial/super-compas/tree/dd6eb76275f1d017ec904e4108f0a714999d5536) | 28 de diciembre de 2026 | El partido se ve como en televisión: desde lo alto de la gradería, a media cancha, con una cámara que gira hacia donde va la bola. Quien la lleva se ve del mismo tamaño que en la 8. Cada gol se ve completo, y el mensaje sale después, abajo |
 | [8](https://github.com/adolfoingenieriaespacial/super-compas/tree/73ee7bc8240add969521d16f2a73a3b662cf8480) | 26 de diciembre de 2026 | El doble de resolución: caras, manos y números que se leen, césped con textura, líneas curvas sin esquinas, bola más redonda, público más definido, casas con puertas y ventanas, y lluvia que salpica. Se juega igual que la 7 |
