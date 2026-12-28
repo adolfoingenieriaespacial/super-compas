@@ -176,7 +176,7 @@ function refresh(){                       // scoreboard and button names, touche
   put(bA.lastChild,air?AIR[air.k].name:near?'Tirar':!has?'Barrer':inTheBox(p)?'Centrar':'Pase largo'); put(bB.lastChild,has?'Pasar':'Quitar');
   bA.classList.toggle('hot',near); bA.classList.toggle('now',M.chance); bA.classList.toggle('on',touch.A||!!p.air||!!early&&!early.low); bB.classList.toggle('on',touch.B||!!early&&early.low);         // it stays down until he does it
   bC.hidden=!M.next;
-  dirEl.hidden=M.phase==='sede'||Math.abs(see(goalMouth(M.home.dir))[0]-W/2)<W/2-8;                      // it would cover the goal, and by then you see where it is
+  dirEl.hidden=M.phase==='sede'||M.phase==='goal'||Math.abs(see(goalMouth(M.home.dir))[0]-W/2)<W/2-8;                      // it would cover the goal, and by then you see where it is
   dirEl.className=(M.home.dir<0?'der':'izq')+(M.phase==='kickoff'||M.clock<5?' big':'');
 }
 

@@ -680,7 +680,7 @@ function tale(g, all){
   const how=g.how?g.how[0].toUpperCase()+g.how.slice(1)+', el ':'El ', from=all&&g.fed?(g.fed.by===1?', a pase del portero':`, a ${g.fed.high?'centro':'pase'} del ${g.fed.by}`):'';
   return how+g.num+' de '+g.team.short+from;
 }
-const PARTY=4.8;                                         // seconds of celebration
+const PARTY=4.8, SEEN=1.5;                               // seconds of celebration, and of those, the first ones: the ball in the net and nothing over the picture
 function scoreGoal(scoringSide){
   const i = scoringSide===M.home?0:1;
   const last=ball.last, by=ball.by.side!==scoringSide&&last.side===scoringSide&&last.role!=='GK'?last:ball.by, own=by.side!==scoringSide, fed=          // off one of his own men it is his
@@ -691,7 +691,7 @@ function scoreGoal(scoringSide){
   M.hero=own||by.role==='GK'?near:by;
   M.phase='goal'; M.pt=PARTY; M.to={x:Math.min(M.hero.x,Math.max(PITCH.x0+48,M.hero.x-370)), y:goalMouth(scoringSide.dir).y-scoringSide.dir*fansOf(scoringSide)}; M.shake=0.3; sfx.goal(); cheers(scoringSide); buzz([40,60,120]);
   for(let n=0;n<70;n++) M.bits.push({x:CX+rnd(-200,200), y:ball.y+rnd(-190,190), z:rnd(60,190), vx:rnd(-24,24), vy:rnd(-24,24), vz:rnd(-50,-25), t:rnd(2,3.6), g:0, c:n%3?scoringSide.kit.shirt:scoringSide.kit.alt});       // coloured paper
-  show('¡GOOOL!', tale(g), 1.4, 'gol');                              // then the celebration can be seen
+  hideMsg();                                             // the message can wait
   M.nextKick = other(scoringSide);
 }
 function travel(b, dt){                                 // the ball on its own, through the air or along the grass
@@ -762,7 +762,8 @@ function updateMatch(){
     else { for(const p of players){ integrate(p); legs(p); } cameraUpdate(); return; }
   }
   if(M.phase==='goal'){
-    M.pt-=RT; const A=IN.shoot()||IN.pass(); if(A&&!prevShoot&&M.pt<PARTY-1.4) M.pt=0; prevShoot=prevPass=A;                     // any button goes on
+    M.pt-=RT; if(M.pt<=PARTY-SEEN&&M.pt+RT>PARTY-SEEN) show('¡GOOOL!', tale(M.goals[M.goals.length-1]), 2.4, 'gol');                // now that it has been seen, and under the scorer
+    const A=IN.shoot()||IN.pass(); if(A&&!prevShoot&&M.pt<PARTY-SEEN-0.6) M.pt=0; prevShoot=prevPass=A;                     // any button goes on
     if(!ball.owner){                                   // the net stops the ball
       ball.x+=ball.vx*DT; ball.y+=ball.vy*DT; ball.vz-=GRAV*DT; ball.z=Math.max(0,ball.z+ball.vz*DT);
       if(ball.y<PITCH.y0-22||ball.y>PITCH.y1+22){ ball.y=clamp(ball.y,PITCH.y0-22,PITCH.y1+22); ball.vx*=0.8; }
@@ -775,7 +776,7 @@ function updateMatch(){
       else accelTo(p,0,0);
       integrate(p); legs(p);
     }
-    if(M.pt<=0){ resetPositions(M.nextKick); M.phase='kickoff'; M.pt=1.6; }
+    if(M.pt<=0){ hideMsg(); resetPositions(M.nextKick); M.phase='kickoff'; M.pt=1.6; }
     cameraUpdate(); return;
   }
   if(M.phase==='half'){
@@ -850,14 +851,15 @@ function openingShot(){                                  // the whole ground fro
   zoom(Math.pow(clamp(Math.min(VIEW[1]/(TOPY+58-sky),VIEW[0]/330),0.4,1),1-k)); cam.turn=turn; cam.lens=lerp(far/Math.cos(turn),play.lens,k); cam.up=0; cam.up=lerp(TOP-look().Y-cam.lens/DF*(EYE.up-highAt(sky)),play.up,k);          // with the sky at the top
 }
 function cameraUpdate(){                                 // follows the ball, and shows a little more of where the play is going
-  const f=M.phase==='goal'&&M.pt<=PARTY-1.1?M.hero:ball, on=M.phase==='play', o=ball.owner, t=o||ball.to, near=t&&t.role!=='GK'&&inShootRange(t), F=look().F, half=Math.atan(W/2/F);
-  const to={x:near&&!o&&f===ball?(f.x+t.x)/2:f.x, y:f.y+(o||near||!on?0:ball.vy*0.2)}, l=bearing(to); let turn=l, up=0; if(on&&o&&o.role!=='GK'&&!near) turn=bearing({x:to.x,y:to.y+o.dir*W*(UI<1?0.2:0.13)/KX});
-  if(on&&near){ const m=W*(UI<1?0.38:0.36)/F, g=goalMouth(t.dir), n=clamp(88-VH*0.24,0,46); turn+=clamp(bearing(g)-turn,-m,m); up=clamp((see(to)[1]-see(g,GH/2)[1])*0.7,-n,n); }       // near their goal it turns and tilts, so that the goal can be seen; and more on a phone, where less of the pitch fits
-  if(UI<1&&on){                                          // on a phone less of the pitch fits: it moves over so that you see your man too, as long as the ball does not get to the edge
+  const goal=M.phase==='goal', f=goal&&M.pt<=PARTY-SEEN?M.hero:ball, on=M.phase==='play', o=ball.owner, shot=on&&!o&&!ball.to&&ball.last&&ball.age<1.5&&ball.vy*ball.last.dir>150?ball.last:null, t=o||ball.to||shot,
+    g=goal?f===ball&&goalMouth(M.scorer.dir):on&&t&&t.role!=='GK'&&inShootRange(t)&&goalMouth(t.dir), F=look().F, half=Math.atan(W/2/F);          // g: the goal that has to be in the picture
+  const to={x:g&&on&&!o&&ball.to?(f.x+t.x)/2:f.x, y:f.y+(o||g||!on?0:ball.vy*0.2)}, l=bearing(to); let turn=l, up=0; if(on&&o&&o.role!=='GK'&&!g) turn=bearing({x:to.x,y:to.y+o.dir*W*(UI<1?0.2:0.13)/KX});
+  if(g){ const m=W*(UI<1?0.38:0.36)/F, n=clamp(88-VH*0.24,0,46); turn+=clamp(bearing(g)-turn,-m,m); up=clamp((see(to)[1]-see(g,GH/2)[1])*0.7,-n,n); }       // near their goal it turns and tilts, so that the goal can be seen; and more on a phone, where less of the pitch fits
+  if(UI<1&&on&&!shot){                                   // on a phone less of the pitch fits: it moves over so that you see your man too, as long as the ball does not get to the edge
     const both=(v,a,ra,b,rb)=>clamp(clamp(v,a-ra,a+ra),b-rb,b+rb), me=M.control, len=away(to.x)/Math.cos(l)*Math.cos(l-turn), base=VH*(1-MID)+EYE.up, row=o=>{ const b=bearing(o); return base-EYE.up*len*Math.cos(b)/away(o.x)/Math.cos(b-turn); };          // row: how far each one is from the bottom, as things are
-    turn=both(turn,bearing(me),half*(1-28/W),bearing(ball),half*(1-(near?56:72)/W)); up=both(up,row(me)-VH/2+8,VH/2-24,row(ball)-VH/2,VH/2-40);
+    turn=both(turn,bearing(me),half*(1-28/W),bearing(ball),half*(1-(g?56:72)/W)); up=both(up,row(me)-VH/2+8,VH/2-24,row(ball)-VH/2,VH/2-40);
   }
-  const v=framing(to,turn,up,on&&near?{x:GOAL.x1,y:goalMouth(t.dir).y}:null), k=onScreen(f)?1:2; cam.turn=lerp(cam.turn,v.turn,(near?0.07:0.09)*k); cam.lens=lerp(cam.lens,v.lens,0.09*k); cam.up=lerp(cam.up,v.up,0.09*k);          // and in a hurry if the ball is out of the picture, as when it goes to a corner
+  const v=framing(to,turn,up,g?{x:GOAL.x1,y:g.y}:null), k=onScreen(f)?1:2; cam.turn=lerp(cam.turn,v.turn,(g?0.07:0.09)*k); cam.lens=lerp(cam.lens,v.lens,0.09*k); cam.up=lerp(cam.up,v.up,0.09*k);          // and in a hurry if the ball is out of the picture, as when it goes to a corner
 }
 function finishMatch(won){
   M.over=true; M.won=won;

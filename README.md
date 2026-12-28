@@ -43,7 +43,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/bots.js` | La dificultad y cómo caen los goles, con jugadores simulados |
 | `node pruebas/empates.js` | Los empates: qué partidos se definen, el tiempo extra y los penales |
 | `node pruebas/jugabilidad.js` | Las jugadas de primera, el número en el borde, los cinco niveles y que lo guardado con versiones anteriores siga abriendo |
-| `node pruebas/jugadas.js` | El botón «Cambiar», los cuatro remates en el aire, el momento de peligro, la estrella, el penal a media jugada, los goles contados y el público |
+| `node pruebas/jugadas.js` | El botón «Cambiar», los cuatro remates en el aire, el momento de peligro, la estrella, el penal a media jugada, los goles contados, el público y que el gol se vea sin nada encima |
 | `node pruebas/portero.js` | El portero: que los guantes y la bola se encuentren en cada parada, que la tenga en las manos hasta soltarla, una jugada para cada tiro y que nunca se quede como estatua |
 | `node pruebas/penales.js` | Los penales: la rueda, el botón, las teclas, el mouse y el dedo sobre el marco, al patear y al atajar; los pasos de los dos porteros sobre la línea y el lado que dejan abierto; que lo que se ve sea lo que pasa, y qué tan difíciles son en cada nivel |
 | `node pruebas/camara.js` | La cámara: una perspectiva real en la que quien lleva la bola siempre mide lo mismo, más cerca en el teléfono e igual en la tableta y la computadora; su jugador siempre a la vista, la rueda, la toma inicial y los penales |

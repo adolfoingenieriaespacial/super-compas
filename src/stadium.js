@@ -326,13 +326,13 @@ function cheers(side){
   const v=look(), pens=M.phase==='pens', u=M.phase==='goal'?framing(M.to):cam, [l,r]=pens?[EDGE+LEN/2*BACK-W/2,EDGE+LEN/2*BACK+W/2]:[farSpan(v.t,v.F),farSpan(u.turn,u.lens)].reduce((a,b)=>[Math.min(a[0],b[0]),Math.max(a[1],b[1])]);
   const x0=Math.max(0,Math.round(l*S)-240), w=Math.min(stand.wide,Math.round(r*S)+240)-x0, y0=Math.max(0,Math.round((-64-stand.y0)*S)), h=Math.round((stand.front-stand.y0)*S)-y0, i=v.t>0?1:0, E=stand.ends[i], ex=Math.max(0,Math.floor((WIDEST-Math.abs(v.t)-Math.atan(W/2/v.F)-0.03)*ARC));
   const up=half=>{ const s=cells(w,h,x0,y0); stand.crowd(s,x0,x0+w,{half,away:!mine}); return s.done(); }, behind=half=>{ const s=cells(E.wide-ex,E.foot(ex),ex,0); E.sit(s,half); return s.done(); };
-  const p=party=[up(0)]; p.x=x0/S; p.y=stand.y0+y0/S; p.till=clock+PARTY; p.at=clock; p.end=i; p.ex=ex; p.ends=null; p.todo=[()=>{ p[1]=up(1); }]; if(!pens&&E.rows&&E.away!==mine&&ex<E.wide-300) p.todo.push(()=>{ p.ends=[behind(0)]; },()=>{ p.ends.push(behind(1)); });          // the first half at once, and the rest in the next pictures, so that a slow phone does not stop at the goal
+  const p=party=[]; p.x=x0/S; p.y=stand.y0+y0/S; p.till=clock+PARTY; p.at=clock+0.25; p.end=i; p.ex=ex; p.ends=null; p.todo=[()=>{ p[0]=up(0); },()=>{ p[1]=up(1); }]; if(!pens&&E.rows&&E.away!==mine&&ex<E.wide-300) p.todo.unshift(()=>{ p.ends=[behind(0)]; },()=>{ p.ends.push(behind(1)); });          // when the ball is already in the net, and each half in a picture of its own, so that a slow phone does not stop at the goal
 }
 const wholeGround=()=>stand?stand.top-52:-60;                             // where the view has to begin for the stand to fit whole, with some sky over it
 const farSpan=(t,F)=>[-1,1].map(i=>EDGE+(LEN/2+DF*Math.tan(t+i*Math.atan(W/2/F)))*BACK);          // which stretch of the painting of the far side is seen when the camera is turned by t
 function farSide(x0,x1,top){                             // that stretch of it, in its own units, from the row top down to the grass
   const a=Math.max(0,Math.floor(x0*S)), b=Math.min(stand.wide,Math.ceil(x1*S)), put=(g,gx,gy,l,r)=>{ const y=Math.max(0,Math.floor((top-gy)*S)), h=Math.min(g.height,Math.ceil((GRASS-gy)*S))-y, m=Math.max(l,gx), n=Math.min(r,gx+g.width)-m; if(n>0&&h>0) ctx.drawImage(g,m-gx,y,n,h,m/S,gy+y/S,n/S,h/S); };
-  stand.img.forEach((g,i)=>put(g,i*STRIP,stand.y0,a,b)); if(party&&clock<party.till) put(party[Math.floor(clock*4.4)%2]||party[0],Math.round(party.x*S),party.y,a,b);
+  stand.img.forEach((g,i)=>put(g,i*STRIP,stand.y0,a,b)); if(party&&party[0]&&clock<party.till) put(party[Math.floor(clock*4.4)%2]||party[0],Math.round(party.x*S),party.y,a,b);
 }
 function drawSigns(put){ for(const g of stand.signs){ const m=()=>lettering(typeof g.t==='function'?{...g,t:g.t()}:g); put(g.x,()=>{ const c=m(), w=c.width/R, t=c.height/R; ctx.drawImage(c,g.x-w/2,g.y-t/2,w,t); }); } }
 /* the mountains, out of focus, like whatever is far away. x: where the middle of the painting goes; k: how big; y: where the horizon is. To the sides it goes on as in a mirror */
