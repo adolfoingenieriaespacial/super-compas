@@ -99,8 +99,9 @@ const VIEWS={
       <p class="score"><span>${crest(M.home.team,44)}</span><b>${r.score[0]} – ${r.score[1]}</b><span>${crest(M.away.team,44)}</span></p>${p}<p class="lead">${r.sub}</p>${r.goals.length?`<ul class="goals">${r.goals.map(g=>`<li class="${g.side?'':'me'}"><b>${g.at}</b> ${tale(g,true)}</li>`).join('')}</ul>`:''}${r.buttons.replace('</button>','</button>'+(r.step===undefined?'':r.step===diff?`<p class="fine">Ahora jugás en ${DIFFS[diff]}.</p>`:btn('level',(r.step>diff?'Subir a ':'Bajar a ')+DIFFS[r.step],'low','',String(r.step))))}</div>`;
   }
 };
+let shown=0;                               // when the screen you see came out
 function go(name){
-  scene=name; if(name!=='KEYS') asking=''; releaseAll(); app.dataset.s=name; menu.hidden=name==='MATCH';
+  scene=name; shown=performance.now(); if(name!=='KEYS') asking=''; releaseAll(); app.dataset.s=name; menu.hidden=name==='MATCH';
   if(name!=='MATCH'){ menu.className='m-'+name.toLowerCase(); menu.innerHTML=VIEWS[name](); menu.scrollTop=0; }
   else menu.innerHTML='';
   crowd(0, name==='MATCH'&&!muted); fit(); last=0;
@@ -293,7 +294,7 @@ addEventListener('keydown',e=>{
     for(const b of all){ if(b===all[cur]) continue; const r=b.getBoundingClientRect(), dx=r.left+r.width/2-a.left-a.width/2, dy=r.top+r.height/2-a.top-a.height/2, f=dx*mx+dy*my, s=Math.abs(dx*my)+Math.abs(dy*mx);
       if(f>4&&f+s*2<bs){ bs=f+s*2; best=b; } }
     if(best) best.focus();
-  } else if((c==='Enter'||c==='NumpadEnter'||c==='Space')&&cur<0){ if(main){ e.preventDefault(); main.click(); } }
+  } else if((c==='Enter'||c==='NumpadEnter'||c==='Space')&&cur<0){ if(main){ e.preventDefault(); if(!e.repeat&&(scene!=='OVER'||performance.now()-shown>700)) main.click(); } }          // the space bar may still be down from the match: the result is not skipped with it
   else if(c==='Escape'){ const b=menu.querySelector('.back'); if(b) b.click(); }
 });
 addEventListener('keyup',e=>{ keys[e.code]=false; });
