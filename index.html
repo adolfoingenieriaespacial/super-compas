@@ -231,7 +231,7 @@ const TEAMS = [
 const $=id=>document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const R=4;                                // canvas pixels per view unit
-const VERSION='10, prueba 2';              // shown on the title screen; it goes up with every version worth keeping
+const VERSION='10, prueba 3';              // shown on the title screen; it goes up with every version worth keeping
 const TOP=16;                             // the view starts at y 16
 let VIEW=[320,208], ZOOM=1, W, VH, H;     // what you see of the pitch, in units. On a phone it is less, so that the players are bigger
 let UI=1;                                 // and what keeps the map and the marks there at the size they always had
@@ -2018,13 +2018,13 @@ function paintStand(G,host,guest,wet){
         if(solar&&q>0.12&&q<0.88){ const v=(a-25)%77; if(a>25&&v<67&&a<A1-A0-30){ const bar=Math.abs(q-0.5)<0.05||v%5.6<0.5; c=bar?[120,150,196]:[30,52,104]; f=1; } } s.bar(x,y,y+1,c,f*day); } }
     face(s,A0,A1,R.d,R.z,R.lid,(x,a,y,y0)=>{ const m=row(x,R.d,plate), v=((a-A0)*3.52)%72, z=y0-4-Math.round((v<36?v:71-v)*(y0-m-8)/36); s.bar(x,m,y0,DARK,0.95); s.bar(x,m,m+4,STEEL,0.5*day); s.bar(x,y0-4,y0,STEEL,0.42*day); s.bar(x,z-4,z-2,STEEL,0.62*day); s.bar(x,z-2,z,STEEL,0.4*day); s.bar(x,y,m,main,0.98*day); s.bar(x,y,y+6,[255,255,255],0.95*day); s.bar(x,m-10,m,main,0.6*day); }); };
   const flag=(s,g,k)=>{ s.box(g.x,g.y-168,4,168,[70,60,50],1); s.box(g.x,g.y-168,1,168,[70,60,50],1.6); for(let i=4;i<104;i++){ const a=i*0.075+g.n+k*2.2, y=g.y-166+Math.round(Math.sin(a)*6.8*Math.min(1,i/32)), f=(0.94+0.16*Math.cos(a))*day; s.box(g.x+i,y,1,22,g.c,f); s.box(g.x+i,y+22,1,22,g.d,f); s.box(g.x+i,y+44,1,22,g.c,f); } };
-  /* the public, the furthest row first, with the posts and the flags that there are among them. Who sits where, and how, is thought of once. mood: which half is on its feet, and whether they are the visitors */
+  /* the public, the furthest row first, with the posts and the flags that there are among them. Who sits where, and how, is thought of once, and nobody gets up but for a goal of his team. mood: which half is on its feet, and whether they are the visitors */
   const castOf=(p,q)=>{ const l=[], seats=Math.floor((p.A1-p.A0-6)/SEAT), from=(p.A0+p.A1-seats*SEAT)/2, word=q.word&&spell(q.word,seats,q.rows), post=p.roof&&q===p.rows?Math.min(2,q.rows-1):-1, seed=(p.i*40+q.j*9+3)*131;
     for(let r=q.rows-1;r>=0;r--){ const d=q.d+(r+0.55)*TREAD, z=q.z+r*RISER, L=lit(p,d,z); if(r===post-1) l.push({draw:s=>posts(s,p,q.d+post*TREAD+2,q.z+post*RISER)});
       for(let n=0;n<seats;n++){ const a=from+(n+0.5+(word?0:r%2*0.5-0.25))*SEAT; if(p.stair(a-5)||p.stair(a+5)||r<6&&(p.door(a-5)||p.door(a+5))) continue;
         const id=seed+r*401+n, t=hash(id,1)/full, on=word?word(n,r):0, [x,y,u]=spot(a,d,z), m=u*M1;
         if(word) l.push({x,draw(s){ const c=on>1?WHITE:tones[0], W=Math.round(SEAT*u*0.84), X=Math.round(x)-(W>>1), Y=Math.round(y-m*0.8), H=Math.round(m*0.42); for(let j=0;j<H;j++){ const e=Math.max(0,3-j); s.box(X+e,Y+j,W-e*2,1,c,(j<4?1.25:j>H-6?0.7:1)*L); if(j>=4&&j<=H-6) s.box(X+W-5,Y+j,5,1,c,0.8*L); } }});                          // his seat
-        if(t>=1||on) continue; const away=!!p.foe&&a>p.foe[0]&&a<p.foe[1], calm=t<0.3?0:t<0.56?1:t<0.7?2:t<0.84?3:t<0.92?4:t<0.965?5:6, side=lookOf(a/d), o=(away?theirs:ours)(id), light=L*(0.93+0.1*hash(id,11)), k=m*0.96/SIDE_M, flip=side?a<0:hash(id,7)<0.5, jump=hash(id,14)*16; people.push([away,a]);
+        if(t>=1||on) continue; const away=!!p.foe&&a>p.foe[0]&&a<p.foe[1], calm=t<0.36?0:t<0.67?1:t<0.84?2:3, side=lookOf(a/d), o=(away?theirs:ours)(id), light=L*(0.93+0.1*hash(id,11)), k=m*0.96/SIDE_M, flip=side?a<0:hash(id,7)<0.5, jump=hash(id,14)*16; people.push([away,a]);
         l.push({x,draw(s,mood){ const up=mood&&away===mood.away&&id%2===mood.half, kind=up?4+id%3:calm; sitter(s,F.fan+side*7+kind,x,y-(up?jump:0),o,light,k,flip,null,kind===6); }}); }
       for(const g of flags) if(g.p===p&&g.q===q&&g.r===r) l.push({x:g.x,draw:(s,mood)=>flag(s,g,mood&&g.away===mood.away?mood.half:0)}); }
     return l; };
@@ -2077,7 +2077,7 @@ function paintEnd(E,side,host,guest,G,day,hz,front){
   if(rows) for(let d=end;d>300;d-=every) for(const o of [0,wide]) for(let i=0;i<rows*24;i++){ const r=i/24, [x,y,u]=place(at(r),d-o,floor+r*step+14); if(x>=0&&x<last){ s.box(Math.round(x),Math.round(y),3,4,RAIL,0.95*day); if(!(i%24)) s.box(Math.round(x),Math.round(y),3,Math.round(14*u),RAIL,0.7*day); } }          // and their rails
   const seats=[]; for(let r=rows-1;r>=0;r--) for(let d=end-6-r%2*5,n=0;d>(DE+at(r))/Math.tan(WIDEST)-14;n++,d-=9.4+hash(n,r+side*9)*1.4){ const id=r*311+n+side*77, t=hash(id,1)/full; if(t<1&&!stair(d-3)&&!stair(d+3)) seats.push([r,d,id,t]); }          // the furthest first
   const sit=(s,half)=>{ for(const [r,d,id,t] of seats){ const up=half!==undefined&&id%2===half; if(half!==undefined&&!up) continue; const [x,y,u]=place(at(r)+deep*0.55,d,floor+r*step+(up?hash(id,14)*3.5:0));
-    if(x>-60&&x<last+30) sitter(s,F.side+(up?3:t<0.4?0:t<0.76?1:t<0.93?2:3),x,y,wear(id),day*(1-0.015*r),u*M1*0.96/SIDE_M,false,rim); } };
+    if(x>-60&&x<last+30) sitter(s,F.side+(up?3:t<0.43?0:t<0.82?1:2),x,y,wear(id),day*(1-0.015*r),u*M1*0.96/SIDE_M,false,rim); } };
   sit(s);
   /* the wall in front, and the ground from there to the hoardings */
   for(let x=0;x<=last;x++){ const a=rim[x], b=row(x,gap,0), k=ARC*sin[x]/(DE+gap)/S, d=(DE+gap)/tan[x], n=v=>Math.max(1,Math.round(v*k)); s.box(x,a,1,b-a,main,(((end-d)%59+59)%59<1?0.7:0.86)*day); s.box(x,a,1,n(6),RAIL,0.95*day); s.box(x,a,1,n(2),WHITE,day); s.box(x,a+n(6),1,n(4),main,0.6*day); s.box(x,b-n(8),1,n(8),main,0.6*day);
