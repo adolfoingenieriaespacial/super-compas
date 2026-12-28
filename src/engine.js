@@ -751,7 +751,7 @@ function updateMatch(){
   if(M.phase!=='play'){ pace(1); M.chance=false; M.up=M.next=null; } if(M.shake>0) M.shake-=RT; if(M.flash>0) M.flash-=RT;
   for(const b of M.bits){ b.t-=RT; b.x+=b.vx*RT; b.y+=b.vy*RT; b.vz-=(b.g===undefined?GRAV:b.g)*RT; b.z=Math.max(0,b.z+b.vz*RT); if(!b.z) b.vx=b.vy=0; } if(M.bits.length) M.bits=M.bits.filter(b=>b.t>0);
   if(M.phase==='sede'){                                  // first a look at the ground; any button goes on
-    const A=IN.shoot()||IN.pass(); if(A&&!prevShoot) M.pt=0; prevShoot=prevPass=A; M.pt-=RT;
+    const A=IN.any(); if(A&&!prevShoot) M.pt=0; prevShoot=prevPass=prevChange=A; M.pt-=RT;
     for(const p of players) legs(p);
     if(M.pt>0) openingShot(); else { zoom(1); pointAt(ball); M.phase='kickoff'; M.pt=1.8; sfx.whistle(); show('Atacás hacia la '+attackWord(),'',2.2); }
     return;
@@ -763,7 +763,7 @@ function updateMatch(){
   }
   if(M.phase==='goal'){
     M.pt-=RT; if(M.pt<=PARTY-SEEN&&M.pt+RT>PARTY-SEEN) show('¡GOOOL!', tale(M.goals[M.goals.length-1]), 2.4, 'gol');                // now that it has been seen, and under the scorer
-    const A=IN.shoot()||IN.pass(); if(A&&!prevShoot&&M.pt<PARTY-SEEN-0.6) M.pt=0; prevShoot=prevPass=A;                     // any button goes on
+    const A=IN.any(); if(A&&!prevShoot&&M.pt<PARTY-SEEN-0.6) M.pt=0; prevShoot=prevPass=prevChange=A;                     // any button goes on
     if(!ball.owner){                                   // the net stops the ball
       ball.x+=ball.vx*DT; ball.y+=ball.vy*DT; ball.vz-=GRAV*DT; ball.z=Math.max(0,ball.z+ball.vz*DT);
       if(ball.y<PITCH.y0-22||ball.y>PITCH.y1+22){ ball.y=clamp(ball.y,PITCH.y0-22,PITCH.y1+22); ball.vx*=0.8; }

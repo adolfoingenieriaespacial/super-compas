@@ -126,6 +126,10 @@ td:last-child{font-size:22px}
 .how li{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;font-size:16px;line-height:1.3}.how p b{font-size:19px}
 .pic{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.pic i{font:700 20px/1 Compas,sans-serif;color:var(--noche);display:grid;place-items:center;width:64px;height:64px;border-radius:50%}
 .pic .a{background:var(--sol)}.pic .b{background:var(--cielo)}.pic .c{background:#fff;font-size:17px}.pic .s{width:34px;height:34px}.pic .s path{fill:var(--sol);stroke:var(--noche);stroke-width:1.6}.pic .v{background:var(--sol);border-radius:8px;width:52px;height:32px}.pic .n{width:36px;height:36px;background:var(--cielo);margin:3px;box-shadow:0 0 0 3px var(--noche)}.pic .o{background:var(--noche);color:var(--cielo);box-shadow:0 0 0 3px var(--cielo)}
+.keys{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}.keys button{grid-column:span 3;display:grid;justify-items:center;align-content:center;gap:5px;min-height:88px;padding:9px 4px 11px;border-radius:14px;background:var(--noche);line-height:1.05}
+.keys b{font-size:19px}.keys small{font-size:13.5px;line-height:1.15}.keys kbd{background:#fff;color:var(--noche);min-width:44px;text-align:center;font-size:21px;margin-top:2px}
+.keys .a,.keys .b,.keys .c{grid-column:span 4;color:var(--noche);min-height:112px}.keys .a{background:var(--sol)}.keys .b{background:var(--cielo)}.keys .c{background:#fff}.keys .a b,.keys .b b,.keys .c b{font-size:24px}.keys .a kbd,.keys .b kbd,.keys .c kbd{background:var(--noche);color:#fff}
+.keys button[aria-pressed=true]{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--rojo)}.how+.fine{margin-top:12px}
 fieldset{border:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px}
 legend{font-size:21px;margin-bottom:8px}
 .lvl{grid-template-columns:repeat(5,minmax(45px,auto));gap:6px;margin:0 0 12px}.lvl legend{font-size:18px;margin-bottom:5px}.lvl button{min-height:44px;font-size:clamp(16px,4.5vw,19px);padding:0 2px}.two{grid-template-columns:3fr 2fr}.m-vs .bars{margin:12px 0 10px;row-gap:4px}.m-vs .lvl{margin-bottom:6px}

@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const R=4;                                // canvas pixels per view unit
-const VERSION='9';              // shown on the title screen; it goes up with every version worth keeping
+const VERSION='10, prueba 1';              // shown on the title screen; it goes up with every version worth keeping
 const TOP=16;                             // the view starts at y 16
 let VIEW=[320,208], ZOOM=1, W, VH, H;     // what you see of the pitch, in units. On a phone it is less, so that the players are bigger
 let UI=1;                                 // and what keeps the map and the marks there at the size they always had
@@ -87,14 +87,20 @@ const gasp=()=>roar(0.5,-1);
 function buzz(ms){ if(!muted&&!inDemo&&touchUI&&navigator.vibrate) try{ navigator.vibrate(ms); }catch(e){} }           // phones that can
 
 /* ---------- 4. INPUT ----------
-   A press is latched until the next game step, so a quick tap is never lost on a slow phone. */
+   A press is latched until the next game step, so a quick tap is never lost on a slow phone.
+   On a keyboard there is one key for each thing, and whoever plays can choose another: [which one it is, what is written on it]. */
 const keys={}, touch={jx:0, jy:0, A:false, B:false, C:false}, latch={A:false, B:false, C:false};
-const KA=['KeyK','KeyX','Enter'], KB=['KeyJ','KeyZ','Space'], KC=['KeyL','KeyC'];
-const MOVE={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]};
-const IN={ shoot:()=> latch.A||touch.A||KA.some(k=>keys[k]), pass:()=> latch.B||touch.B||KB.some(k=>keys[k]), change:()=> latch.C||touch.C||KC.some(k=>keys[k]) };
+const USUAL={A:['KeyF','F'], B:['KeyD','D'], C:['Space','Espacio'], up:['ArrowUp','↑'], down:['ArrowDown','↓'], left:['ArrowLeft','←'], right:['ArrowRight','→']};
+const WAYS={up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]}, CAPS={Space:'Espacio',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ShiftLeft:'Mayús',ShiftRight:'Mayús',Backspace:'Borrar'};
+let binds={...USUAL};
+const bound=code=>Object.keys(binds).find(k=>binds[k][0]===code), isDown=k=>!!keys[binds[k][0]];
+const usable=code=>/^(Key[A-Z]|Digit\d|Numpad\w+|Arrow\w+|Space|Enter|Shift\w+|Backspace|Backslash|Bracket\w+|Semicolon|Quote|Backquote|Comma|Period|Slash|Minus|Equal|Intl\w+|Home|End|Page\w+|Insert|Delete)$/.test(code);          // the others belong to the browser
+const written=(code,key)=>CAPS[code]||(/^Numpad\d/.test(code)?'Num '+code[6]:key==='Dead'?'Tilde':key.length===1?key.toUpperCase():key);
+function rebind(k,code,name){ const other=bound(code); if(other) binds[other]=binds[k]; binds[k]=[code,name]; }          // if another thing had that key, they trade
+const IN={ shoot:()=> latch.A||touch.A||isDown('A'), pass:()=> latch.B||touch.B||isDown('B'), change:()=> latch.C||touch.C||isDown('C'), any:()=> IN.shoot()||IN.pass()||IN.change() };
 function axis(){
   let mx=touch.jx, my=touch.jy;
-  for(const k in MOVE) if(keys[k]){ mx+=MOVE[k][0]; my+=MOVE[k][1]; }
+  for(const k in WAYS) if(isDown(k)){ mx+=WAYS[k][0]; my+=WAYS[k][1]; }
   const d=Math.hypot(mx,my); if(d>1){ mx/=d; my/=d; }
   return {x:mx, y:my, d:Math.min(1,d)};
 }
