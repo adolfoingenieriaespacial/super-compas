@@ -5,7 +5,8 @@ W=[90-22.5*k for k in range(9)]; D=(0,-45,-90,45,90); N=16      # moving: nine v
 def moving(G): z=cycle(G,N); return [gait(y,k/N,z[k],G) for y in W for k in range(N)]
 SETS=[("run",moving(RUN)), ("jog",moving(JOG)), ("walk",moving(WALK)), ("kick",[kick(y,k) for y in W for k in range(4)]), ("stand",[stand(y) for y in D]),
       ("slide",[slide(y) for y in D]), ("fall",[fall(0,0),fall(0,1)]), ("cheer",[cheer(-90,k) for k in range(4)]),
-      ("nod",[nod(TV,k) for k in range(3)]), ("volley",[volley(TV,k) for k in range(4)]), ("fly",[fly(TV,k) for k in range(4)]), ("over",[over(-TV,k) for k in range(5)])]      # the four finishes in the air: towards the goal is always a little away from the camera
+      ("nod",[nod(TV,k) for k in range(3)]), ("volley",[volley(TV,k) for k in range(4)]), ("fly",[fly(TV,k) for k in range(4)]), ("over",[over(-TV,k) for k in range(5)]),      # the four finishes in the air: towards the goal is always a little away from the camera
+      ("cut",[cut(y,s,k) for y in W for s in (1,-1) for k in range(3)]), ("lift",[lift(y,k) for y in W for k in range(4)]), ("stab",[stab(y,k) for y in W for k in range(2)])]      # one against one: to his left and to his right, over, and whoever goes for the ball
 KEEPER=keeper(); SETS+=[(k,[p for p,_ in l]) for k,l in KEEPER.items()]; BALLS=[b for l in KEEPER.values() for _,b in l]          # and the goalkeeper, with the place of the ball in each drawing
 FANS=[("fan",[(p,CELL,11) for p in FRONT]), ("side",[(p,CELL,14) for p in SIDE])]          # the public: a pose, the cm of a cell and how much it is seen from above. They are as big as a player, and the game makes each one as small as he is seen
 CACHE=os.environ.get("CACHE",HERE+"/frames.pkl"); LV=12; SHIRT=3; CM=5.1; BALL=2.75                # cm in a view unit; the radius of the ball, in view units

@@ -236,6 +236,7 @@ function poseOf(p){                                       // the frame a player 
   const gk=p.role==='GK', won=M.phase==='goal'&&M.scorer===p.side, still=(p.gait===0&&p.kickT<=0)||M.phase==='half'||M.phase==='ft'||M.phase==='choice', a=p.act;
   if(gk){ const k=keeperPose(p,a,won); if(k) return k; }
   if(a) return [F[a.k]+BEATS[a.k].filter(t=>a.t>=t).length, a.left?1:0, a.up];
+  const duel=duelPose(p); if(duel) return duel;
   if(p.down>0) return [F.fall+(p.down<0.6?1:0), p.face.y>0?1:0, 0];
   if(p.slide>0){ const [d,m]=facing(p,p.face.x,p.face.y,0.62); return [F.slide+d,m,0]; }
   if(!still){ const [d,m]=viewOf(p.way); return p.kickT>0?[F.kick+d*4+p.f,m,0]:[[0,F.walk,F.jog,F.run][p.gait]+d*STEPS+p.f,m,0]; }
@@ -244,6 +245,18 @@ function poseOf(p){                                       // the frame a player 
     return [F.cheer+2+Math.floor(clock*4+p.num)%2,0,0]; }
   const [d,m]=ball.owner===p?facing(p,p.face.x,p.face.y,0.62):facing(p,ball.x-p.x,ball.y-p.y,1.15);      // a man standing still only turns for a good reason
   return [F.stand+d,d===2||d===4?p.num%2:m,0];           // not everybody rests on the same leg
+}
+/* One against one: a feint, or whoever goes for the ball. The leg comes out only when he is nearly there; until then he runs */
+const STEPS_OF={cut:[0.1,0.23], lift:[0.07,0.16,0.33]};             // when each drawing of a feint gives way to the next
+function duelPose(p){
+  const f=p.feint, l=p.lunge, turn=(x,y)=>viewOf(wayOf(...asSeen(p,x,y))); if(M.phase!=='play') return null;
+  if(f){ const [d,m]=turn(f.fx,f.fy), k=STEPS_OF[f.k].filter(t=>f.t>=t).length; if(f.k==='lift'){ const u=f.t/FEINTS.lift.time; return [F.lift+d*4+k, m, Math.max(0,44*u*(1-u))]; }
+    const [r,n]=asSeen(p,f.fx,f.fy), [r2,n2]=asSeen(p,-f.fy*f.s,f.fx*f.s), left=r2*n-n2*r>0; return [F.cut+d*6+(left!==!!m?0:3)+k, m, 0]; }             // in a drawing seen from the other side his left is his right
+  if(l&&l.k==='slide'){ const [d,m]=facing(p,l.x,l.y,0.62); return [F.slide+d,m,0]; }
+  if(l){ if(l.t<-0.17) return null; const [d,m]=turn(l.x,l.y); return [F.stab+d*2,m,0]; }
+  if(p.charge>0&&dist(p,ball)<40){ const [d,m]=turn(p.face.x,p.face.y); return [F.stab+d*2,m,0]; }                        // yours too
+  if(p.lost>0.35&&!(p.down>0)){ const [d,m]=turn(p.face.x,p.face.y); return [F.stab+d*2+1,m,0]; }
+  return null;
 }
 /* The goalkeeper has drawings of his own for almost everything: his moves, small steps facing the ball, the ball in his arms, and never quite still while he waits. */
 const viewOfKeeper=p=>{ const has=ball.owner===p, [d,m]=facing(p,has?0:ball.x-p.x,has?p.dir:ball.y-p.y,0.62); return d>3?[3,p.dir>0?1:0]:[d,m]; };
@@ -277,6 +290,7 @@ function drawMarks(){
   const p=M.control; if(!p || M.demo || M.phase==='goal' || M.phase==='sede') return;
   for(const s of [M.home,M.away]){ const o=s.list[1+ACE], [x,y0,k]=see(o), y=y0-34*k-5*UI; if(o!==p&&onScreen(o)&&y>TOP+4) star(x,y,4.2*UI); }
   if(M.next && M.phase==='play'){ if(onScreen(M.next)) ring(...see(M.next),'#8fd3ff'); }                                    // whom the third button would give you
+  if(ball.lead && coming(p)){ const q=ball.lead, r=9+Math.sin(clock*9)*1.5; if(onScreen(q)) ring(...see(q),'#8fd3ff',r); }                    // the place he is running to
   const [px,py,pk]=see(p); if(M.flash>0) ring(px,py,pk,'#ffffff',11+M.flash*52);
   if((ball.owner===p||coming(p)||p.act) && inShootRange(p) && M.phase==='play'){                                     // the corner a shot would go to
     const g=goalMouth(p.dir), a=pointing(), keeper=other(p.side).gk, side=a&&Math.abs(a.x)>0.4?Math.sign(a.x):keeper.x>g.x?-1:1, [x,y]=see({x:g.x+side*57,y:g.y+p.dir*-8},GH*0.42), r=5.2+Math.sin(clock*9)*0.7;
@@ -291,6 +305,7 @@ function drawMarks(){
   const mate=ball.owner===p||coming(p)&&!p.air?M.mate:null; if(!mate||mate===p) return;
   const [mx,my,mk]=see(mate), m=offMark(mate), d=Math.hypot(mx-px,my-py)||1, ux=m?Math.cos(m.a):(mx-px)/d, uy=m?Math.sin(m.a):(my-py)/d; if(!m) ring(mx,my,mk,'#8fd3ff');
   else sign(m.x,m.y,()=>{ const c=Math.cos(m.a), s=Math.sin(m.a), on=m.free?'#8fd3ff':'#0b1f55', off=m.free?'#0b1f55':'#8fd3ff'; ctx.fillStyle=on; ctx.strokeStyle=off; ctx.lineWidth=1.1;       // his number: light when he is free, dark when he is marked
+    if(mate.wall>0||mate.run>0){ ctx.strokeStyle='#0b1f55'; for(const w of [3.2,1.5]){ ctx.lineWidth=w; ctx.beginPath(); for(const k of [-0.62,0,0.62]){ const r=k?12.4:14.6; ctx.moveTo(-Math.cos(m.a+k)*9.2,-Math.sin(m.a+k)*9.2); ctx.lineTo(-Math.cos(m.a+k)*r,-Math.sin(m.a+k)*r); } ctx.stroke(); ctx.strokeStyle='#8fd3ff'; } ctx.strokeStyle=off; ctx.lineWidth=1.1; }          // three strokes behind him: he is running into space
     path([[c*12,s*12],[c*4-s*5.6,s*4+c*5.6],[c*4+s*5.6,s*4-c*5.6]],true); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(0,0,7.2,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle=off; ctx.fillText(mate.num,0,0.4); if(mate.ace) star(m.x>W/2?-6:6,-6.5,3.8); });
   sign(px+ux*(11*pk+11*UI),py+uy*(4*pk+9*UI),()=>{ path([[ux*8,uy*8],[-ux*5-uy*4.8,-uy*5+ux*4.8],[-ux*2,-uy*2],[-ux*5+uy*4.8,-uy*5-ux*4.8]],true); ctx.fillStyle='#8fd3ff'; ctx.fill(); ctx.strokeStyle='#0b1f55'; ctx.lineWidth=0.9; ctx.stroke(); });
@@ -323,6 +338,7 @@ function drawMatchScene(){
   for(const e of ents) cast(e.at[0],e.x,e.y,e.at[1],e.at[2]*e.k,e.k,e.ex,e.ey,e.sun);                          // everything lying on the grass first
   if(!held) shadow(bx,by,7*bk/(1+ball.z*0.012));
   if(!M.demo&&M.control&&M.phase!=='goal'&&M.phase!=='sede') ring(...see(M.control),'#ffc72c');
+  if(!M.demo&&M.phase==='play') for(const q of M.away.list) if(q.lunge&&q.lunge.at===M.control&&!q.lunge.fooled) ring(...see(q),'#ff6a55',11+45*Math.max(0,-q.lunge.t));            // whoever is going for your ball: it closes on him, and when it has closed he gets there
   roll(...asSeen(ball,(ball.x-ball3d.x)*KX,(ball.y-ball3d.y)*KX)); ball3d.x=ball.x; ball3d.y=ball.y;
   if(!held) ents.push({d:o?see(o)[2]+0.0005:bk, ball:true}); for(const [y,s] of [[PITCH.y0,1],[PITCH.y1,-1]]) ents.push({d:pt(ax(y),away(GOAL.x1))[2], goal:[y,s]});
   ents.sort((a,b)=>a.d-b.d);                              // the furthest first

@@ -73,10 +73,12 @@ const VIEWS={
   HELP(){
     const row=(pic,t)=>`<li><span class="pic">${pic}</span><p>${t}</p></li>`, T=touchUI, [A,B,C]=['A','B','C'].map(cap), but=(c,t,k)=>T?`<i class="${c}">${t}</i>`:`<kbd>${k}</kbd>`;
     return `<h2>Cómo jugar</h2><ul class="how">${row(T?`<i class="w">${wheelSVG}</i>`:['left','up','down','right'].map(k=>`<kbd>${cap(k)}</kbd>`).join(''),`<b>${T?'Pulgar izquierdo':arrows()?'Flechas':'Para correr'}:</b> corrés y apuntás los pases y los tiros.`)}
-      ${row(but('a','Tirar',A),`<b>${T?'Botón amarillo':A}:</b> cerca del marco, tira. Lejos, manda un pase largo. Sin la bola, se barre.`)}
-      ${row(but('b','Pasar',B),`<b>${T?'Botón celeste':B}:</b> pasa al que marca la flecha. Sin la bola, se la quita al rival.`)}
-      ${row(but('c','Cambiar',C),`<b>${T?'Botón blanco':C}:</b> sin la bola, pasás a manejar al del aro celeste.`)}
-      ${row('<i class="w"><svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#bola"/></svg></i>','<b>De primera:</b> apretá antes de que te llegue la bola.')}
+      ${row(but('a','Tirar',A),`<b>${T?'Botón amarillo':A}:</b> cerca del marco, tira; si lo sostenés, más fuerte. Lejos, manda un pase largo. Sin la bola, se barre.`)}
+      ${row(but('b','Pasar',B),`<b>${T?'Botón celeste':B}:</b> pasa al que marca la flecha; si lo sostenés, se la manda al espacio. Sin la bola, se la quita al rival.`)}
+      ${row(but('c','Quiebre',C),`<b>${T?'Botón blanco':C}:</b> con la bola, te quitás al rival: apretalo cuando se pone rojo, antes de que se cierre el aro. Sin la bola, pasás a manejar al del aro celeste.`)}
+      ${row(but('c','Sombrero',C),`<b>Amagues:</b> hacia adelante, autopase, para salir corriendo; hacia un lado, quiebre, para el que viene de frente; quieto o hacia atrás, sombrero, para el que se barre.`)}
+      ${row('<i class="w"><svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#bola"/></svg></i>','<b>De primera:</b> apretá antes de que te llegue la bola. <b>Pared:</b> pasá dos veces seguidas, y vuelve al que la dio.')}
+      ${row(but('a','Globo',A),`<b>Comba:</b> después de patear, ${T?'mové la rueda':'apretá'} hacia un lado y la bola se dobla. <b>Globo:</b> solo contra el portero, tirá ${T?'con la rueda ':''}hacia atrás.`)}
       ${row(but('a','Volea',A),`<b>En el aire:</b> en un centro, ${T?'el botón amarillo':'el botón '+A} dice cómo va a rematar. ${T?'Rueda':arrows()?'Flecha':'Corriendo'} hacia el marco, palomita; hacia atrás, chilena.`)}
       ${row('<i class="n">9</i><i class="n o">7</i>','<b>Número en el borde:</b> un compañero que no se ve. Celeste, está libre; oscuro, marcado.')}
       ${row('<i class="v">VOS</i>'+STAR,'<b>VOS</b> es tu jugador. <b>La estrella</b> es el mejor de cada equipo: corre más y tira mejor.')}
@@ -84,7 +86,7 @@ const VIEWS={
   },
   OPTS(){
     return `<h2>Opciones</h2>${seg('half','Duración de cada tiempo',PERIODS.map(s=>[s,Math.floor(s/60)+':'+String(s%60).padStart(2,'0')]),halfLen)}
-      ${levels()}${seg('mute','Sonido',[[0,'Con sonido'],[1,'Sin sonido']],muted?1:0)}${touchUI?'':btn('keys','Teclas','low',`Tirar: ${cap('A')} · Pasar: ${cap('B')} · Cambiar: ${cap('C')}`)}${btn('names','Nombres','low','De los equipos y los estadios')}${btn('title','Listo','main back')}`;
+      ${levels()}${seg('mute','Sonido',[[0,'Con sonido'],[1,'Sin sonido']],muted?1:0)}${touchUI?'':btn('keys','Teclas','low',`Tirar: ${cap('A')} · Pasar: ${cap('B')} · Amagar y cambiar: ${cap('C')}`)}${btn('names','Nombres','low','De los equipos y los estadios')}${btn('title','Listo','main back')}`;
   },
   NAMES(){
     const f=(t,k,what)=>`<input data-club="${t.id}" data-k="${k}" value="${t[CALLED[k]]}" maxlength="${LONG[k]}" aria-label="${what} de ${t.city}" autocomplete="off" autocorrect="off" autocapitalize="${k==='siglas'?'characters':'words'}" spellcheck="false" enterkeyhint="done">`;
@@ -94,7 +96,7 @@ const VIEWS={
   KEYS(){
     const one=(k,name,cls,more)=>`<button type="button" class="${cls||''}" data-do="ask" data-arg="${k}" aria-pressed="${asking===k}"><b>${name}</b>${more?`<small>${more}</small>`:''}<kbd>${asking===k?'?':cap(k)}</kbd></button>`;
     return `<h2>Teclas</h2><p class="lead" role="status">${asking?(wrong?'Esa no se puede usar: apretá otra':'Apretá la tecla que querés usar'):'Escogé qué cambiar y después apretá la tecla'}</p>
-      <div class="keys">${one('A','Tirar','a','sin la bola, barrerse')}${one('B','Pasar','b','sin la bola, quitarla')}${one('C','Cambiar','c','de jugador')}${one('left','Izquierda')}${one('up','Arriba')}${one('down','Abajo')}${one('right','Derecha')}</div>
+      <div class="keys">${one('A','Tirar','a','sin la bola, barrerse')}${one('B','Pasar','b','sin la bola, quitarla')}${one('C','Amagar','c','sin la bola, cambiar de jugador')}${one('left','Izquierda')}${one('up','Arriba')}${one('down','Abajo')}${one('right','Derecha')}</div>
       ${btn('usual','Volver a las originales','low')}${btn('chosen','Listo','main back')}`;
   },
   PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${touchUI?'':btn('keys','Teclas','low')}${btn('quit','Salir del partido','low',mode==='amistoso'?'':'Este partido no se guarda')}</div>`; },
@@ -210,9 +212,10 @@ function refresh(){                       // scoreboard and button names, touche
     dots($('pa'),pens.a); dots($('pb'),pens.b); return;
   }
   const p=M.control, on=M.phase==='play', has=on&&(ball.owner===p||coming(p)||!!p.act), near=on&&(has||loose(p))&&inShootRange(p), air=on&&(p.act||M.up);
-  put(bA.lastChild,air?AIR[air.k].name:near?'Tirar':!has?'Barrer':inTheBox(p)?'Centrar':'Pase largo'); put(bB.lastChild,has?'Pasar':'Quitar');
-  bA.classList.toggle('hot',near); bA.classList.toggle('now',M.chance); bA.classList.toggle('on',touch.A||!!p.air||!!early&&!early.low); bB.classList.toggle('on',touch.B||!!early&&early.low);         // it stays down until he does it
-  bC.hidden=!M.next;
+  put(bA.lastChild,air?AIR[air.k].name:near?(has&&overHim(p)?'Globo':'Tirar'):!has?'Barrer':inTheBox(p)?'Centrar':'Pase largo'); put(bB.lastChild,has?'Pasar':'Quitar');
+  bA.classList.toggle('hot',near); bA.classList.toggle('now',M.chance); bA.classList.toggle('on',touch.A||!!p.air||!!early&&!early.low&&!early.turn); bB.classList.toggle('on',touch.B||!!early&&early.low);         // it stays down until he does it
+  const mine=on&&(ball.owner===p||coming(p)); put(bC.lastChild,mine?FEINTS[(p.feint||trickOf(p)).k].name:'Cambiar'); bC.hidden=!M.next&&!mine; bC.classList.toggle('off',mine&&p.trick>0&&!p.feint);
+  bC.classList.toggle('now',mine&&!p.feint&&M.away.list.some(q=>q.lunge&&q.lunge.at===p)); bC.classList.toggle('on',touch.C||!!early&&!!early.turn);                       // red while somebody is going for his ball
   dirEl.hidden=M.phase==='sede'||M.phase==='goal'||Math.abs(see(goalMouth(M.home.dir))[0]-W/2)<W/2-8;                      // it would cover the goal, and by then you see where it is
   dirEl.className=(M.home.dir<0?'der':'izq')+(M.phase==='kickoff'||M.clock<5?' big':'');
 }
@@ -333,7 +336,8 @@ function newest(){
    Kept on this phone or computer only, and each copy of the game has its own. Everything works without it. */
 const KEY=bare(JUEGO).toLowerCase().replace(/ /g,'-'), FIRST='super-compas-26';          // FIRST: where it was kept until version 10
 const MOVED={LDA:'ALA',SAP:'TIB',PZ:'SIS',SPO:'GRE',SC:'QUE',INT:'PIT'};                 // and what some clubs were called in there
-const pack=()=>JSON.stringify({v:5,halfLen,diff,tie,muted,seen,binds,tour,liga,mine},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
+const TOLD=12;                                           // the last version in which the buttons learnt something new: whoever saw «Cómo jugar» before it sees it once more
+const pack=()=>JSON.stringify({v:5,halfLen,diff,tie,muted,seen:seen&&TOLD,binds,tour,liga,mine},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
 function save(){ try{ localStorage.setItem(KEY,pack()); }catch(e){} }
 function load(text){
   try{
@@ -342,8 +346,7 @@ function load(text){
     if(s.v===1){ if(s.halfLen===60) s.halfLen=90; if(s.diff===0) s.diff=1; }        // the bigger pitch came with new starting values
     else if(![2,3,4,5].includes(s.v)) return;
     if(s.v<3){ if(s.halfLen===90) s.halfLen=120; }                                                  // so did the longer halves
-    if(s.v<4) s.seen=false;                                                                     // and the third button
-    if(PERIODS.includes(s.halfLen)) halfLen=s.halfLen; if(DIFFS[s.diff]) diff=s.diff; if(s.tie===0) tie=0; muted=!!s.muted; seen=!!s.seen&&(touchUI||!!s.binds);          // on a computer the keys changed, so it says once more which ones they are
+    if(PERIODS.includes(s.halfLen)) halfLen=s.halfLen; if(DIFFS[s.diff]) diff=s.diff; if(s.tie===0) tie=0; muted=!!s.muted; seen=s.seen>=TOLD;
     const ks=s.binds&&Object.keys(USUAL).map(k=>s.binds[k]); if(ks&&ks.every(v=>Array.isArray(v)&&usable(v[0])&&typeof v[1]==='string'&&v[1].length<9)&&new Set(ks.map(v=>v[0])).size===ks.length) Object.keys(USUAL).forEach((k,i)=>{ binds[k]=ks[i]; });
     for(const t of TEAMS) for(const k in CALLED){ const v=plain(k,((s.mine||{})[t.id]||{})[k]); if(v) (mine[t.id]=mine[t.id]||{})[k]=v; } call();
     const c=s.tour, l=s.liga;

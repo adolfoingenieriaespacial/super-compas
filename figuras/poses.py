@@ -91,6 +91,25 @@ def cheer(yaw,k):
     if k==2:                                           # both arms to the sky
         return pose(yaw,0,(0,0,-1),(0,0,2),(-8,0,0),(-20,0,0),(8,12,12,14,6,0),(8,12,12,14,6,0),(150,34,0,22),(150,34,0,22),0,60)
     return pose(yaw,0,(0,0,-1),(5,0,8),(4,0,0),(-14,0,0),(24,14,14,42,16,0),(24,14,14,42,16,0),(118,48,0,48),(118,48,0,48),0,200)
+# ---- one against one
+def other_side(p): return [p[0],p[1],p[2],-p[3],p[4],-p[5],-p[6],p[7],p[8],-p[9],-p[10],p[11],-p[12],-p[13],*p[20:26],*p[14:20],*p[30:34],*p[26:30],*p[34:]]          # the same, as in a mirror
+# a step and a half to one side, with the ball: the foot of the other side planted wide, as if he went that way; the push, with the near boot already behind the ball; and down on that foot. s: 1 to his left, -1 to his right
+def cut(yaw,s,k):
+    P=[((4,-9,-1),(-10,-3,6),(20,-16,-7),(-4,22,4),(12,8,10,44,0,0),(26,27,12,56,16,0),(14,62,10,34),(-22,48,10,52)),
+       ((8,17,-1),(16,4,6),(18,14,5),(-6,-4,-10),(34,26,30,46,4,0),(-10,34,8,12,-30,-18),(-26,66,10,30),(38,42,20,56)),
+       ((6,9,-1),(12,2,6),(18,8,2),(-8,-4,-6),(26,14,14,48,16,0),(-20,10,6,66,-28,0),(-34,46,10,44),(40,30,20,62))][k]
+    r,pel,ch,hd,L,R,l,a=P; p=pose(yaw,0,r,pel,ch,hd,L,R,l,a,2,50+60*k); return p if s>0 else other_side(p)
+# over a slide: the toe under the ball, the flick, both knees up while it passes underneath, and down again (the height of the jump is added by the game)
+def lift(yaw,k):
+    P=[((2,-3,-1),(-6,-2,6),(16,4,0),(8,0,0),(12,6,8,40,20,0),(36,4,6,30,12,16),(26,44,12,40),(-24,44,8,40)),
+       ((-4,-2,-1),(-8,0,0),(4,8,0),(12,0,0),(-10,6,8,14,-30,-20),(64,4,6,52,0,10),(34,66,10,30),(-8,66,8,34)),
+       ((4,0,-1),(-4,0,0),(18,4,0),(2,0,0),(62,10,10,100,-20,0),(84,8,8,92,-10,0),(20,82,10,28),(6,80,8,32)),
+       ((6,0,-1),(6,0,4),(20,-4,0),(-6,0,0),(-6,6,8,58,-22,0),(34,8,8,46,12,0),(28,52,12,46),(-14,54,10,46))][k]
+    r,pel,ch,hd,L,R,l,a=P; return pose(yaw,0,r,pel,ch,hd,L,R,l,a,2,20+70*k)
+# going for the ball on his feet: the leg stretched, the boot open and low; and past it, when the ball was no longer there
+def stab(yaw,k):
+    if k==0: return pose(yaw,0,(-2,-5,-1),(-14,0,2),(12,16,-2),(6,-4,2),(-24,8,8,42,-32,-10),(54,5,42,12,10,8),(44,52,14,30),(-30,54,8,36),4,70)
+    return pose(yaw,0,(16,6,-1),(-10,3,10),(34,14,8),(-26,-8,-4),(-14,10,8,72,-26,0),(48,10,14,58,18,0),(62,58,10,24),(10,66,8,30),4,150)
 # ---- finishing in the air, seen from the side and shooting to the right (the bicycle kick, to the left: his back is to the goal)
 # he heads it (the height of the leap is added by the game): drawn back like a bow, then the forehead through the ball
 def nod(yaw,k):
