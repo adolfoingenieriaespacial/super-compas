@@ -6,11 +6,11 @@ Fútbol de recreativa con los diez clubes de la primera división de Costa Rica:
 
 Es gratis y se juega en el navegador, en el teléfono o en la computadora. Tiene copa, torneo y partidos amistosos, con cinco niveles de dificultad, y doce partidos por rescatar: duran un minuto, o poco más, y empiezan casi perdidos. El avance se guarda en el aparato de cada quien; no hay cuentas ni servidor.
 
-Juego de aficionados, sin relación con los clubes, la UNAFUT ni sus patrocinadores. Los jugadores, los uniformes y los escudos están dibujados para el juego: no son los oficiales. Los nombres de los jugadores son inventados.
+Juego de aficionados, sin relación con los clubes, los jugadores, la UNAFUT ni sus patrocinadores. Los jugadores, los uniformes y los escudos están dibujados para el juego: no son los oficiales ni retratan a nadie. Los nombres sí son reales: el once de cada club al cierre del Apertura 2026, según las crónicas de los partidos. La cualidad de cada uno va por su puesto, no por la persona.
 
 ## Las dos copias
 
-Esta es la interna: lleva los nombres reales y es para uso personal. La que se comparte en público se llama [Mejenga](https://github.com/adolfoingenieriaespacial/mejenga), y es el mismo juego con equipos inventados.
+Esta es la interna: lleva los nombres reales y es para uso personal. La que se comparte en público se llama [Mejenga](https://github.com/adolfoingenieriaespacial/mejenga), y es el mismo juego con los nombres inventados.
 
 El código se cambia primero en Mejenga. Después se copian aquí `src/`, `estadios/`, `figuras/` y `pruebas/`, y se arma con `python3 src/build.py`. Lo propio de esta copia es `nombres.js`, los cuatro `icono-*.png` (amarillos), `manifest.webmanifest` y este archivo.
 

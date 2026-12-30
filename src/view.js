@@ -290,6 +290,7 @@ const MARKS={
   fly:'M-6 10-7 1-10-3-8-5-5-2-6-9-3.6-9.5-2-3-1.5-11 1-11 1.2-3 3-10 5.4-9.4 4.4-2 7-7 9-6 6 3 5 10z'
 }, SHAPES={}; for(const k in MARKS) SHAPES[k]=new Path2D(MARKS[k]);
 function mark(k,x,y,r){ const s=r/10; ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.lineJoin='round'; ctx.strokeStyle='#0b1f55'; ctx.lineWidth=1.8/s; ctx.stroke(SHAPES[k]); ctx.fillStyle='#ffc72c'; ctx.fill(SHAPES[k]); ctx.restore(); }
+const TAG=36;                                             // how wide the name over the one you have can be: the letters of a longer one are narrower
 function drawMarks(){
   const p=M.control; if(!p || M.demo || M.phase==='goal' || M.phase==='sede') return;
   for(const o of players) if(o.gift&&o!==p&&!o.act&&onScreen(o)){ const [x,y0,k]=see(o), y=y0-34*k-5*UI; if(y>TOP+4) mark(o.gift,x,y,4.2*UI); }
@@ -302,11 +303,11 @@ function drawMarks(){
   }
   if(p.act) return;                                       // nothing over him while he does it
   ctx.font='700 9px Compas,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  const tag=M.phase==='kickoff'||M.clock<2?'VOS':p.name.toUpperCase(), w=ctx.measureText(tag).width/2+3, e=(w+(p.gift?8:2))*UI;           // first that it is you, and then who you are
+  const tag=M.phase==='kickoff'||M.clock<2?'VOS':p.name.toUpperCase(), w=Math.min(ctx.measureText(tag).width,TAG)/2+3, e=(w+(p.gift?8:2))*UI;           // first that it is you, and then who you are
   sign(clamp(px,e,W-e),Math.max(TOP+13*UI,py-34*pk-5*UI)+Math.sin(clock*6)*1.2*UI,()=>{
     ctx.fillStyle='#12307c'; path([[-w,-11],[w,-11],[w,0],[4.5,0],[0,5],[-4.5,0],[-w,0]],true); ctx.fill();
     ctx.fillStyle='#ffc72c'; path([[1-w,-10],[w-1,-10],[w-1,-1],[4,-1],[0,3.4],[-4,-1],[1-w,-1]],true); ctx.fill();
-    ctx.fillStyle='#12307c'; ctx.fillText(tag,0,-5); if(p.gift) mark(p.gift,w+3,-9,4.4); });
+    ctx.fillStyle='#12307c'; ctx.fillText(tag,0,-5,TAG); if(p.gift) mark(p.gift,w+3,-9,4.4); });
   const mate=ball.owner===p||coming(p)&&!p.air?M.mate:null; if(!mate||mate===p) return;
   const [mx,my,mk]=see(mate), m=offMark(mate), d=Math.hypot(mx-px,my-py)||1, ux=m?Math.cos(m.a):(mx-px)/d, uy=m?Math.sin(m.a):(my-py)/d; if(!m) ring(mx,my,mk,'#8fd3ff');
   else sign(m.x,m.y,()=>{ const c=Math.cos(m.a), s=Math.sin(m.a), on=m.free?'#8fd3ff':'#0b1f55', off=m.free?'#0b1f55':'#8fd3ff'; ctx.fillStyle=on; ctx.strokeStyle=off; ctx.lineWidth=1.1;       // his number: light when he is free, dark when he is marked
