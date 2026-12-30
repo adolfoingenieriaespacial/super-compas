@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const R=4;                                // canvas pixels per view unit
-const VERSION='13';             // shown on the title screen; it goes up with every version worth keeping
+const VERSION='14, prueba 1';             // shown on the title screen; it goes up with every version worth keeping
 const TOP=16;                             // the view starts at y 16
 let VIEW=[320,208], ZOOM=1, W, VH, H;     // what you see of the pitch, in units. On a phone it is less, so that the players are bigger
 let UI=1;                                 // and what keeps the map and the marks there at the size they always had
@@ -21,12 +21,16 @@ const clamp=(v,a,b)=> v<a?a:(v>b?b:v);
 const lerp=(a,b,t)=> a+(b-a)*t;
 const rnd=(a,b)=> a+Math.random()*(b-a);
 const dist=(a,b)=> Math.hypot(a.x-b.x, a.y-b.y);
-/* 4-3-3. fx: from one touchline to the other, fy: from the own goal to the other, n: shirt number */
-const FORMATION=[
-  {fx:0.13,fy:0.20,n:3},{fx:0.37,fy:0.15,n:4},{fx:0.63,fy:0.15,n:5},{fx:0.87,fy:0.20,n:2},
-  {fx:0.27,fy:0.43,n:8},{fx:0.50,fy:0.35,n:6},{fx:0.73,fy:0.43,n:10},
-  {fx:0.15,fy:0.70,n:11},{fx:0.50,fy:0.76,n:9},{fx:0.85,fy:0.70,n:7}
-];
+/* The ways to line up, from the back to the front. Each man: from one touchline to the other, from his own goal to theirs, and his shirt.
+   The 9 is always the last but one, and the three last ones are the furthest forward */
+const FORMS={
+  '4-3-3':  [[0.13,0.20,3],[0.37,0.15,4],[0.63,0.15,5],[0.87,0.20,2],[0.27,0.43,8],[0.50,0.35,6],[0.73,0.43,10],[0.15,0.70,11],[0.50,0.76,9],[0.85,0.70,7]],
+  '4-4-2':  [[0.13,0.20,3],[0.37,0.15,4],[0.63,0.15,5],[0.87,0.20,2],[0.37,0.39,8],[0.63,0.39,6],[0.88,0.50,7],[0.12,0.50,11],[0.37,0.76,9],[0.63,0.70,10]],
+  '4-2-3-1':[[0.13,0.20,3],[0.37,0.15,4],[0.63,0.15,5],[0.87,0.20,2],[0.31,0.40,8],[0.69,0.40,6],[0.50,0.57,10],[0.14,0.64,11],[0.50,0.77,9],[0.86,0.64,7]],
+  '3-4-3':  [[0.25,0.16,4],[0.50,0.13,6],[0.75,0.16,5],[0.09,0.44,3],[0.91,0.44,2],[0.37,0.39,8],[0.63,0.44,10],[0.18,0.70,11],[0.50,0.77,9],[0.82,0.70,7]],
+  '3-5-2':  [[0.25,0.16,4],[0.50,0.13,6],[0.75,0.16,5],[0.08,0.37,3],[0.92,0.37,2],[0.32,0.38,8],[0.68,0.38,7],[0.50,0.49,10],[0.62,0.77,9],[0.36,0.72,11]],
+  '5-4-1':  [[0.09,0.25,3],[0.30,0.18,4],[0.50,0.12,6],[0.70,0.18,5],[0.91,0.25,2],[0.38,0.37,8],[0.62,0.41,10],[0.13,0.50,11],[0.50,0.74,9],[0.87,0.50,7]]
+};
 const ACE=8;                              // the striker
 
 /* ---------- 3. AUDIO ---------- */

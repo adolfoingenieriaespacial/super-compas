@@ -12,13 +12,13 @@ const RESCUES=[
   {id:'empate',    name:'Con el empate basta',    you:'GRE', foe:'BEL', home:true,  score:[0,1], need:0, from:77, secs:80, level:0.5},
   {id:'penal',     name:'El penal del final',     you:'PUN', foe:'SIS', home:true,  score:[0,1], need:0, from:88, secs:20, level:0.75, start:'penal'},
   {id:'aguantar',  name:'A aguantar',             you:'BEL', foe:'ALA', home:true,  score:[1,0], need:1, from:78, secs:75, level:0.9},
-  {id:'aguacero',  name:'Bajo el aguacero',       you:'SIS', foe:'QUE', home:false, score:[0,1], need:0, from:78, secs:80, level:0.87, rain:true},
+  {id:'aguacero',  name:'Bajo el aguacero',       you:'SIS', foe:'QUE', home:false, score:[0,1], need:0, from:78, secs:80, level:0.72, rain:true},
   {id:'dos',       name:'Dos abajo',              you:'ALA', foe:'GRE', home:true,  score:[0,2], need:0, from:72, secs:90, level:0.75},
-  {id:'visita',    name:'El punto no alcanza',    you:'QUE', foe:'PUN', home:false, score:[1,1], need:1, from:78, secs:80, level:0.85},
+  {id:'visita',    name:'El punto no alcanza',    you:'QUE', foe:'PUN', home:false, score:[1,1], need:1, from:78, secs:80, level:0.92},
   {id:'esquina',   name:'El último córner',       you:'PIT', foe:'GRE', home:true,  score:[1,2], need:0, from:86, secs:45, level:0.95, start:'esquina'},
   {id:'encontra',  name:'Penal en contra',        you:'HER', foe:'CAR', home:false, score:[2,1], need:1, from:87, secs:30, level:1, start:'en contra'},
   {id:'clasico',   name:'El clásico',             you:'TIB', foe:'ALA', home:true,  score:[2,2], need:1, from:78, secs:75, level:1.3},
-  {id:'final',     name:'La final',               you:'CAR', foe:'HER', home:false, score:[1,2], need:0, from:78, secs:75, level:1.6},
+  {id:'final',     name:'La final',               you:'CAR', foe:'HER', home:false, score:[1,2], need:0, from:78, secs:75, level:1.75},
   {id:'milagro',   name:'El milagro',             you:'PUN', foe:'TIB', home:false, score:[0,1], need:1, from:74, secs:90, level:1, rain:true}
 ];
 let rescue=null, rescued=[];                             // the one being played, and the ones already rescued, by their id

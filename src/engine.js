@@ -65,36 +65,55 @@ function kitClash(a,b){
      reach   a defender who gets to balls that nobody else would: how much further his foot goes
      fly     a goalkeeper who flies: how much further */
 const GIFT={fast:1.1, bend:1.5, curl:200, late:0.2, reach:6, fly:4};
-function makeSide(team, dir, isUser){
-  const side={team, dir, isUser, list:[], kit:Object.assign({}, team.kit)};
-  const add=(role,idx,num)=>{ const ace=role==='OUT'&&idx===ACE, p={team,dir,isUser,role,idx,num,side,name:team.men[num-1],ace,gift:ace?'star':team.gifts[num]||'',x:CX,y:CY,vx:0,vy:0,face:{x:0,y:dir},
+function makeSide(team, dir, isUser, form){
+  const side={team, dir, isUser, list:[], kit:Object.assign({}, team.kit), way:EASY, rush:0};
+  const add=(role,num)=>{ const ace=num===9, p={team,dir,isUser,role,idx:0,num,side,name:team.men[num-1],ace,gift:ace?'star':team.gifts[num]||'',x:CX,y:CY,vx:0,vy:0,face:{x:0,y:dir},
       slide:0,charge:0,down:0,cool:0,think:0,hold:0,kickT:0,hop:0,wall:0,lost:0,trick:0,burst:0,        // clocks of what he is doing. wall: he has just given a short pass and goes on running, to get it back; lost: a rival has gone past him; trick: until his next feint; burst: a sprint after a ball he has pushed ahead
       lunge:null,feint:null,course:{x:0,y:dir},                                          // going for the ball, or taking it away from whoever does; and which way he has been running, a moment behind his face
       act:null,air:null,will:null,fed:null,                                              // a finish in the air, or a move of the goalkeeper: under way, planned, whether the machine wants one; and who gave him the ball
       rest:false,pace:0,run:0,meet:{x:CX,y:CY},eta:9,                                    // what he is up to when nobody steers him
       anim:Math.random(),gait:0,sp:0,hx:-dir,hy:0,lx:CX,ly:CY,way:dir<0?0:8,f:0,foot:-1,px:0,py:0,rx:0,ry:0,ex:0,ey:0,kick0:0,step:null,stepT:0}; side.list.push(p); return p; };       // his legs
-  side.gk=add('GK',0,1); FORMATION.forEach((s,i)=>add('OUT',i,s.n));
+  side.gk=add('GK',1); for(let n=2;n<12;n++) add('OUT',n); lineUp(side,form);
   return side;
 }
+function lineUp(side, form){                            // each one to his place, before a match or in the middle of one. at: which one it is, back: whether he is a defender
+  FORMS[form].forEach((s,i)=>{ const p=side.list.find(p=>p.num===s[2]); p.idx=i; p.at=s; p.back=s[1]<0.3; });
+  side.list.sort((a,b)=>(b===side.gk)-(a===side.gk)||a.idx-b.idx); side.form=form;
+}
 const other=side=> side===M.home?M.away:M.home;
+/* What a club is like when the machine has it: plays, in teams.js. The score changes some of them in the second half (all: 1 everybody goes forward, -1 nobody does).
+   Yours has no ideas of its own: they are for you to have */
+const EASY={press:0, wide:0, long:0, cross:0, late:0, all:0};
+function temper(side){
+  const w=side.isUser&&!M.demo?EASY:{...EASY,...side.team.plays}, i=side===M.home?0:1, up=M.score[i]-M.score[1-i];
+  return M.half<2||up*w.late>=0?w:w.late>0?{...w,press:0.4,all:1}:{...w,press:-1,all:-1};
+}
+/* And which of the three who are furthest forward each defender keeps an eye on, when the ball only comes long: the nearest one */
+function watchmen(){
+  for(const s of [M.home,M.away]){ const free=s.list.filter(p=>p.back); for(const p of s.list) p.watch=null; for(const o of other(s).list.slice(-3)){ const p=free.sort((a,b)=>Math.abs(a.at[0]+o.at[0]-1)-Math.abs(b.at[0]+o.at[0]-1))[0]; if(p){ p.watch=o; free.shift(); } } }
+}
 const brain=p=> p.isUser?MATES:M.lv;
 /* where a player belongs. The block follows the ball: wide and deep with it, narrow and behind it without it */
+const limit=w=>w.press<0?1+w.press*0.45:9;              // how far from their own goal they go after it, those who wait: 0 to 1
+const joins=p=>p.side.form==='5-4-1'&&p.at[1]>0.4&&p.num!==9?0.13:0;          // and with five at the back, the two on the wings and the 10 go up when their side has the ball: otherwise the 9 would be on his own
+const comesOut=p=>!p.isUser&&p.back&&p.num===6&&p.side.form!=='3-4-3'?0.23*clamp(1.5-Math.abs(ball.x-CX)/300,0,1):0;          // the machine's centre back to spare, the one in the middle, comes out to meet a ball that is in the middle too: whoever plays goes for it with his own. In a 3-4-3 he stays, and that is its price
 const NEAR=[[-60,72],[42,96],[-12,150],[115,112],[-135,122],[24,235]];          // places in front of a goal for a corner: across, out from the line
 function slotPos(p){
-  const s=FORMATION[p.idx], L=PITCH.y1-PITCH.y0, Wd=PITCH.x1-PITCH.x0, att=M.has===p.side;
+  const [sx,sy]=p.at, w=p.side.way, L=PITCH.y1-PITCH.y0, Wd=PITCH.x1-PITCH.x0, att=M.has===p.side;
   if(M.box>0 && p.idx>=(att?4:1)){                 // a corner: everybody in front of the goal
     const [cx,cy]=NEAR[(p.idx+2)%6], end=att===(p.dir<0)?PITCH.y0:PITCH.y1, out=end===PITCH.y0?1:-1; return {x:CX+cx+(att?0:8), y:end+out*(cy-(att?0:18))};
   }
   const prog=p.dir<0?(PITCH.y1-ball.y)/L:(ball.y-PITCH.y0)/L;                    // 0 own goal, 1 the other
-  const fy=clamp((att?s.fy*0.62+prog*0.55-0.02:s.fy*0.55+prog*0.52-0.12)+(p.run>0?0.13:0),0.06,0.93), fx=p.dir<0?s.fx:1-s.fx;
-  const x=CX+(fx-0.5)*Wd*(att?0.96:0.66)+(ball.x-CX)*(att?0.16:0.42);
+  const fy=clamp((att?(sy+joins(p))*0.62+prog*(sy<0.45?0.55+Math.min(0,w.press)*0.25:0.55)-0.02:(sy+comesOut(p))*0.55+Math.min(prog,limit(w))*0.52-0.12+Math.max(0,w.press)*0.1)+(p.run>0?0.13:0)+w.all*0.07,0.06,0.93), fx=p.dir<0?sx:1-sx;
+  const x=CX+(fx-0.5)*Wd*(att?0.96+w.wide*0.12:0.66+w.wide*0.1)+(ball.x-CX)*(att?0.16-w.wide*0.06:0.42-w.wide*0.14);
   return {x:clamp(x,PITCH.x0+22,PITCH.x1-22), y:p.dir<0?PITCH.y1-fy*L:PITCH.y0+fy*L};
 }
 function newMatch(home, away, knockout, level, demo, step, host, saving){          // knockout: a draw has to be settled; host: whose ground it is, the user's unless he is the visitor; saving: a match that is nearly over, one of RESCUES
-  M={host:host||home, ground:groundOf(host||home), home:makeSide(home,-1,true), away:makeSide(away,1,false),
+  M={host:host||home, ground:groundOf(host||home), home:makeSide(home,-1,true,demo?home.form:home.line), away:makeSide(away,1,false,away.form),
      score:[0,0], clock:0, half:1, knockout:!!knockout, lv:levelAt(level+(step||0)),
      phase:'kickoff', pt:2.4, over:false, dead:null, box:0, idle:0, demo:!!demo, scorer:null, has:null, mate:null,
      next:null, mine:false, tried:[], triedT:0, flash:0,                                  // who the third button would give you, whether it is you who chooses, and the ones you have just been through
+     news:'',                                                                            // what the score has just done to the other team, to be told
      had:0,                                                                              // for a moment after losing the ball the third button changes nobody: whoever presses it then wanted a feint, and came late
      wise:0,                                                                             // how much of what you play goes long: rivals who have seen it a few times in a row wait for it
      heat:0, chance:false, spare:0.8, shake:0, bits:[], goals:[], saved:-9,                             // how near a goal is; what flies about; the goals, to be told afterwards; when a keeper last let one go
@@ -112,7 +131,7 @@ function newMatch(home, away, knockout, level, demo, step, host, saving){       
     buildPal(M.home); buildPal(M.away);
   }
   ball={x:CX,y:CY,z:0,vx:0,vy:0,vz:0,owner:null,last:null,to:null,age:9,cool:0,px:CX,py:CY};
-  M.control=M.home.list[1+ACE];
+  M.control=M.home.list[1+ACE]; watchmen();
   resetPositions(M.score[0]>M.score[1]?M.away:M.home);
   zoom(1); pointAt(ball);
   pens=null; msgT=0; drop(SPR.values()); SPR.clear(); KITS.clear(); if(demo) setTimeout(()=>{ if(M.demo) paintStadium(); },300); else paintStadium(); if(M.phase==='sede') openingShot(); else sfx.whistle();
@@ -120,6 +139,7 @@ function newMatch(home, away, knockout, level, demo, step, host, saving){       
 function resetPositions(kickSide){
   Object.assign(ball,{x:CX,y:CY,z:0,vx:0,vy:0,vz:0,owner:null,last:null,to:null,age:9,cool:0.3});
   late=null; M.kickSide=kickSide; M.has=kickSide; M.dead=null; M.box=0; M.kicker=null; M.cross=false; M.mine=false; M.tried=[];
+  const was=M.away.way.all; for(const s of [M.home,M.away]){ s.way=temper(s); s.rush=0; } if(M.away.way.all!==was&&!M.rescue) M.news={1:'Se vienen con todo','-1':'Se meten todos atrás'}[M.away.way.all]||'';
   for(const s of [M.home,M.away]) for(const p of s.list){
     Object.assign(p,{vx:0,vy:0,slide:0,charge:0,down:0,cool:0,hold:0,kickT:0,hop:0,wall:0,lost:0,trick:0,burst:0,lunge:null,feint:null,step:null,act:null,air:null,fed:null,run:0,rest:true,pace:0,gait:0,sp:0,hx:-p.dir,hy:0,way:p.dir<0?0:8,foot:-1,rx:0,ry:0,ex:0,ey:0}); p.face={x:0,y:p.dir};
     if(p.role==='GK'){ p.x=CX; p.y=p.dir<0?PITCH.y1-18:PITCH.y0+18; }
@@ -128,7 +148,7 @@ function resetPositions(kickSide){
       p.x=t.x; p.y=CY+back*Math.max(26,(t.y-CY)*back);
       if(s!==kickSide && dist(p,ball)<BOX.arc+10) p.y=CY+back*(BOX.arc+14);
       if(s===kickSide && p.idx===ACE){ p.x=CX-10; p.y=CY+back*13; }
-      if(s===kickSide && p.idx===6){ p.x=CX+80; p.y=CY+back*46; }
+      if(s===kickSide && p.num===10){ p.x=CX+80; p.y=CY+back*46; }
     }
     p.lx=p.x; p.ly=p.y;
   }
@@ -170,9 +190,10 @@ function laneGap(p,x,y){
     gap=Math.min(gap, Math.hypot(p.x+dx*t-o.x,p.y+dy*t-o.y)/(0.5+t*0.9)); }
   return gap;
 }
+const calmly=p=>Math.abs(goalMouth(p.dir).y-p.y)>560?Math.min(0,p.side.way.long):0;          // whoever plays short is in no hurry until he is near
 function passValue(p, m, aim){                       // how good a pass from p to m would be; aim: where the thumb points
   const dx=m.x-p.x, dy=m.y-p.y, d=Math.hypot(dx,dy); if(m===p||m.role==='GK'||m.down>0||d<45||d>640) return -1e9;
-  let s=clamp(dy*p.dir,-170,330)*0.42 + Math.min(nearestOpp(m).d,130)*0.75 + Math.min(laneGap(p,m.x,m.y),46)*1.7 - d*0.10;
+  const w=p.side.way; let s=clamp(dy*p.dir,-170,330)*(0.42+calmly(p)*0.16+(p.side.rush>0?0.14:0)) + Math.min(nearestOpp(m).d,130)*0.75 + Math.min(laneGap(p,m.x,m.y),46)*1.7 - d*0.10 + w.cross*(Math.abs(m.x-CX)>230?38:-12);
   if(aim) s+=(dx*aim.x+dy*aim.y)/d*200;
   if(p===M.control && !onScreen(m)) s-=45;             // rather somebody you can see
   if(p===M.control && m.wall>0) s+=170;                // and the one who gave it to him and goes on running, before anybody else, unless the thumb clearly points at another
@@ -480,7 +501,7 @@ function tryAutoTackle(p, help){
 }
 const GO={stab:0.24, slide:0.08};                      // how often they go for it
 function take(p){
-  if(ball.to!==p) p.fed=null;
+  if(ball.to!==p) p.fed=null; if(M.has!==p.side) p.side.rush=p.side.way.press<0?3:0;          // whoever was waiting goes off like a shot
   Object.assign(ball,{owner:p,last:p,by:p,how:'con bola y todo',to:null,z:0,vx:0,vy:0,vz:0,cool:0.18}); p.rest=false;
   p.think=rnd(1,2.6)*brain(p).think; p.aiTx=lerp(p.x,CX,0.25); p.aiTy=p.y+p.dir*160;           // a touch and a look before he does anything with it
 }
@@ -493,17 +514,19 @@ function aiOnBall(p){
   const g=goalMouth(p.dir), dx=g.x-p.x, dy=g.y-p.y, dg=Math.hypot(dx,dy), B=brain(p);
   if(p.think>0){ steer(p, p.aiTx, p.aiTy, speedOf(p)); return; }
   p.think=B.think*rnd(0.7,1.3); p.aiTx=p.x; p.aiTy=g.y;      // always somewhere to run, even if he gets the ball straight back
-  const o=nearestOpp(p), wing=Math.abs(dx)>170&&Math.abs(dy)<250;
+  const o=nearestOpp(p), wing=Math.abs(dx)>170&&Math.abs(dy)<250, w=p.side.way, rush=p.side.rush>0;
   if(M.cross){ M.cross=false; const m=inTheBox(p); if(m){ highPass(p,m,true); return; } }
   const curls=p.gift==='bend';
   if(dg<(curls?430:350) && Math.abs(dx)<Math.abs(dy)*1.7+50){              // a shot, and whoever can bend it tries from further out
     if(Math.random() < clamp((dg<150?0.95:(curls?0.95:0.75)-dg/560)*(o.d<34?1.2:0.9),0.05,1)){ shoot(p, clamp(1.1-dg/900,0.6,1), null); return; }
   }
-  if(wing && Math.random()<0.45){ const m=inTheBox(p); if(m){ highPass(p,m,true); return; } }                  // a cross
+  if((wing || w.cross>0&&Math.abs(dx)>200&&Math.abs(dy)<400) && Math.random()<0.45+w.cross*0.4){ const m=inTheBox(p); if(m){ highPass(p,m,true); return; } }                  // a cross
+  if(rush && Math.abs(dy)>420){ const [m,q]=breaks(p); if(m){ groundPass(p,m); into(m,q); return; } }
+  if(Math.abs(dy)>620 && Math.random()<w.long*0.45){ const m=upFront(p); if(m){ for(const o of p.side.list) if(!o.back&&o!==p&&o.role!=='GK') o.run=1.5; highPass(p,m); return; } }          // straight to the ones in front
   const best=bestPass(p), room=Math.min(laneGap(p,p.x+dx/dg*170,p.y+dy/dg*170),90);
-  if(best.m && best.s > 146+room*0.8-(o.d<46?90:0)){ laneGap(p,best.m.x,best.m.y)<17&&dist(p,best.m)>190?highPass(p,best.m):groundPass(p,best.m); return; }
+  if(best.m && best.s > 146+room*0.8-(o.d<46?90:0)+(calmly(p)||w.long)*45-(rush?30:0)){ laneGap(p,best.m.x,best.m.y)<17&&dist(p,best.m)>190?highPass(p,best.m):groundPass(p,best.m); return; }
   // carry it: the way with the best mix of ground gained and room
-  const to=Math.atan2(dy,dx); let bs=-1e9;
+  const out=w.cross>0&&Math.abs(dx)>130&&Math.abs(dy)>190, to=out?Math.atan2(dy-p.dir*160,dx-Math.sign(dx)*380):Math.atan2(dy,dx); let bs=-1e9;          // out: down the line, to cross from there
   for(const t of [-1.3,-0.9,-0.45,0,0.45,0.9,1.3]){
     const x=p.x+Math.cos(to+t)*95, y=p.y+Math.sin(to+t)*95; let gap=110;
     for(const r of other(p.side).list) if(r.down<=0) gap=Math.min(gap,Math.hypot(r.x+r.vx*0.35-x,r.y+r.vy*0.35-y));
@@ -511,6 +534,14 @@ function aiOnBall(p){
   }
   const a=inside(p.aiTx,p.aiTy); p.aiTx=a.x; if(Math.abs(p.aiTx-CX)>70) p.aiTy=a.y;
   steer(p, p.aiTx, p.aiTy, speedOf(p));
+}
+function breaks(p){                                   // and on the break, the one who gets first to the open ground ahead of him, and where
+  let m=null, at=null, s=0.12; for(const o of p.side.list){ const d=dist(p,o), up=(o.y-p.y)*p.dir; if(o===p||o.back||o.role==='GK'||o.down>0||d<90||d>640||up<40) continue; const q=space(p,o,null), v=q.spare+up/1500+(o.gift==='fast'?0.15:0); if(q.spare>0.12&&v>s){ s=v; m=o; at=q; } }
+  return [m,at];
+}
+function upFront(p){                                  // whom a long ball is for: one of the three furthest forward, with room, and better still if he is quick
+  let m=null, s=-1e9; for(const o of p.side.list.slice(-3)){ const d=dist(p,o); if(o===p||o.down>0||d<190||d>900) continue; const v=(o.y-p.y)*p.dir*0.25+Math.min(nearestOpp(o).d,140)+(o.gift==='fast'?60:0)+rnd(0,60); if(v>s){ s=v; m=o; } }
+  return m;
 }
 function inTheBox(p){                                 // the best placed team-mate in front of their goal
   const g=goalMouth(p.dir); let m=null, s=-1e9;
@@ -520,7 +551,7 @@ function inTheBox(p){                                 // the best placed team-ma
 }
 /* Whoever sends everything long is found out: after a few in a row the two full backs and one of the centre backs do not leave the three forwards alone, and some of those
    balls they see coming (ball.seen) and get there first. Then there is more room for a pass along the ground. How much, 0 to 1: the better they are, the more */
-const waits=()=>clamp((M.wise-0.45)/0.3,0,1)*Math.min(1,M.lv.read*1.35), WATCH={0:9, 1:8, 3:7};
+const waits=()=>clamp((M.wise-0.45)/0.3,0,1)*Math.min(1,M.lv.read*1.35);
 function shape(p){                                    // without the ball and not the one who goes for it
   const t=slotPos(p), att=M.has===p.side, c=ball.owner, own=goalMouth(-p.dir); let hurry=M.box>0;
   if(p.wall>0){ if(att&&c!==p){ p.rest=false; steer(p,p.wallTo.x,p.wallTo.y,speedOf(p)); return; } p.wall=0; }
@@ -528,18 +559,20 @@ function shape(p){                                    // without the ball and no
     if(c && c.side===p.side && c.role!=='GK' && !(M.box>0)){
       const d=dist(p,c), ahead=(p.y-c.y)*p.dir;
       if(d<330 && p.idx!==ACE && ahead<150){          // come close enough for a short pass
-        const s=(p.x>c.x?1:-1), k=d<200?0.45:0.3; t.x=lerp(t.x,c.x+s*125,k); t.y=lerp(t.y,c.y+p.dir*(p.idx>3?55:-45),k);
+        const s=(p.x>c.x?1:-1), k=d<200?0.45:0.3; t.x=lerp(t.x,c.x+s*125,k); t.y=lerp(t.y,c.y+p.dir*(p.back?-45:55),k);
       }
-      if(p.idx>3 && p.run<=0 && ahead>-60 && d<460 && Math.random()<DT*0.35) p.run=1.7;                     // a run behind the defence
+      if((!p.back || p.side.way.wide>0&&Math.abs(p.at[0]-0.5)>0.3) && p.run<=0 && ahead>-60 && d<460 && Math.random()<DT*0.35) p.run=1.7;                     // a run behind the defence, and up the wing the full backs go too
+      if(p.side.rush>0 && !p.back) p.run=p.burst=0.3;                                                             // and off they all go
+      if(p.side.way.cross>0 && p.idx>5 && Math.abs(c.x-CX)>150 && Math.abs(c.y-own.y)>1500){ const [cx,cy]=NEAR[p.idx-6]; t.x=CX+cx*(c.x>CX?-1:1); t.y=goalMouth(p.dir).y-p.dir*cy; hurry=true; }          // four of them in front of the goal, for the cross
       hurry=hurry||p.run>0;
     }
   } else {
     if(c && c.role!=='GK' && (c.y-p.y)*p.dir>-14 && dist(p,c)<60+brain(p).mark*50){ p.rest=false; steer(p,p.meet.x,p.meet.y,speedOf(p)); tryAutoTackle(p); return; }       // whoever dribbles into his area is met there
-    const B=brain(p), w=p.isUser?0:waits(); let m=null, bd=175;                                                                  // the rival who is in his area
+    const k=Math.min(1,brain(p).mark+Math.max(0,p.side.way.press)*0.2), w=p.isUser?0:waits(); let m=null, bd=175+(p.back||p.side.way.wide<0?0:Math.max(0,p.side.way.press)*130);                                                                  // the rival who is in his area
     for(const o of other(p.side).list){ if(o.role==='GK'||o===c) continue; const d=Math.hypot(o.x-t.x,o.y-t.y); if(d<bd){ bd=d; m=o; } }
-    if(m){ const dx=own.x-m.x, dy=own.y-m.y, d=Math.hypot(dx,dy)||1; t.x=lerp(t.x,m.x+dx/d*26,B.mark); t.y=lerp(t.y,m.y+dy/d*26,B.mark); }
-    if(w>0 && p.idx in WATCH){ const o=other(p.side).list[1+WATCH[p.idx]], x=o.x+o.vx*0.25, y=o.y+o.vy*0.25, d=Math.hypot(own.x-x,own.y-y)||1; t.x=lerp(t.x,x+(own.x-x)/d*18,w); t.y=lerp(t.y,y+(own.y-y)/d*18,w); hurry=hurry||w>0.5; }
-    if((p.y-ball.y)*p.dir>-20) hurry=true;            // caught on the wrong side of the ball: back at full speed
+    if(m){ const dx=own.x-m.x, dy=own.y-m.y, d=Math.hypot(dx,dy)||1; t.x=lerp(t.x,m.x+dx/d*26,k); t.y=lerp(t.y,m.y+dy/d*26,k); }
+    if(w>0 && p.watch){ const o=p.watch, x=o.x+o.vx*0.25, y=o.y+o.vy*0.25, d=Math.hypot(own.x-x,own.y-y)||1; t.x=lerp(t.x,x+(own.x-x)/d*18,w); t.y=lerp(t.y,y+(own.y-y)/d*18,w); hurry=hurry||w>0.5; }
+    if((p.y-ball.y)*p.dir>-20 || p.side.way.press<0&&(p.y-t.y)*p.dir>70) hurry=true;            // caught on the wrong side of the ball: back at full speed; and those who wait, wherever they are
   }
   goTo(p, t.x, t.y, hurry);
 }
@@ -641,7 +674,7 @@ function touches(g, a, it){
   if(shot){ sfx.save(); show('¡Atajada!',g.name,0.8); }
 }
 function give(g, grass){                               // to whoever is best placed, along the ground from his hand, or far away off his foot; a goal kick, off the grass
-  const b=bestPass(g), far=g.side.list.filter(p=>p.idx>3), low=b.m&&(b.s>105||Math.random()<0.4), to=low?b.m:far[Math.floor(Math.random()*far.length)];
+  const b=bestPass(g), l=g.side.way.long, far=g.side.list.filter(p=>p!==g&&!p.back), low=b.m&&(b.s>105+l*60||Math.random()<0.4-l*0.35), to=low?b.m:far[Math.floor(Math.random()*far.length)];
   if(grass){ low?groundPass(g,to):highPass(g,to); return; }
   const [v,m]=viewTo(g,to.x-g.x,to.y-g.y); begin(g, low?'bowl':'punt', {v:[0,1,1,2][v],m,give:to});
 }
@@ -921,7 +954,7 @@ function updateMatch(){
     return;
   }
   if(M.phase==='kickoff'){
-    M.pt-=RT;
+    M.pt-=RT; if(M.news&&M.pt<=1.6){ show(M.news,M.away.team.short,1.6); M.news=''; }
     if(M.pt<=0){ M.phase='play'; take(M.kickSide.list[1+ACE]); }
     else { for(const p of players){ integrate(p); legs(p); } cameraUpdate(); return; }
   }
@@ -948,7 +981,7 @@ function updateMatch(){
     if(M.pt<=0){
       if(M.half===4){ startPens(); return; }
       M.half++; M.clock=0; swapEnds(); resetPositions(M.half%2?M.home:M.away);
-      M.phase='kickoff'; M.pt=2.2; sfx.whistle(); show(['Segundo tiempo','Tiempo extra','Segundo tiempo extra'][M.half-2], 'Ahora atacás hacia la '+attackWord(), 2.2); }
+      M.phase='kickoff'; M.pt=M.news?3.8:2.2; sfx.whistle(); show(['Segundo tiempo','Tiempo extra','Segundo tiempo extra'][M.half-2], 'Ahora atacás hacia la '+attackWord(), 2.2); }
     return;
   }
   if(M.phase==='ft'){ M.pt-=RT; if(M.pt<=0) finishMatch(M.score[0]>M.score[1]); return; }
@@ -966,17 +999,17 @@ function updateMatch(){
   }
   if(ball.owner) M.has=ball.owner.side; else if(ball.to) M.has=ball.to.side;
 
-  const near=[chasers(M.home),chasers(M.away)];
+  const near=[chasers(M.home),chasers(M.away)]; for(const s of [M.home,M.away]) if(s.rush>0) s.rush-=DT;
   userControl(near[0]);
   for(const p of players){
-    const {first,second}=near[p.side===M.home?0:1], c=ball.owner;
+    const {first,second}=near[p.side===M.home?0:1], c=ball.owner, w=p.side.way, far=M.has!==p.side?Math.abs(ball.y-goalMouth(-p.dir).y)/(PITCH.y1-PITCH.y0):0;          // far: how far from his goal the others have it, 0 to 1
     if((p===M.control && p.role!=='GK') || (M.dead && p===M.dead.taker)){ /* the thumbs, or walking to the ball */ }
     else {
       let role='shape';
       if(M.dead){ /* everybody back to his place */ }
       else if(c ? c.side!==p.side && c.role!=='GK' : ball.to ? ball.to===p || (ball.to.side!==p.side && ball.age>(1-brain(p).read)*0.55) : true){
-        if(p===first || p===ball.to) role='chase';
-        else if(p===second && c) role=(p.isUser&&M.lv.help>1.2)||dist(c,goalMouth(-p.dir))<330?'chase':'cover';         // two at once near the goal
+        if(p===first || p===ball.to) role=far>limit(w)&&(c||ball.to)?'shape':'chase';
+        else if(p===second && c) role=(p.isUser&&M.lv.help>1.2)||dist(c,goalMouth(-p.dir))<330||w.press>0&&far>1-w.press*0.65?'chase':far>limit(w)?'shape':'cover';         // two at once near the goal, and further out those who press
       }
       aiPlayer(p, role);
     }

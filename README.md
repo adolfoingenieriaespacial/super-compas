@@ -6,7 +6,9 @@ Fútbol de recreativa con los diez clubes de la primera división de Costa Rica:
 
 Es gratis y se juega en el navegador, en el teléfono o en la computadora. Tiene copa, torneo y partidos amistosos, con cinco niveles de dificultad, y doce partidos por rescatar: duran un minuto, o poco más, y empiezan casi perdidos. El avance se guarda en el aparato de cada quien; no hay cuentas ni servidor.
 
-Juego de aficionados, sin relación con los clubes, los jugadores, la UNAFUT ni sus patrocinadores. Los jugadores, los uniformes y los escudos están dibujados para el juego: no son los oficiales ni retratan a nadie. Los nombres sí son reales: el once de cada club en la recta final del Apertura 2026, según las crónicas de los partidos. La cualidad de cada uno va por su puesto, no por la persona.
+Cada equipo juega a su manera: uno sale a apretar arriba, otro espera y contragolpea, otro centra todo lo que puede. Una línea antes del partido dice qué esperar. El suyo lo para cada quien en una de seis formaciones, antes del partido o en la pausa.
+
+Juego de aficionados, sin relación con los clubes, los jugadores, la UNAFUT ni sus patrocinadores. Los jugadores, los uniformes y los escudos están dibujados para el juego: no son los oficiales ni retratan a nadie. Los nombres sí son reales: el once de cada club en la recta final del Apertura 2026, según las crónicas de los partidos. La cualidad de cada uno va por su puesto, no por la persona, y la manera de jugar de cada club es una idea para el juego, no un retrato del de verdad. Los nombres de los clubes, los estadios y los jugadores se pueden cambiar en Opciones, y solo cambian en el aparato de cada quien.
 
 ## Las dos copias
 
@@ -44,6 +46,7 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 - `nombres.js`: cómo se llaman el juego, los equipos, los estadios y los jugadores. Están todos aquí y en ningún otro lado: con otro `nombres.js`, el mismo juego lleva otros nombres.
 - `estadios/`: un archivo por estadio, solo con datos. Agregar uno es agregar un archivo, sin tocar nada más: ver [estadios/LEEME.md](estadios/LEEME.md).
 - `src/`: el juego por partes. El número de versión es la línea `const VERSION` de `core.js`. Los partidos por rescatar están en `rescues.js`, solo con datos: agregar uno es agregar una línea.
+- `src/teams.js`: los uniformes y cómo juega cada equipo. `form` es su formación; `plays`, lo que hace más o menos que los demás, y `how`, la línea que lo avisa. Las formaciones están en `FORMS`, en `core.js`.
 - `manifest.webmanifest` y los cuatro `icono-*.png`: lo que pide un teléfono para instalar el juego, con su nombre y su ícono. Instalado o no, al abrirlo y al volver a él pregunta cuál versión está en línea y arranca con esa (`newest`, en `ui.js`); si hay un partido a medias, espera.
 - `figuras/`: el futbolista en tres dimensiones del que salen los 782 cuadros, contando los del público, con la posición del pie de apoyo en cada paso y la de la bola en cada dibujo del portero que la toca. Un cuadro tiene cuatro celdas por unidad de la vista, una por cada punto de la pantalla del juego. Dentro de esa carpeta, `gcc -O3 -march=native -ffast-math -fopenmp figura.c -o figura -lm` lo compila y `python3 pack.py` escribe `src/sprites.js` en una media hora con dos núcleos; con `CACHE=archivo` guarda lo que lleva y sigue donde iba.
 - `src/drawings.js`: cómo se comprimen y se abren esos cuadros. Cada uno va por aparte y se abre cuando hace falta; `figuras/empaca.js` usa el mismo archivo para escribirlos, así que los dos lados nunca se separan.
@@ -54,14 +57,15 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/e2e.js` | Todo el juego a punta de toques, en ocho tamaños de pantalla |
 | `node pruebas/rules.js` | Sesenta partidos en busca de reglas rotas |
 | `node pruebas/soak.js` | Partidos sin parar, por si algo se traba |
-| `node pruebas/bots.js` | La dificultad y cómo caen los goles, con jugadores simulados |
+| `node pruebas/bots.js` | La dificultad y cómo caen los goles, con jugadores simulados: contra todos, contra un rival o con una formación |
+| `node pruebas/estilos.js` | Las seis formaciones y la manera de jugar de cada equipo: que los once estén donde deben, que cada rival haga lo que su línea anuncia, y que la formación escogida se respete y se recuerde |
 | `node pruebas/empates.js` | Los empates: qué partidos se definen, el tiempo extra y los penales |
 | `node pruebas/jugabilidad.js` | Las jugadas de primera, el número en el borde, los cinco niveles y que lo guardado con versiones anteriores siga abriendo |
 | `node pruebas/jugadas.js` | El botón «Cambiar», los cuatro remates en el aire, el momento de peligro, la estrella, el penal a media jugada, los goles contados, que el público solo se ponga de pie con un gol de los suyos y que el gol se vea sin nada encima |
 | `node pruebas/recursos.js` | Lo que se puede hacer con la bola además de dar un toque: la fuerza, la comba y el globo; el pase al espacio y la pared; los tres amagues, y que al rival que viene a quitarla se le vea venir. También que quien solo da toques encuentre el juego de siempre |
 | `node pruebas/jugadores.js` | Los nombres de los ciento diez jugadores y las cualidades de los que llevan marca: que se vean en la cancha, con quien juega y con la máquina, y cuánto vale cada una |
 | `node pruebas/rescates.js` | Los partidos por rescatar: que cada uno empiece como dice, dure lo que dice y termine bien solo cuando debe; que el pito espere la última bola, y que lo rescatado se guarde |
-| `node pruebas/nombres.js` | Que cada quien pueda cambiar los nombres, que nada de lo que escriba dañe el juego y que lo guardado con versiones anteriores siga abriendo. Con la carpeta de otra copia, `node pruebas/nombres.js ../otra`, que sea el mismo juego y que ninguno de sus nombres esté en esta |
+| `node pruebas/nombres.js` | Que cada quien pueda cambiar los nombres, también los de los jugadores, que nada de lo que escriba dañe el juego y que lo guardado con versiones anteriores siga abriendo. Con la carpeta de otra copia, `node pruebas/nombres.js ../otra`, que sea el mismo juego y que ninguno de sus nombres esté en esta |
 | `node pruebas/teclas.js` | Las teclas de la computadora: A, S y espacio, y que cada quien pueda escoger las suyas, también a media jugada, sin mouse y con lo que ya tenía guardado; en el teléfono no cambia nada |
 | `node pruebas/portero.js` | El portero: que los guantes y la bola se encuentren en cada parada, que la tenga en las manos hasta soltarla, una jugada para cada tiro y que nunca se quede como estatua |
 | `node pruebas/penales.js` | Los penales: la rueda, el botón, las teclas, el mouse y el dedo sobre el marco, al patear y al atajar; los pasos de los dos porteros sobre la línea y el lado que dejan abierto; que lo que se ve sea lo que pasa, y qué tan difíciles son en cada nivel |

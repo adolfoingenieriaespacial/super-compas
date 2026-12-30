@@ -22,11 +22,19 @@ const cupGame=()=> tour.stage==='grupo'?tour.idx+1:tour.stage==='semi'?5:6;
 const cupRound=()=> tour.stage==='grupo'?'Grupo':tour.stage==='semi'?'Semifinal':'Final';
 const ligaRound=()=> liga.stage==='regular'?'Jornada '+(liga.round+1)+' de 9':liga.stage==='semi'?'Semifinal':'Final';
 function ligaRival(){ const f=userFixture(); return f[0]===userTeam?f[1]:f[0]; }
-function versus(a,b){
-  const row=(n,k)=>`<li><i style="--v:${a[k]*20}%"></i><span>${n}</span><i class="r" style="--v:${b[k]*20}%"></i></li>`;
+/* The board: the pitch as it is seen in a match. eleven: a team on it, by the way it lines up; at: where each one goes, r: how big, men: their names */
+const board=(w,h,inside)=>`<svg class="board" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="M${w/2} 0V${h}M0 ${h*0.2}h${w*0.14}v${h*0.6}H0M${w} ${h*0.2}h${-w*0.14}v${h*0.6}h${w*0.14}M${w/2-h*0.17} ${h/2}a${h*0.17} ${h*0.17} 0 1 0 ${h*0.34} 0a${h*0.17} ${h*0.17} 0 1 0 ${-h*0.34} 0"/>${inside}</svg>`;
+const squeezed=s=>{ ctx.save(); ctx.font='700 14px Compas,sans-serif'; const w=ctx.measureText(s).width; ctx.restore(); return w>60?' textLength="60" lengthAdjust="spacingAndGlyphs"':''; };          // a name that is too wide
+const eleven=(form,r,at,cls,men)=>{ const l=[[0.5,0,1],...FORMS[form]].map(([x,y,n])=>[...at(x,y).map(v=>+v.toFixed(1)),n]);
+  return `<g class="${cls||'own'}">${l.map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="${r}"/>${r>6?`<text x="${x}" y="${y}">${n}</text>`:''}`).join('')}${men?l.map(([x,y,n])=>`<text class="n" x="${x}" y="${n===1?y-r-7:y+r+8}"${squeezed(men[n-1])}>${men[n-1]}</text>`).join(''):''}</g>`; };          // the names over everybody
+const manner=t=>`<p class="manner"><b>${t.short}:</b> ${t.how.replace(/\{(\d+)\}/g,(m,n)=>t.men[n-1])}</p>`;          // how the rival plays
+const lines=(a,b,pic)=>`<button type="button" class="lines" data-do="form" aria-label="Tu formación: ${a.line}. Cambiarla"><span><b>${a.line}</b> <u>Cambiar</u></span><b>${b.form}</b>${pic||''}</button>`;          // how both line up, and yours can be changed
+function versus(a,b,rest){                               // rest: what goes under it, or beside it where there is room
+  const row=(n,k)=>`<li><i style="--v:${a[k]*20}%"></i><i class="r" style="--v:${b[k]*20}%"></i><span>${n}</span></li>`;
   const [l,r]=[a,b].map(t=>[[9,'star'],...Object.entries(t.gifts)].map(([n,k])=>`<li>${badge(k)}<b>${t.men[n-1]}</b> ${CAN[k]}</li>`));
-  return `<div class="versus"><p>${crest(a,74)}<b>${a.short}</b></p><em>contra</em><p>${crest(b,74)}<b>${b.short}</b></p></div>
-    <ul class="men">${l.map((m,i)=>m+r[i]).join('')}</ul><ul class="bars">${row('Ataque','atk')}${row('Defensa','def')}${row('Velocidad','spd')}${row('Técnica','tec')}</ul>`;
+  return `<div class="pre"><div><div class="versus"><p>${crest(a,74)}<b>${a.short}</b></p><em>contra</em><p>${crest(b,74)}<b>${b.short}</b></p></div>
+    ${lines(a,b,board(360,104,eleven(a.line,8.5,(x,y)=>[13+y*190,x*104])+eleven(b.form,8.5,(x,y)=>[347-y*190,104-x*104],'foe')))}${manner(b)}</div>
+    <div><ul class="men">${l.map((m,i)=>m+r[i]).join('')}</ul><ul class="bars">${row('Ataque','atk')}${row('Defensa','def')}${row('Velocidad','spd')}${row('Técnica','tec')}</ul>${rest}</div></div>`;
 }
 const venue=()=>{ const h=hostTeam(); return h.ground?`<p class="lead">${h===userTeam?'En casa':'De visita'}: ${h.ground}</p>`:''; };
 const seg=(name,label,list,cur,cls)=>`<fieldset class="${cls||''}"><legend>${label}</legend>${list.map(([v,t])=>`<button type="button" data-do="opt" data-arg="${name}:${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</fieldset>`;
@@ -55,18 +63,18 @@ const VIEWS={
     return `<h2>${picking?'Elegí el rival':'Elegí tu equipo'}</h2><div class="teams">${TEAMS.map(t=>
       `<button type="button" data-do="team" data-arg="${t.id}"${picking&&t===userTeam?' disabled':''}>${crest(t,40)}<span><b>${t.short}</b><small>${t.city}</small></span></button>`).join('')}</div>${btn('back','Volver','low back')}`;
   },
-  VS(){ return `<h2>Partido amistoso</h2>${versus(userTeam,oppTeam)}${venue()}${levels()}${seg('tie','Si empatan',[[1,'Tiempo extra y penales'],[0,'Queda empate']],tie,'lvl two')}${btn('kickoff','Jugar','main')}${btn('back','Volver','low back')}`; },
+  VS(){ return `<h2>Partido amistoso</h2>${versus(userTeam,oppTeam,venue()+levels()+seg('tie','Si empatan',[[1,'Tiempo extra y penales'],[0,'Queda empate']],tie,'lvl two'))}${btn('kickoff','Jugar','main')}${btn('back','Volver','low back')}`; },
   CUP(){
     const n=cupGame(), foes=tour.group.concat(tour.semiOpp,tour.finalOpp);
-    return `<h2>Copa: partido ${n} de 6</h2><p class="lead">${cupRound()}</p>${versus(userTeam,cupOpponent())}${venue()}
+    return `<h2>Copa: partido ${n} de 6</h2>${versus(userTeam,cupOpponent(),`${venue()}
       <ol class="steps">${foes.map((t,i)=>`<li class="${i+1<n?'won':i+1===n?'now':''}"><b>${i+1<=n||i<4?t.code:'?'}</b><small>${i<4?(i+1<n?'ganado':'grupo'):i===4?'semi':'final'}</small></li>`).join('')}</ol>
-      ${levels()}${btn('kickoff','Jugar','main')}<p class="pair">${btn('title','Volver','low back')}${btn('again',n>1?'Empezar otra copa':'Cambiar equipo','low')}</p>`;
+      ${levels()}`)}${btn('kickoff','Jugar','main')}<p class="pair">${btn('title','Volver','low back')}${btn('again',n>1?'Empezar otra copa':'Cambiar equipo','low')}</p>`;
   },
   LIGA(){
     const over=liga.stage==='out'||liga.stage==='done', rows=tableSorted().map((r,i)=>{ const d=r.gf-r.gc;
       return `<tr class="${r.t===userTeam?'me':''}${i===3?' cut':''}"><td>${i+1}</td><td><span style="background:${r.t.kit.shirt}"></span>${r.t.short}</td><td>${+r.pj}</td><td>${d>0?'+':''}${+d}</td><td>${+r.pts}</td></tr>`; }).join('');
     const next=over?`<p class="lead">${liga.stage==='done'?`El campeón es ${liga.champion.short}.`:liga.eliminated?`Te eliminó ${liga.eliminated.short}.`:'Quedaste fuera de los cuatro primeros.'}</p>`
-      :`<p class="lead">${ligaRound()}: ${userTeam.short} contra ${ligaRival().short}</p>${venue()}`;
+      :`<p class="lead">${ligaRound()}: ${userTeam.short} contra ${ligaRival().short}</p>${venue()}${lines(userTeam,ligaRival())}${manner(ligaRival())}`;
     return `<h2>Torneo Apertura</h2>${next}<table><thead><tr><th></th><th>Equipo</th><th>PJ</th><th>DG</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="fine">Los cuatro primeros van a semifinales.</p>${over?btn('again','Empezar otro torneo','main'):levels()+btn('kickoff','Jugar','main')}
       <p class="pair">${btn('title','Volver','low back')}${over?'':btn('again','Empezar otro torneo','low')}</p>`;
@@ -93,12 +101,23 @@ const VIEWS={
   },
   OPTS(){
     return `<h2>Opciones</h2>${seg('half','Duración de cada tiempo',PERIODS.map(s=>[s,Math.floor(s/60)+':'+String(s%60).padStart(2,'0')]),halfLen)}
-      ${levels()}${seg('mute','Sonido',[[0,'Con sonido'],[1,'Sin sonido']],muted?1:0)}${touchUI?'':btn('keys','Teclas','low',`Tirar: ${cap('A')} · Pasar: ${cap('B')} · Amagar y cambiar: ${cap('C')}`)}${btn('names','Nombres','low','De los equipos y los estadios')}${btn('title','Listo','main back')}`;
+      ${levels()}${seg('mute','Sonido',[[0,'Con sonido'],[1,'Sin sonido']],muted?1:0)}${touchUI?'':btn('keys','Teclas','low',`Tirar: ${cap('A')} · Pasar: ${cap('B')} · Amagar y cambiar: ${cap('C')}`)}${btn('names','Nombres','low','De los equipos, los estadios y los jugadores')}${btn('title','Listo','main back')}`;
   },
   NAMES(){
     const f=(t,k,what)=>`<input data-club="${t.id}" data-k="${k}" value="${t[CALLED[k]]}" maxlength="${LONG[k]}" aria-label="${what} de ${t.city}" autocomplete="off" autocorrect="off" autocapitalize="${k==='siglas'?'characters':'words'}" spellcheck="false" enterkeyhint="done">`;
     return `<h2>Nombres</h2><p class="lead">Tocá un nombre y escribí el que querás. Solo cambia en este aparato.</p>
-      <ul class="names">${TEAMS.map(t=>`<li>${crest(t,46)}${f(t,'equipo','Equipo')}${f(t,'siglas','Siglas')}${f(t,'estadio','Estadio')}</li>`).join('')}</ul>${btn('given','Volver a los originales','low')}${btn('opts','Listo','main back')}`;
+      <ul class="names">${TEAMS.map(t=>`<li>${crest(t,46)}${f(t,'equipo','Equipo')}${f(t,'siglas','Siglas')}${f(t,'estadio','Estadio')}<button type="button" data-do="men" data-arg="${t.id}">Cambiar los jugadores</button></li>`).join('')}</ul>${btn('given','Volver a los originales','low')}${btn('opts','Listo','main back')}`;
+  },
+  MEN(){
+    const t=clubBy(squad), gift=n=>n===9?'star':t.gifts[n];
+    return `<h2>${t.short}</h2><p class="lead">Tocá un nombre y escribí el que querás.</p>
+      <ul class="names squad">${t.men.map((m,i)=>`<li><i style="background:${t.kit.shirt};color:${t.kit.num}">${i+1}</i><input data-club="${t.id}" data-k="jugador" data-n="${i+1}" value="${m}" maxlength="${LONG.jugador}" aria-label="Jugador ${i+1}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">${gift(i+1)?`<span>${badge(gift(i+1))}${CAN[gift(i+1)]}</span>`:''}</li>`).join('')}</ul>${btn('born','Volver a los originales','low')}${btn('manned','Listo','main back')}`;
+  },
+  FORM(){
+    const t=userTeam;
+    return `<h2>Tu formación</h2><div class="pre"><div>${board(360,198,eleven(t.line,10,(x,y)=>[30+y*380,16+x*162],'',t.men))}<p class="lead">${SAYS[t.line]}</p></div>
+      <div><div class="forms">${Object.keys(FORMS).map(f=>`<button type="button" data-do="shape" data-arg="${f}" aria-pressed="${f===t.line}">${board(108,52,eleven(f,4,(x,y)=>[8+y*114,x*52]))}<b>${f}</b></button>`).join('')}</div>
+      ${btn('men','Nombres de los jugadores','low')}</div></div>${btn('formed','Listo','main back')}`;
   },
   KEYS(){
     const one=(k,name,cls,more)=>`<button type="button" class="${cls||''}" data-do="ask" data-arg="${k}" aria-pressed="${asking===k}"><b>${name}</b>${more?`<small>${more}</small>`:''}<kbd>${asking===k?'?':cap(k)}</kbd></button>`;
@@ -106,13 +125,17 @@ const VIEWS={
       <div class="keys">${one('A','Tirar','a','sin la bola, barrerse')}${one('B','Pasar','b','sin la bola, quitarla')}${one('C','Amagar','c','sin la bola, cambiar de jugador')}${one('left','Izquierda')}${one('up','Arriba')}${one('down','Abajo')}${one('right','Derecha')}</div>
       ${btn('usual','Volver a las originales','low')}${btn('chosen','Listo','main back')}`;
   },
-  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${mode==='rescate'?btn('kickoff','Empezar de nuevo','low'):''}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${touchUI?'':btn('keys','Teclas','low')}${btn('quit','Salir del partido','low',mode==='copa'||mode==='liga'?'Este partido no se guarda':'')}</div>`; },
+  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${mode==='rescate'?btn('kickoff','Empezar de nuevo','low'):''}${btn('form','Tu formación: '+M.home.form,'low')}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${touchUI?'':btn('keys','Teclas','low')}${btn('quit','Salir del partido','low',mode==='copa'||mode==='liga'?'Este partido no se guarda':'')}</div>`; },
   OVER(){
     const r=result, p=r.pens?`<p class="lead">Penales: ${r.pens[0]} a ${r.pens[1]}</p>`:r.extra?'<p class="lead">En tiempo extra</p>':'';
     return `<div class="card${r.champ?' champ':''}">${r.champ?`<div class="cup">${wheelSVG}${crest(userTeam,96)}</div>`:''}<h2>${r.head}</h2>
       <p class="score"><span>${crest(M.home.team,44)}</span><b>${r.score[0]} – ${r.score[1]}</b><span>${crest(M.away.team,44)}</span></p>${p}<p class="lead">${r.sub}</p>${r.goals.length?`<ul class="goals">${r.goals.map(g=>`<li class="${g.side?'':'me'}"><b>${g.at}</b> ${tale(g,true)}</li>`).join('')}</ul>`:''}${r.buttons.replace('</button>','</button>'+(r.step===undefined?'':r.step===diff?`<p class="fine">Ahora jugás en ${DIFFS[diff]}.</p>`:btn('level',(r.step>diff?'Subir a ':'Bajar a ')+DIFFS[r.step],'low','',String(r.step))))}</div>`;
   }
 };
+/* What each way to line up gives, and what it takes */
+const SAYS={'4-3-3':'Tres arriba y las bandas abiertas. La más pareja.', '4-4-2':'Dos líneas de cuatro y dos puntas. Muy ordenada.', '4-2-3-1':'Dos que cuidan, y el 10 suelto detrás del 9.',
+  '3-4-3':'Toda para adelante. Atrás quedan tres.', '3-5-2':'Cinco en el medio, para tener la bola. Cuidá las bandas.', '5-4-1':'Cinco atrás, y al contragolpe. El 9 queda solo.'};
+let squad='', afterMen='NAMES', afterForm='VS';          // whose men are on the screen, and where that one and the board were opened
 let shown=0;                               // when the screen you see came out
 function go(name){
   scene=name; shown=performance.now(); if(name!=='KEYS') asking=''; releaseAll(); app.dataset.s=name; menu.hidden=name==='MATCH';
@@ -182,7 +205,10 @@ const DO={
   keys(){ afterKeys=scene; go('KEYS'); }, chosen(){ go(afterKeys); },
   ask(k){ asking=asking===k?'':k; wrong=false; again(); },
   usual(){ binds={...USUAL}; asking=''; labels(); save(); again(); },
-  names(){ go('NAMES'); }, given(){ mine={}; call(); save(); again(); },
+  names(){ go('NAMES'); }, given(){ for(const id in mine) amend(id,without(mine[id],Object.keys(CALLED))); again(); },
+  men(id){ squad=id||userTeam.id; afterMen=scene; go('MEN'); }, manned(){ go(afterMen); }, born(){ if(mine[squad]) amend(squad,without(mine[squad],['jugadores'])); again(); },
+  form(){ afterForm=scene; go('FORM'); }, formed(){ go(afterForm); },
+  shape(f){ amend(userTeam.id,f===userTeam.form?without(mine[userTeam.id],['forma']):{...mine[userTeam.id],forma:f}); if(afterForm==='PAUSE'){ lineUp(M.home,f); watchmen(); } again(); },          // in the middle of a match they walk to their new places
   level(v){ diff=+v; save(); go('OVER'); },
   sound(){ muted=!muted; save(); go('PAUSE'); },
   share(){                                 // to whatever the phone shares with; and where that is not possible, copied to be pasted
@@ -193,13 +219,16 @@ const DO={
 };
 menu.addEventListener('click',e=>{ const b=e.target.closest('[data-do]'); if(b&&!b.disabled){ unlock(); sfx.ui(); DO[b.dataset.do](b.dataset.arg); } });
 /* A name, while it is being written. When he leaves the box it is as it stayed, and an empty one has gone back to the original */
-const clubOf=i=>TEAMS.find(t=>t.id===i.dataset.club);
+const clubOf=i=>TEAMS.find(t=>t.id===i.dataset.club), said=i=>i.dataset.n?clubOf(i).men[i.dataset.n-1]:clubOf(i)[CALLED[i.dataset.k]];          // said: what it is called now
+const without=(o,l)=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>!l.includes(k)));
+function amend(id,m){ if(Object.keys(m).length) mine[id]=m; else delete mine[id]; call(); save(); for(const p of players) p.name=p.team.men[p.num-1]; }          // what is changed in a club, also with a match under way
 menu.addEventListener('input',e=>{
-  const i=e.target, {club,k}=i.dataset; if(!k) return; const v=plain(k,i.value), m={...mine[club],[k]:v}; if(!v||v===NOMBRES[club][k]) delete m[k];
-  if(Object.keys(m).length) mine[club]=m; else delete mine[club]; call(); save();
+  const i=e.target, {club,k,n}=i.dataset; if(!k) return; const v=plain(k,i.value), m={...mine[club]}, own=NOMBRES[club];
+  if(n){ m.jugadores={...m.jugadores,[n]:v}; if(!v||v===own.jugadores[n-1]) delete m.jugadores[n]; amend(club,Object.keys(m.jugadores).length?m:without(m,['jugadores'])); return; }
+  m[k]=v; amend(club,!v||v===own[k]?without(m,[k]):m);
   const li=i.closest('li'), c=clubOf(i).code, short=li.querySelector('[data-k=siglas]'); li.querySelector('.crest b').textContent=c; if(short!==i) short.value=c;
 });
-menu.addEventListener('change',e=>{ const i=e.target; if(i.dataset.k) i.value=clubOf(i)[CALLED[i.dataset.k]]; });
+menu.addEventListener('change',e=>{ const i=e.target; if(i.dataset.k) i.value=said(i); });
 let entered=null;                            // the first touch takes the whole name, so that what he writes replaces it; the second one puts the cursor where he touches
 menu.addEventListener('focusin',e=>{ entered=e.target; });
 menu.addEventListener('click',e=>{ if(e.target.dataset.k&&entered===e.target) entered.select(); entered=null; });
@@ -337,7 +366,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); 
 
 /* An installed game can stay open for days, and a phone may keep an old copy for some minutes. So when it opens, and when you
    come back to it, it asks for the version that is online and starts again if it is another one: never with a match under way. */
-const between=()=>!['MATCH','PAUSE','HELP','KEYS','NAMES'].includes(scene);
+const between=()=>!['MATCH','PAUSE','HELP','KEYS','NAMES','MEN','FORM'].includes(scene);
 function newest(){
   if(between()&&location.protocol!=='file:') fetch(location.pathname,{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{
     const v=(t.match(/const VERSION='(.+?)'/)||[])[1];
@@ -361,7 +390,8 @@ function load(text){
     if(s.v<3){ if(s.halfLen===90) s.halfLen=120; }                                                  // so did the longer halves
     if(PERIODS.includes(s.halfLen)) halfLen=s.halfLen; if(DIFFS[s.diff]) diff=s.diff; if(s.tie===0) tie=0; muted=!!s.muted; seen=s.seen>=TOLD;
     const ks=s.binds&&Object.keys(USUAL).map(k=>s.binds[k]); if(ks&&ks.every(v=>Array.isArray(v)&&usable(v[0])&&typeof v[1]==='string'&&v[1].length<9)&&new Set(ks.map(v=>v[0])).size===ks.length) Object.keys(USUAL).forEach((k,i)=>{ binds[k]=ks[i]; });
-    for(const t of TEAMS) for(const k in CALLED){ const v=plain(k,((s.mine||{})[t.id]||{})[k]); if(v) (mine[t.id]=mine[t.id]||{})[k]=v; } call();
+    for(const t of TEAMS){ const m=(s.mine||{})[t.id]||{}, o={}, j={}; for(const k in CALLED){ const v=plain(k,m[k]); if(v) o[k]=v; } for(let n=1;n<12;n++){ const v=plain('jugador',(m.jugadores||{})[n]); if(v) j[n]=v; }
+      if(Object.keys(j).length) o.jugadores=j; if(Object.keys(FORMS).includes(m.forma)) o.forma=m.forma; if(Object.keys(o).length) mine[t.id]=o; } call();
     if(Array.isArray(s.rescued)) rescued=RESCUES.map(r=>r.id).filter(id=>s.rescued.includes(id));
     const c=s.tour, l=s.liga;
     if(c&&c.user.kit&&c.group.length===4&&c.semiOpp.kit&&c.finalOpp.kit&&['grupo','semi','final'].includes(c.stage)&&c.idx>=0&&c.idx<=4) tour=c;
