@@ -39,7 +39,7 @@ svg{display:block;width:100%;height:100%}
 /* scoreboard */
 #hud{position:absolute;z-index:3;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:38px;padding:0 14px;background:var(--noche);border-radius:0 0 10px 10px;border-bottom:4px solid;border-image:linear-gradient(90deg,#fff 0 20%,var(--rojo) 20% 80%,#fff 80%) 1;font-size:clamp(21px,calc(var(--k)*7.4px),27px);white-space:nowrap}
 #hud span{display:flex;align-items:center;gap:7px}#hud i{width:15px;height:18px;border-radius:3px;box-shadow:0 0 0 1.5px #fff}
-#hS{font-size:27px;font-variant-numeric:tabular-nums}#hC{color:var(--sol);min-width:34px;justify-content:flex-end;font-variant-numeric:tabular-nums}
+#hS{font-size:27px;font-variant-numeric:tabular-nums}#hC{color:var(--sol);min-width:34px;justify-content:flex-end;font-variant-numeric:tabular-nums}#hC.last{color:#ff8b7d}
 .tall #hud{position:relative;top:0;left:0;transform:none;width:100vw;height:56px;padding:0 66px 0 16px;gap:14px;border-radius:0;font-size:24px}
 .tall #hS{font-size:34px}.tall #hC{margin-left:auto}
 #app[data-s=TITLE] #hud,#app[data-s=TITLE] #ctl,#app[data-s=TITLE] #bP,#app[data-s=TITLE] #dir{display:none}
@@ -91,18 +91,18 @@ kbd{display:inline-block;background:var(--noche);color:#fff;border-radius:6px;pa
 /* menus */
 #menu{position:absolute;z-index:8;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--azul);
   padding:calc(env(safe-area-inset-top,0px) + 16px) max(5vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(5vw,16px,env(safe-area-inset-left,0px))}
-#menu:not(.m-title)>*{flex:none;width:100%;max-width:560px;margin-left:auto;margin-right:auto}#menu.m-pick>.teams{max-width:980px}
+#menu:not(.m-title)>*{flex:none;width:100%;max-width:560px;margin-left:auto;margin-right:auto}#menu.m-pick>.teams,#menu.m-rescues>.teams{max-width:980px}
 #menu::before{content:"";margin-top:auto}#menu::after{content:"";margin-bottom:auto}      /* centred when it fits, scrolls when it does not */
 #menu>.main{position:sticky;bottom:0;z-index:1}                                       /* the button that moves you on is always in view */
 h2{font-size:clamp(30px,8vmin,40px);line-height:1.05;text-align:center;margin-bottom:12px}
-.lead{text-align:center;color:var(--suave);font-size:18px;margin-bottom:12px}
+.lead{text-align:center;text-wrap:balance;color:var(--suave);font-size:18px;margin-bottom:12px}
 .fine{font-size:14px;color:var(--suave);text-align:center;line-height:1.35}
 .btn{display:block;width:100%;min-height:58px;padding:9px 16px 10px;border-radius:14px;background:#fff;color:var(--noche);box-shadow:0 5px 0 #8ea2d4;margin-top:12px;text-align:center}
 .btn b{display:block;font-size:25px;line-height:1.05}.btn small{display:block;font:500 15px/1.25 system-ui,sans-serif;margin-top:2px;opacity:.86}
 .btn:active{transform:translateY(4px);box-shadow:none}
 .btn.main{background:var(--sol);box-shadow:0 5px 0 var(--sombra);min-height:66px}.btn.main b{font-size:30px}
 .btn.low{background:var(--noche);color:#fff;box-shadow:none;min-height:50px}.btn.low b{font-size:21px}
-.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .crest{display:inline-grid;align-items:center;flex:none;width:var(--s);height:calc(var(--s)*1.14);border-radius:14% 14% 50% 50%/10% 10% 46% 46%;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--noche);overflow:hidden;text-align:center}
 .crest b{display:block;background:var(--noche);color:#fff;font-size:calc(var(--s)*.38);line-height:1.2}
 
@@ -123,6 +123,8 @@ h2{font-size:clamp(30px,8vmin,40px);line-height:1.05;text-align:center;margin-bo
 
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,46%),1fr));gap:10px}
 .teams button{display:flex;align-items:center;gap:11px;min-height:66px;padding:8px 5px 8px 11px;border-radius:14px;background:#fff;color:var(--noche);text-align:left;box-shadow:0 4px 0 #8ea2d4}
+.m-rescues .teams{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}.m-rescues .teams button{padding-right:11px}.m-rescues .teams b{line-height:1.05}.m-rescues small{display:block;margin-top:2px}
+.teams .ok{flex:none;margin:0 6px 5px auto;width:12px;height:22px;border:solid #1d7a46;border-width:0 6px 6px 0;transform:rotate(42deg)}
 .teams button:active{transform:translateY(3px);box-shadow:none}.teams button:disabled{opacity:.35}
 .teams b,.versus b,td,.lead{overflow-wrap:anywhere}.teams b{display:block;line-height:1}.teams span>b{font-size:clamp(16.5px,5.3vw,21px)}.teams .crest b{font-size:calc(var(--s)*.38);line-height:1.2}.teams small{font-size:14px;line-height:1.2;color:#3d4d80}
 
@@ -133,6 +135,7 @@ h2{font-size:clamp(30px,8vmin,40px);line-height:1.05;text-align:center;margin-bo
 
 .versus{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center}
 .versus p{display:grid;justify-items:center;gap:12px}.versus p>b{font-size:24px;line-height:1}.versus em{font-style:normal;color:var(--suave);font-size:16px}
+.men{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:space-around;gap:3px 8px;margin-top:14px}.men li{display:flex;align-items:center;gap:5px;font-size:15px;line-height:1.2;color:var(--suave)}.men b{font-size:18px;color:#fff}.men .s{flex:none;width:18px;height:18px}
 .bars{list-style:none;margin:16px 0 14px;display:grid;gap:7px}
 .bars li{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;gap:8px;text-align:center;font-size:15px;color:var(--suave)}
 .bars i{height:11px;border-radius:6px;background:linear-gradient(270deg,var(--sol) var(--v),var(--noche) var(--v))}.bars i.r{background:linear-gradient(90deg,var(--cielo) var(--v),var(--noche) var(--v))}
@@ -149,7 +152,7 @@ td:last-child{font-size:22px}
 .how{list-style:none;display:grid;gap:10px}
 .how li{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;font-size:16px;line-height:1.3}.how p b{font-size:19px}
 .pic{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.pic i{font:700 20px/1 Compas,sans-serif;color:var(--noche);display:grid;place-items:center;width:64px;height:64px;border-radius:50%}
-.pic .a{background:var(--sol)}.pic .b{background:var(--cielo)}.pic .c{background:#fff;font-size:16px}.pic .s{width:34px;height:34px}.pic .s path{fill:var(--sol);stroke:var(--noche);stroke-width:1.6}.pic .v{background:var(--sol);border-radius:8px;width:52px;height:32px}.pic .n{width:36px;height:36px;background:var(--cielo);margin:3px;box-shadow:0 0 0 3px var(--noche)}.pic .o{background:var(--noche);color:var(--cielo);box-shadow:0 0 0 3px var(--cielo)}
+.pic .a{background:var(--sol)}.pic .b{background:var(--cielo)}.pic .c{background:#fff;font-size:16px}.pic .s{width:26px;height:26px}.s path{fill:var(--sol);stroke:var(--noche);stroke-width:1.6;stroke-linejoin:round}.pic .n{width:36px;height:36px;background:var(--cielo);margin:3px;box-shadow:0 0 0 3px var(--noche)}.pic .o{background:var(--noche);color:var(--cielo);box-shadow:0 0 0 3px var(--cielo)}
 .keys{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}.keys button{grid-column:span 3;display:grid;justify-items:center;align-content:center;gap:5px;min-height:88px;padding:9px 4px 11px;border-radius:14px;background:var(--noche);line-height:1.05}
 .keys b{font-size:19px}.keys small{font-size:13.5px;line-height:1.15}.keys kbd{background:#fff;color:var(--noche);min-width:44px;text-align:center;font-size:21px;margin-top:2px}
 .keys .a,.keys .b,.keys .c{grid-column:span 4;color:var(--noche);min-height:112px}.keys .a{background:var(--sol)}.keys .b{background:var(--cielo)}.keys .c{background:#fff}.keys .a b,.keys .b b,.keys .c b{font-size:24px}.keys .a kbd,.keys .b kbd,.keys .c kbd{background:var(--noche);color:#fff}
@@ -203,57 +206,68 @@ fieldset button{min-height:52px;border-radius:12px;background:var(--noche);font-
    JUEGO va en la portada y en lo que se comparte, y con ese nombre se guarda el avance de cada persona: si se cambia, empieza de cero. APP va debajo del ícono y en una de las vallas.
 
    equipo: hasta 16 letras. siglas: hasta 3, para el escudo y el marcador. estadio: hasta 30.
-   letreros y muro: lo que dicen la franja de arriba y el muro de abajo de la gradería. Sin ellos, el nombre del estadio y el del equipo. */
+   letreros y muro: lo que dicen la franja de arriba y el muro de abajo de la gradería. Sin ellos, el nombre del estadio y el del equipo.
+   jugadores: los once, del 1 al 11. Son inventados, los mismos de la copia pública. Cortos, porque el nombre va encima del que uno maneja: hasta 7 letras, y el portero 8. */
 const JUEGO='Súper Compas ’26';
 const APP='Súper Compas';
 const OCULTA=true;                                                // para que no salga en los buscadores
-const AVISO='Juego de aficionados. No tiene relación oficial con los clubes ni con la liga.';          // va en la portada, abajo
+const AVISO='Juego de aficionados, con jugadores inventados. No tiene relación oficial con los clubes ni con la liga.';          // va en la portada, abajo
 const NOMBRES={
-  HER:{ equipo:'Herediano', siglas:'HER', estadio:'Estadio Carlos Alvarado', letreros:['HEREDIANO','ESTADIO CARLOS ALVARADO'], muro:'EL TEAM' },
-  ALA:{ equipo:'Alajuelense', siglas:'LDA', estadio:'Estadio Alejandro Morera Soto', letreros:['LA CATEDRAL DEL FÚTBOL','ALAJUELENSE'], muro:'LIGA DEPORTIVA ALAJUELENSE' },
-  TIB:{ equipo:'Saprissa', siglas:'SAP', estadio:'Estadio Ricardo Saprissa', letreros:['LA CUEVA','DEPORTIVO SAPRISSA'], muro:'SAPRISSA' },
-  CAR:{ equipo:'Cartaginés', siglas:'CAR', estadio:'Estadio Fello Meza', letreros:['ESTADIO FELLO MEZA','CARTAGINÉS'], muro:'CARTAGINÉS' },
-  PUN:{ equipo:'Puntarenas', siglas:'PUN', estadio:'Estadio Lito Pérez', letreros:['LA OLLA MÁGICA','PUNTARENAS'], muro:'FUERZA NARANJA' },
-  SIS:{ equipo:'Pérez Zeledón', siglas:'PZ', estadio:'Estadio Municipal', letreros:['GUERREROS DEL SUR','PÉREZ ZELEDÓN'], muro:'PÉREZ ZELEDÓN' },
-  GRE:{ equipo:'Sporting', siglas:'SPO', estadio:'Estadio Puente de Piedra', letreros:['SPORTING FC'], muro:'SPORTING FC' },
-  QUE:{ equipo:'San Carlos', siglas:'SC', estadio:'Estadio Carlos Ugalde', letreros:['TOROS DEL NORTE','SAN CARLOS'], muro:'SAN CARLOS' },
-  PIT:{ equipo:'Inter San Carlos', siglas:'INT', estadio:'Estadio de Pital', letreros:['ESTADIO DE PITAL','INTER SAN CARLOS'], muro:'INTER SAN CARLOS' },
-  BEL:{ equipo:'Escorpiones', siglas:'BEL', estadio:'Polideportivo de Belén', letreros:['ESCORPIONES','POLIDEPORTIVO DE BELÉN'], muro:'BELÉN' }
+  HER:{ equipo:'Herediano', siglas:'HER', estadio:'Estadio Carlos Alvarado', letreros:['HEREDIANO','ESTADIO CARLOS ALVARADO'], muro:'EL TEAM',
+    jugadores:['Sabas','Toño','Lorenzo','Bernabé','Moncho','Elio','Quique','Dago','Polo','Ciro','Rafa'] },
+  ALA:{ equipo:'Alajuelense', siglas:'LDA', estadio:'Estadio Alejandro Morera Soto', letreros:['LA CATEDRAL DEL FÚTBOL','ALAJUELENSE'], muro:'LIGA DEPORTIVA ALAJUELENSE',
+    jugadores:['Fermín','Chalo','Urías','Goyo','Tomás','Noel','Bruno','Lino','Jacobo','Milo','Isra'] },
+  TIB:{ equipo:'Saprissa', siglas:'SAP', estadio:'Estadio Ricardo Saprissa', letreros:['LA CUEVA','DEPORTIVO SAPRISSA'], muro:'SAPRISSA',
+    jugadores:['Macario','Güicho','Timoteo','Pancho','Roque','Cheo','Valdo','Nicanor','Lucho','Samu','Eloy'] },
+  CAR:{ equipo:'Cartaginés', siglas:'CAR', estadio:'Estadio Fello Meza', letreros:['ESTADIO FELLO MEZA','CARTAGINÉS'], muro:'CARTAGINÉS',
+    jugadores:['Horacio','Lencho','Ulises','Rogelio','Chema','Gaspar','Nando','Mateo','Tito','Joaco','Edo'] },
+  PUN:{ equipo:'Puntarenas', siglas:'PUN', estadio:'Estadio Lito Pérez', letreros:['LA OLLA MÁGICA','PUNTARENAS'], muro:'FUERZA NARANJA',
+    jugadores:['Onel','Camilo','Nazario','Fico','Medardo','Santi','Tavo','Gero','Beto','Dimas','Román'] },
+  SIS:{ equipo:'Pérez Zeledón', siglas:'PZ', estadio:'Estadio Municipal', letreros:['GUERREROS DEL SUR','PÉREZ ZELEDÓN'], muro:'PÉREZ ZELEDÓN',
+    jugadores:['Valente','Chus','Pascual','Tadeo','Rufino','Lázaro','Gabo','Memo','Nacho','Simón','Fabio'] },
+  GRE:{ equipo:'Sporting', siglas:'SPO', estadio:'Estadio Puente de Piedra', letreros:['SPORTING FC'], muro:'SPORTING FC',
+    jugadores:['Trino','Pepe','Donato','Marcial','Cundo','Saúl','Guille','Lalo','Juancho','Nico','Ramiro'] },
+  QUE:{ equipo:'San Carlos', siglas:'SC', estadio:'Estadio Carlos Ugalde', letreros:['TOROS DEL NORTE','SAN CARLOS'], muro:'SAN CARLOS',
+    jugadores:['Zenón','Paco','Félix','Chente','Hilario','Tulio','Maxi','Rufo','Nolasco','Luca','Otto'] },
+  PIT:{ equipo:'Inter San Carlos', siglas:'INT', estadio:'Estadio de Pital', letreros:['ESTADIO DE PITAL','INTER SAN CARLOS'], muro:'INTER SAN CARLOS',
+    jugadores:['Quintín','Gonza','Teófilo','Plácido','Cirilo','Mauro','Ivo','Sixto','Beltrán','Nano','Eladio'] },
+  BEL:{ equipo:'Escorpiones', siglas:'BEL', estadio:'Polideportivo de Belén', letreros:['ESCORPIONES','POLIDEPORTIVO DE BELÉN'], muro:'BELÉN',
+    jugadores:['Zacarías','Eliseo','Pastor','Tello','Genaro','Liborio','Rómulo','Modesto','Chepe','Abel','Fausto'] }
 };
 
 /* ---------- 1. TEAM DATA (edit freely) ----------
-   What each one is called is in nombres.js. */
+   What each one is called is in nombres.js. gifts: the shirts of the two men who, besides the 9, can do something the rest cannot (GIFT, in engine.js) */
 const TEAMS = [
   {id:'HER', city:'Heredia',
    kit:{shirt:'#e01f26', alt:'#f5c518', shorts:'#e01f26', socks:'#f5c518', pattern:'stripes', num:'#ffffff'},
-   gk:{shirt:'#1fa85c', shorts:'#112233'}, atk:5, def:5, spd:4, tec:4},
+   gk:{shirt:'#1fa85c', shorts:'#112233'}, atk:5, def:5, spd:4, tec:4, gifts:{10:'bend', 4:'reach'}},
   {id:'ALA', city:'Alajuela',
    kit:{shirt:'#d8232a', alt:'#111111', shorts:'#111111', socks:'#d8232a', pattern:'sash', num:'#ffffff'},
-   gk:{shirt:'#39c0e8', shorts:'#111111'}, atk:5, def:4, spd:5, tec:4},
+   gk:{shirt:'#39c0e8', shorts:'#111111'}, atk:5, def:4, spd:5, tec:4, gifts:{7:'fast', 1:'fly'}},
   {id:'TIB', city:'Tibás',
    kit:{shirt:'#6d2c8f', alt:'#ffffff', shorts:'#ffffff', socks:'#6d2c8f', pattern:'solid', num:'#ffffff'},
-   gk:{shirt:'#f2e14c', shorts:'#2a2a2a'}, atk:4, def:5, spd:4, tec:5},
+   gk:{shirt:'#f2e14c', shorts:'#2a2a2a'}, atk:4, def:5, spd:4, tec:5, gifts:{10:'bend', 1:'fly'}},
   {id:'CAR', city:'Cartago',
    kit:{shirt:'#1c4fa3', alt:'#ffffff', shorts:'#1c4fa3', socks:'#ffffff', pattern:'stripes', num:'#ffffff'},
-   gk:{shirt:'#ff7a1a', shorts:'#112233'}, atk:4, def:4, spd:3, tec:4},
+   gk:{shirt:'#ff7a1a', shorts:'#112233'}, atk:4, def:4, spd:3, tec:4, gifts:{7:'fast', 10:'bend'}},
   {id:'PUN', city:'Puntarenas',
    kit:{shirt:'#f2751f', alt:'#111111', shorts:'#111111', socks:'#f2751f', pattern:'hoops', num:'#111111'},
-   gk:{shirt:'#3fd07a', shorts:'#111111'}, atk:3, def:3, spd:4, tec:3},
+   gk:{shirt:'#3fd07a', shorts:'#111111'}, atk:3, def:3, spd:4, tec:3, gifts:{11:'fast', 5:'reach'}},
   {id:'SIS', city:'San Isidro',
    kit:{shirt:'#4fa8dc', alt:'#0b3c7e', shorts:'#0b3c7e', socks:'#4fa8dc', pattern:'sash', num:'#ffffff'},
-   gk:{shirt:'#e8e030', shorts:'#112233'}, atk:3, def:4, spd:3, tec:3},
+   gk:{shirt:'#e8e030', shorts:'#112233'}, atk:3, def:4, spd:3, tec:3, gifts:{5:'reach', 1:'fly'}},
   {id:'GRE', city:'Grecia',
    kit:{shirt:'#141414', alt:'#f2f2f2', shorts:'#141414', socks:'#141414', pattern:'solid', num:'#ffffff'},
-   crest:'halves', gk:{shirt:'#e04f9a', shorts:'#111111'}, atk:3, def:3, spd:4, tec:4},
+   crest:'halves', gk:{shirt:'#e04f9a', shorts:'#111111'}, atk:3, def:3, spd:4, tec:4, gifts:{7:'fast', 10:'bend'}},
   {id:'QUE', city:'Ciudad Quesada',
    kit:{shirt:'#0e4fa8', alt:'#d22730', shorts:'#0e4fa8', socks:'#d22730', pattern:'sash', num:'#ffffff'},
-   gk:{shirt:'#7a3fd0', shorts:'#112233'}, atk:3, def:3, spd:3, tec:3},
+   gk:{shirt:'#7a3fd0', shorts:'#112233'}, atk:3, def:3, spd:3, tec:3, gifts:{10:'bend', 4:'reach'}},
   {id:'PIT', city:'Pital',
    kit:{shirt:'#1b3a93', alt:'#ffffff', shorts:'#111111', socks:'#1b3a93', pattern:'stripes', num:'#ffffff'},
-   gk:{shirt:'#d0d0d0', shorts:'#111111'}, atk:2, def:3, spd:3, tec:3},
+   gk:{shirt:'#d0d0d0', shorts:'#111111'}, atk:2, def:3, spd:3, tec:3, gifts:{11:'fast', 1:'fly'}},
   {id:'BEL', city:'Belén',
    kit:{shirt:'#141414', alt:'#f0b21a', shorts:'#141414', socks:'#f0b21a', pattern:'sash', num:'#f0b21a'},
-   gk:{shirt:'#2fb0a0', shorts:'#111111'}, atk:2, def:3, spd:4, tec:2}
+   gk:{shirt:'#2fb0a0', shorts:'#111111'}, atk:2, def:3, spd:4, tec:2, gifts:{7:'fast', 5:'reach'}}
 ];
 
 /* Names. What whoever plays has written goes before the one in nombres.js, and stays on his phone or computer */
@@ -262,7 +276,7 @@ let mine={};                                             // club by club, only w
 const cut=(s,n)=>[...s].slice(0,n).join('').trim(), bare=s=>s.toUpperCase().normalize('NFD').replace(/[^A-Z0-9 ]/g,'');          // bare: capital letters without their accents
 function plain(k,v){ const s=cut(String(v===undefined?'':v).replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim(),LONG[k]); return k==='siglas'?s.toUpperCase():s; }          // without what the page would take for code
 function call(){
-  for(const t of TEAMS){ const own=NOMBRES[t.id], m=mine[t.id]||{}; for(const k in CALLED) t[CALLED[k]]=m[k]||own[k]; t.signs=mine[t.id]?{}:own;
+  for(const t of TEAMS){ const own=NOMBRES[t.id], m=mine[t.id]||{}; for(const k in CALLED) t[CALLED[k]]=m[k]||own[k]; t.signs=mine[t.id]?{}:own; t.men=own.jugadores;
     if(m.equipo&&!m.siglas) t.code=cut(bare(m.equipo).replace(/ /g,''),3)||own.siglas; }          // a new name brings its own three letters
 }
 call();
@@ -271,7 +285,7 @@ call();
 const $=id=>document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const R=4;                                // canvas pixels per view unit
-const VERSION='12';             // shown on the title screen; it goes up with every version worth keeping
+const VERSION='13, prueba 1';             // shown on the title screen; it goes up with every version worth keeping
 const TOP=16;                             // the view starts at y 16
 let VIEW=[320,208], ZOOM=1, W, VH, H;     // what you see of the pitch, in units. On a phone it is less, so that the players are bigger
 let UI=1;                                 // and what keeps the map and the marks there at the size they always had
@@ -381,7 +395,7 @@ const LADDER=[[0,'Fácil'],[0.75,'Intermedio'],[1,'Normal'],[2,'Difícil'],[3,'E
 let diff=1;
 let tie=1;                   // a drawn friendly: 1, extra time and penalties; 0, it stays a draw
 const MINUTES=[[0,45],[45,45],[90,15],[105,15]];            // the periods of a match: the minute each one starts at and how many it lasts. The last two are extra time
-const periodLen=()=>M.half<3?halfLen:Math.max(20,halfLen/3);                         // and the seconds it takes to play it
+const periodLen=()=>M.rescue?M.rescue.secs:M.half<3?halfLen:Math.max(20,halfLen/3);  // and the seconds it takes to play it
 /* How the other team plays at each level. In between, everything is a blend, so a cup can climb in small steps.
    speed: how fast they run    tackle: how often they win a duel    think: seconds between decisions
    wild: how far off their shots go    read: how soon they see a pass and cut it out    mark: how close they stay to your players
@@ -435,9 +449,15 @@ function kitClash(a,b){
   const A=hex2rgb(a), B=hex2rgb(b);
   return Math.hypot(A[0]-B[0], A[1]-B[1], A[2]-B[2]) < 125;
 }
+/* What one man can do that the rest cannot, and everybody sees who he is by the mark over his head. The striker of each club is its star: he runs more and finishes better. Two more have one of these:
+     fast    a winger who outruns the rest, and how much
+     bend    a 10 whose shots bend: how much more than those of others, with the wheel. When the machine has him, curl is how much his bend, and late, how much later the goalkeeper sees where they go
+     reach   a defender who gets to balls that nobody else would: how much further his foot goes
+     fly     a goalkeeper who flies: how much further */
+const GIFT={fast:1.1, bend:1.5, curl:200, late:0.2, reach:6, fly:4};
 function makeSide(team, dir, isUser){
   const side={team, dir, isUser, list:[], kit:Object.assign({}, team.kit)};
-  const add=(role,idx,num)=>{ const p={team,dir,isUser,role,idx,num,side,ace:role==='OUT'&&idx===ACE,x:CX,y:CY,vx:0,vy:0,face:{x:0,y:dir},
+  const add=(role,idx,num)=>{ const ace=role==='OUT'&&idx===ACE, p={team,dir,isUser,role,idx,num,side,name:team.men[num-1],ace,gift:ace?'star':team.gifts[num]||'',x:CX,y:CY,vx:0,vy:0,face:{x:0,y:dir},
       slide:0,charge:0,down:0,cool:0,think:0,hold:0,kickT:0,hop:0,wall:0,lost:0,trick:0,burst:0,        // clocks of what he is doing. wall: he has just given a short pass and goes on running, to get it back; lost: a rival has gone past him; trick: until his next feint; burst: a sprint after a ball he has pushed ahead
       lunge:null,feint:null,course:{x:0,y:dir},                                          // going for the ball, or taking it away from whoever does; and which way he has been running, a moment behind his face
       act:null,air:null,will:null,fed:null,                                              // a finish in the air, or a move of the goalkeeper: under way, planned, whether the machine wants one; and who gave him the ball
@@ -460,7 +480,7 @@ function slotPos(p){
   const x=CX+(fx-0.5)*Wd*(att?0.96:0.66)+(ball.x-CX)*(att?0.16:0.42);
   return {x:clamp(x,PITCH.x0+22,PITCH.x1-22), y:p.dir<0?PITCH.y1-fy*L:PITCH.y0+fy*L};
 }
-function newMatch(home, away, knockout, level, demo, step, host){          // knockout: a draw has to be settled; host: whose ground it is, the user's unless he is the visitor
+function newMatch(home, away, knockout, level, demo, step, host, saving){          // knockout: a draw has to be settled; host: whose ground it is, the user's unless he is the visitor; saving: a match that is nearly over, one of RESCUES
   M={host:host||home, ground:groundOf(host||home), home:makeSide(home,-1,true), away:makeSide(away,1,false),
      score:[0,0], clock:0, half:1, knockout:!!knockout, lv:levelAt(level+(step||0)),
      phase:'kickoff', pt:2.4, over:false, dead:null, box:0, idle:0, demo:!!demo, scorer:null, has:null, mate:null,
@@ -469,8 +489,9 @@ function newMatch(home, away, knockout, level, demo, step, host){          // kn
      wise:0,                                                                             // how much of what you play goes long: rivals who have seen it a few times in a row wait for it
      heat:0, chance:false, spare:0.8, shake:0, bits:[], goals:[], saved:-9,                             // how near a goal is; what flies about; the goals, to be told afterwards; when a keeper last let one go
      weather:demo?'seca':(Math.random()<0.2?'lluvia':(Math.random()<0.25?'sintética':'seca'))};
+  if(saving) Object.assign(M,{rescue:saving, half:2, score:saving.score.slice(), weather:saving.rain?'lluvia':'seca'});
   if(M.ground.cesped&&M.weather!=='lluvia') M.weather=M.ground.cesped==='sintetico'?'sintética':'seca';       // a ground that is known has the turf it has
-  if(M.host.ground&&!demo){ M.phase='sede'; M.pt=LOOK; }
+  if(M.host.ground&&!demo&&!saving){ M.phase='sede'; M.pt=LOOK; }
   players=M.home.list.concat(M.away.list);
   buildPal(M.home); buildPal(M.away);
   const own=M.host===M.home.team?M.home:M.away, guest=other(own);
@@ -482,7 +503,7 @@ function newMatch(home, away, knockout, level, demo, step, host){          // kn
   }
   ball={x:CX,y:CY,z:0,vx:0,vy:0,vz:0,owner:null,last:null,to:null,age:9,cool:0,px:CX,py:CY};
   M.control=M.home.list[1+ACE];
-  resetPositions(M.home);
+  resetPositions(M.score[0]>M.score[1]?M.away:M.home);
   zoom(1); pointAt(ball);
   pens=null; msgT=0; drop(SPR.values()); SPR.clear(); KITS.clear(); if(demo) setTimeout(()=>{ if(M.demo) paintStadium(); },300); else paintStadium(); if(M.phase==='sede') openingShot(); else sfx.whistle();
 }
@@ -509,8 +530,8 @@ function kick(p, dx, dy, spd, lift, to){
   const d=Math.hypot(dx,dy)||1;
   p.kickT=p.kick0=to?0.17:0.3; p.f=0; p.rest=false;         // a pass is quicker than a shot
   const v=Math.max(110,Math.hypot(p.vx,p.vy)); p.way=wayOf(...asSeen(p,dx,dy)); p.foot=-1; [p.rx,p.ry]=asSeen(p,p.vx/v*5,p.vy/v*5);       // he puts his foot down ahead of him and goes over it
-  ball.owner=null; ball.last=ball.by=p; ball.to=to||null; ball.age=0; ball.cool=0.20; ball.how=''; ball.snap=0; ball.lead=null; ball.lob=ball.seen=false; ball.curl=0;       // by, how: who gave it the last kick, and what kind of kick it was. lead: the place ahead of him, in a pass into space; lob: over the goalkeeper
-  if(to){ to.air=to.will=null; to.fed={by:p.num, high:lift>60, at:M.clock}; }
+  ball.owner=null; ball.last=ball.by=p; ball.to=to||null; ball.age=0; ball.cool=0.20; ball.how=''; ball.snap=0; ball.lead=null; ball.lob=ball.seen=false; ball.curl=ball.spin=0;       // by, how: who gave it the last kick, and what kind of kick it was. lead: the place ahead of him, in a pass into space; lob: over the goalkeeper
+  if(to){ to.air=to.will=null; to.fed={by:p.num, name:p.name, high:lift>60, at:M.clock}; }
   ball.vx=dx/d*spd; ball.vy=dy/d*spd; ball.vz=lift||0;
   ball.x=p.x+dx/d*10; ball.y=p.y+dy/d*10;
 }
@@ -582,7 +603,11 @@ function shoot(p, power, aim, first, low){             // low: placed along the 
   // the corner the keeper is furthest from, or the one you point at
   const side=aim&&Math.abs(aim.x)>0.4?Math.sign(aim.x):keeper.x>g.x?-1:1, tx=g.x+side*58+rnd(-off,off), tz=low?rnd(3,14):rnd(4,37)+rnd(-1,1)*off*0.4;
   const spd=(425+p.team.atk*24)*(0.62+0.38*power)*(p.ace?1.05:1), t=d/spd;
-  kick(p, tx-p.x, g.y-p.y, spd, clamp(tz/t+GRAV/2*t,20,330)); sfx.shot(); ball.how=M.clock-M.saved<2.5?'de rebote':first?'de primera':!inBox(p)?'desde fuera del área':'';
+  const F=LATE.for, spin=p.gift==='bend'&&(M.demo||!p.isUser)&&t>F?GIFT.curl:0, off0=side*spin*(F*F/2+F*(t*1.1-F));          // whoever bends it aims further in, and it goes out to the corner on its way
+  kick(p, tx-off0-p.x, g.y-p.y, spd, clamp(tz/t+GRAV/2*t,20,330)); sfx.shot(); ball.spin=-side*p.dir*spin; if(spin) ball.snap=GIFT.late; ball.how=M.clock-M.saved<2.5?'de rebote':first?'de primera':spin?'de comba':!inBox(p)?'desde fuera del área':'';
+}
+function turnBall(d){                                 // to one side, without going any slower
+  const b=ball, v=Math.hypot(b.vx,b.vy), nx=-b.vy/v, ny=b.vx/v, x=b.vx+nx*d, y=b.vy+ny*d, k=v/Math.hypot(x,y); b.vx=x*k; b.vy=y*k; b.curl=nx*d/DT;
 }
 function lob(p, aim){                                 // over the goalkeeper: just high enough to clear him, and down again under the bar. The further out he has come, the easier
   const g=goalMouth(p.dir), k=other(p.side).gk, off=((5-p.team.tec)*4+(nearestOpp(p).d<30?12:4))*(p.isUser&&!M.demo?M.lv.steady:1)*(p.ace?0.88:1), side=aim&&Math.abs(aim.x)>0.4?Math.sign(aim.x):k.x>g.x?-1:1, tx=g.x+side*rnd(8,42)+rnd(-off,off);
@@ -653,7 +678,7 @@ function dust(x, y, n, z, c){
 /* ---------- 8. PLAYER PHYSICS ---------- */
 function speedOf(p){
   let s=p.role==='GK'?112+p.team.def*6:118+p.team.spd*8;
-  if(p.ace) s*=1.08;                                // the star is quicker than the rest
+  if(p.ace) s*=1.08; else if(p.gift==='fast') s*=GIFT.fast;          // the star is quicker than the rest, and somebody quicker still
   if(M.weather==='lluvia') s*=0.95; else if(M.weather==='sintética') s*=1.04;
   if(ball.owner===p) s*=0.9;                        // the ball slows everybody down, so a defender can catch up
   if(p.burst>0||p.wall>0) s*=1.08;                 // a sprint
@@ -782,12 +807,14 @@ function chasers(side){                               // who gets there first, a
 const FEINTS={push:{name:'Autopase', rest:2.4}, cut:{name:'Quiebre', time:0.32, rest:0.7}, lift:{name:'Sombrero', time:0.44, rest:0.7}};           // rest: seconds until the next one
 const LUNGE={stab:{from:46, least:0, top:215, foot:12, wide:9, lost:0.75}, slide:{from:155, least:185, top:285, foot:22, wide:12, lost:0.95}};
 // from: how far from the ball he can start; least, top: how fast he goes; foot, wide: how far ahead his foot is, and how much it covers to each side; lost: seconds
+const LONG_LEG={}; for(const k in LUNGE){ const A=LUNGE[k]; LONG_LEG[k]={...A, from:A.from+GIFT.reach*3, top:A.top+GIFT.reach*5, foot:A.foot+GIFT.reach}; }          // and those of whoever has the gift
+const legOf=(p,k)=>(p.gift==='reach'?LONG_LEG:LUNGE)[k];
 function feint(p, k, x, y){                          // x, y: which way, for a push or a cut
   const v=Math.hypot(p.vx,p.vy), c=p.course, l=Math.hypot(c.x,c.y)||1, fx=c.x/l, fy=c.y/l, foe=other(p.side).list.find(q=>q.lunge&&q.lunge.at===p); p.rest=false; p.trick=(FEINTS[k].time||0)+FEINTS[k].rest;
   if(foe) foe.lunge.fooled=true; else if(p.side===M.home&&!M.demo){ const n=nearestOpp(p); if(n.d<44&&!n.p.lunge&&!(n.p.lost>0)&&n.p.cool<=0&&Math.random()<0.55-0.45*brain(n.p).read){ lunge(n.p,p,'stab'); n.p.lunge.fooled=true; } }        // nobody was going for it: he may still fall for it
   if(k==='push'){
     let a=Math.atan2(y,x); if(foe){ const b=Math.atan2(foe.y-p.y,foe.x-p.x)-a, off=Math.atan2(Math.sin(b),Math.cos(b)); if(Math.abs(off)>0.26&&Math.abs(off)<1.5) a-=Math.sign(off)*0.26; }          // on the side where he is not, unless he is right in front
-    p.burst=0.9; p.cool=0.2; const w=speedOf(p)*1.5, ux=Math.cos(a), uy=Math.sin(a); Object.assign(ball,{owner:null,last:p,by:p,to:p,age:0,cool:0.08,how:'',snap:0,lead:null,lob:false,curl:0,x:p.x+ux*12,y:p.y+uy*12,vx:ux*w,vy:uy*w,vz:4}); sfx.pass(); return; }
+    p.burst=0.9; p.cool=0.2; const w=speedOf(p)*1.5, ux=Math.cos(a), uy=Math.sin(a); Object.assign(ball,{owner:null,last:p,by:p,to:p,age:0,cool:0.08,how:'',snap:0,lead:null,lob:false,curl:0,spin:0,x:p.x+ux*12,y:p.y+uy*12,vx:ux*w,vy:uy*w,vz:4}); sfx.pass(); return; }
   p.feint={k,t:0,fx,fy,v:Math.max(v,45),s:k==='cut'?(fx*y-fy*x<0?-1:1):0,then:null}; if(k==='lift') sfx.pass();
 }
 function feinting(p){
@@ -806,7 +833,7 @@ function lunge(p, c, k){                             // he goes for the ball tha
   const T=brain(p).tell*(k==='slide'?1.15:1); p.lunge={k,at:c,t:-T,x:p.face.x,y:p.face.y,fooled:false,seen:false}; p.rest=false; p.run=p.wall=0; if(k==='slide'){ dust(p.x,p.y,5); sfx.fall(); }
 }
 function lunging(p){
-  const l=p.lunge, A=LUNGE[l.k], c=l.at; l.t+=DT; p.cool=Math.max(p.cool,0.05);
+  const l=p.lunge, A=legOf(p,l.k), c=l.at; l.t+=DT; p.cool=Math.max(p.cool,0.05);
   if(ball.owner!==c && !l.fooled) l.fooled=l.gone=true;                                      // it has gone to somebody else: he pulls up sooner
   if(!l.fooled&&l.t<-0.01){                            // straight to where the ball will be
     const T=-l.t, x=ball.x+c.vx*T-p.x, y=ball.y+c.vy*T-p.y, d=Math.hypot(x,y)||1, v=clamp((d-A.foot)/T,Math.max(40,A.least),A.top); l.x+=(x/d-l.x)*0.35; l.y+=(y/d-l.y)*0.35; p.vx+=(x/d*v-p.vx)*0.4; p.vy+=(y/d*v-p.vy)*0.4;
@@ -836,8 +863,8 @@ function tryAutoTackle(p, help){
   const c=ball.owner, d=c?dist(p,ball):99; if(!c || c.role==='GK' || c.side===p.side || p.cool>0 || p.act || p.lunge || p.lost>0) return;
   const dx=p.x-c.x, dy=p.y-c.y, front=(dx*c.face.x+dy*c.face.y)/(Math.hypot(dx,dy)||1), k=(help!==undefined?help:brain(p).tackle)*(front>0.2?1:front>-0.5?0.7:0.3), often=(0.95+(p.team.def-c.team.tec)*0.22)*DT*3.8*k;          // from behind it is much harder
   if(help!==undefined){ if(d<=16&&!c.feint&&Math.random()<often) steal(p); return; }
-  if(d>LUNGE.slide.from || c.feint || p.side.list.some(q=>q.lunge)) return;                              // one at a time
-  const kind=d>LUNGE.stab.from?'slide':'stab', A=LUNGE[kind], T=brain(p).tell*(kind==='slide'?1.15:1), need=(Math.hypot(ball.x+c.vx*T-p.x,ball.y+c.vy*T-p.y)-A.foot)/T; if(need>A.top || need<A.least) return;
+  if(d>legOf(p,'slide').from || c.feint || p.side.list.some(q=>q.lunge)) return;                              // one at a time
+  const kind=d>legOf(p,'stab').from?'slide':'stab', A=legOf(p,kind), T=brain(p).tell*(kind==='slide'?1.15:1), need=(Math.hypot(ball.x+c.vx*T-p.x,ball.y+c.vy*T-p.y)-A.foot)/T; if(need>A.top || need<A.least) return;
   if(kind==='slide' && inBox(c) && Math.abs(c.y-goalMouth(-p.dir).y)<BOX.deep+8) return;                                         // never in his own area
   if(Math.random()<often*(kind==='slide'?GO.slide:GO.stab)*(c.trick>0&&!(c.burst>0)?1.8:1)) lunge(p,c,kind);                  // whoever has just wasted a feint is easy
 }
@@ -858,8 +885,9 @@ function aiOnBall(p){
   p.think=B.think*rnd(0.7,1.3); p.aiTx=p.x; p.aiTy=g.y;      // always somewhere to run, even if he gets the ball straight back
   const o=nearestOpp(p), wing=Math.abs(dx)>170&&Math.abs(dy)<250;
   if(M.cross){ M.cross=false; const m=inTheBox(p); if(m){ highPass(p,m,true); return; } }
-  if(dg<350 && Math.abs(dx)<Math.abs(dy)*1.7+50){              // a shot
-    if(Math.random() < clamp((dg<150?0.95:0.75-dg/560)*(o.d<34?1.2:0.9),0.05,1)){ shoot(p, clamp(1.1-dg/900,0.6,1), null); return; }
+  const curls=p.gift==='bend';
+  if(dg<(curls?430:350) && Math.abs(dx)<Math.abs(dy)*1.7+50){              // a shot, and whoever can bend it tries from further out
+    if(Math.random() < clamp((dg<150?0.95:(curls?0.95:0.75)-dg/560)*(o.d<34?1.2:0.9),0.05,1)){ shoot(p, clamp(1.1-dg/900,0.6,1), null); return; }
   }
   if(wing && Math.random()<0.45){ const m=inTheBox(p); if(m){ highPass(p,m,true); return; } }                  // a cross
   const best=bestPass(p), room=Math.min(laneGap(p,p.x+dx/dg*170,p.y+dy/dg*170),90);
@@ -1000,7 +1028,7 @@ function touches(g, a, it){
     if(wide){ const tx=CX+Math.sign(x)*100, ty=line-out*4, L=Math.hypot(tx-it.x,ty-it.y)||1; ball.vx=(tx-it.x)/L*300; ball.vy=(ty-it.y)/L*300; ball.vz=30; }
     else if(over){ ball.vx=x; ball.vy=-out*150; ball.vz=200; } else { ball.vx=(a.s||(x<0?-1:1))*rnd(110,220); ball.vy=out*rnd(90,190); ball.vz=70; }
   } else { if(a.feet) a.feet.cool=0.6; take(g); g.hold=a.k==='dive'?0.5:0.4; }
-  if(shot){ sfx.save(); show('¡Atajada!','',0.8); }
+  if(shot){ sfx.save(); show('¡Atajada!',g.name,0.8); }
 }
 function give(g, grass){                               // to whoever is best placed, along the ground from his hand, or far away off his foot; a goal kick, off the grass
   const b=bestPass(g), far=g.side.list.filter(p=>p.idx>3), low=b.m&&(b.s>105||Math.random()<0.4), to=low?b.m:far[Math.floor(Math.random()*far.length)];
@@ -1017,7 +1045,7 @@ function aiGK(g){
   if(shot && ball.age>(g.react||0)){                  // a shot on its way
     const it=when(CX,g.y+out*12,0,out), x=it?it.x+(g.errX||0)*Math.min(1,it.t*1.6)+(ball.curl||0)*0.1*it.t:0, d=x-g.x;               // and while it bends he counts on it to go on bending
     if(ball.lob && it && it.z>46 && it.t>0.1){ if(ball.age>g.react+0.04) steer(g, clamp(it.x,GOAL.x0,GOAL.x1), line+out*10, top*1.12); else accelTo(g,0,0); return; }                          // over his head: back to his line as fast as he can
-    if(it && Math.abs(x-CX)<115){ if(it.t<0.34 && Math.abs(d)>16) throws(g,it,d,Math.min(13+g.team.def*3+extra,270*it.t)); else steer(g,x,g.y,top*(ball.curl?1.1:0.7)); return; }
+    if(it && Math.abs(x-CX)<115){ if(it.t<0.34 && Math.abs(d)>16) throws(g,it,d,Math.min(13+g.team.def*3+extra+(g.gift==='fly'?GIFT.fly:0),270*it.t)); else steer(g,x,g.y,top*(ball.curl?1.1:0.7)); return; }
   }
   const to=!c&&ball.to&&ball.to.side!==g.side&&!ball.lead?ball.to:ball, bx=to.x-CX, by=Math.max(10,(to.y-line)*out), db=Math.hypot(bx,by);       // to: a pass on its way, he already goes where it is going
   if(free && ball.z<20 && to===ball && by<BOX.small*1.6 && Math.abs(bx)<BOX.smallHalf*1.3 && Math.hypot(ball.vx,ball.vy)<230){                 // loose in front of him
@@ -1113,7 +1141,7 @@ function shapeBall(){
   const s=axis(), a=l.aim; if(s.d<0.25||a.d<0.3||(s.x*a.x+s.y*a.y)/(s.d*a.d)<0.77) l.free=true; if(!l.free||s.d<0.25||!shot&&!downFor.A) return;
   const t=thumb(), nx=-b.vy/v, ny=b.vx/v, side=(t.x*nx+t.y*ny)/t.d; if(Math.abs(side)<0.35) return;
   const land=shot?T:(b.vz+Math.sqrt(b.vz*b.vz+2*GRAV*b.z))/GRAV, x=b.x+b.vx*land, y=b.y+b.vy*land, away=((x-CX)*nx+(shot?0:(y-CY)*ny))*side>0, e=inside(x,y);         // away: it goes further from the middle
-  const d=LATE.bend*side*DT*(!away?1:shot?clamp((LATE.post-Math.abs(x-CX))/22,0,1):e.x===x&&e.y===y?1:0), x1=b.vx+nx*d, y1=b.vy+ny*d, k=v/Math.hypot(x1,y1); b.vx=x1*k; b.vy=y1*k; b.curl=nx*d/DT; l.turn+=d/v; if(shot&&!b.lob&&Math.abs(l.turn)>0.07) b.how='de comba';
+  const d=LATE.bend*(l.p.gift==='bend'?GIFT.bend:1)*side*DT*(!away?1:shot?clamp((LATE.post-Math.abs(x-CX))/22,0,1):e.x===x&&e.y===y?1:0); turnBall(d); l.turn+=d/v; if(shot&&!b.lob&&Math.abs(l.turn)>0.07) b.how='de comba';
 }
 /* a shot can go over the goalkeeper when he has come out: with the wheel back, away from the goal */
 function overHim(p){
@@ -1166,13 +1194,13 @@ function userControl(near){
   }else if(fire && loose(p)){ p.air=M.up||airPlan(p); if(!p.air) early={p,low:false};
   }else if((fire || pass) && p.cool<=0){                // ---- defending ----
     const t=ball.owner||ball, d=dist(p,t), to=d<95&&d>1?{x:(t.x+(t.vx||0)*0.1-p.x)/d,y:(t.y+(t.vy||0)*0.1-p.y)/d}:p.face;      // towards the ball when it is within reach
-    const v=fire?(M.weather==='lluvia'?215:260):300; if(v===300){ p.charge=0.30; p.cool=0.8; } else { p.slide=0.45; p.cool=1.05; dust(p.x,p.y,5); }       // B: body tackle, A: slide
+    const v=fire?(M.weather==='lluvia'?215:260):300; if(v===300){ p.charge=0.30; p.cool=0.8; } else { p.slide=p.gift==='reach'?0.55:0.45; p.cool=1.05; dust(p.x,p.y,5); }       // B: body tackle, A: slide
     p.vx=to.x*v; p.vy=to.y*v; p.read=p.past=false;
   }
   if(p.slide<=0 && p.charge<=0) tryAutoTackle(p, M.lv.help);
   /* contact: neither move hands you the ball, you still have to collect it. Just before, the rival may see you come (duel) and take it away, and that is seen too */
   if(p.slide>0 || p.charge>0){
-    const reach = p.slide>0 ? (M.weather==='lluvia'?17:21) : 16, c=ball.owner, d=c?dist(p,c):99;
+    const reach = (p.slide>0 ? (M.weather==='lluvia'?17:21) : 16)+(p.gift==='reach'?GIFT.reach:0), c=ball.owner, d=c?dist(p,c):99;
     if(c && c.role!=='GK' && c.side!==side){
       const behind=(p.x-c.x)*c.face.x+(p.y-c.y)*c.face.y<-6;          // from behind he hardly sees the ball
       if(!p.read && d-reach<0.17*Math.hypot(p.vx-c.vx,p.vy-c.vy)){ p.read=true; const sees=()=>Math.random()>=M.lv.duel*(behind?0.6:1); if(!c.feint && c.trick<=0 && sees() && (p.charge>0||sees())){ dodge(c,p,p.slide>0?'slide':'stab'); p.cool=1.1; } }                       // a slide is harder to get over
@@ -1199,17 +1227,17 @@ function setDead(type, side, x, y){
   show(label, side.team.short, 1.0);
   sfx.whistle();
 }
-/* a goal in words, the way one tells it: «De chilena, el 9 de Irazú» and, in the list, who gave it to him */
+/* a goal in words, the way one tells it: «De chilena, Tito de Irazú» and, in the list, who gave it to him */
 function tale(g, all){
-  const how=g.how?g.how[0].toUpperCase()+g.how.slice(1)+', el ':'El ', from=all&&g.fed?(g.fed.by===1?', a pase del portero':`, a ${g.fed.high?'centro':'pase'} del ${g.fed.by}`):'';
-  return how+g.num+' de '+g.team.short+from;
+  const how=g.how?g.how[0].toUpperCase()+g.how.slice(1)+', ':'', from=all&&g.fed?(g.fed.by===1?', a pase del portero':`, a ${g.fed.high?'centro':'pase'} de ${g.fed.name}`):'';
+  return how+g.name+' de '+g.team.short+from;
 }
 const PARTY=4.8, SEEN=1.5;                               // seconds of celebration, and of those, the first ones: the ball in the net and nothing over the picture
 function scoreGoal(scoringSide){
   const i = scoringSide===M.home?0:1;
   const last=ball.last, by=ball.by.side!==scoringSide&&last.side===scoringSide&&last.role!=='GK'?last:ball.by, own=by.side!==scoringSide, fed=          // off one of his own men it is his
     !own&&by.fed&&M.clock-by.fed.at<5?by.fed:null;
-  const g={at:minute(), side:i, num:by.num, team:by.side.team, how:own?'en contra':by!==ball.by?'de rebote':ball.how, fed};
+  const g={at:minute(), side:i, num:by.num, name:by.name, team:by.side.team, how:own?'en contra':by!==ball.by?'de rebote':ball.how, fed};
   M.score[i]++; M.goals.push(g); M.scorer=scoringSide;
   const near=scoringSide.list.filter(p=>p.role!=='GK').sort((a,b)=>dist(a,ball)-dist(b,ball))[0];
   M.hero=own||by.role==='GK'?near:by;
@@ -1235,6 +1263,7 @@ function updateBall(){
     }
     return;
   }
+  if(ball.spin){ if(ball.age>LATE.for||ball.last!==ball.by) ball.spin=ball.curl=0; else { turnBall(ball.spin*DT); ball.curl=0; } }          // the machine's own bend: the goalkeeper does not count on it
   travel(ball,DT);
   if(Math.hypot(ball.vx,ball.vy)<6){ ball.vx*=0.9; ball.vy*=0.9; }
   if(ball.to && ball.age>3) ball.to=null;
@@ -1301,7 +1330,7 @@ function updateMatch(){
       else accelTo(p,0,0);
       integrate(p); legs(p);
     }
-    if(M.pt<=0){ hideMsg(); resetPositions(M.nextKick); M.phase='kickoff'; M.pt=1.6; }
+    if(M.pt<=0){ hideMsg(); resetPositions(M.nextKick); M.phase='kickoff'; M.pt=1.6; if(M.rescue) show(stands(M.score), wants(M.rescue,M.score), 1.8); }
     cameraUpdate(); return;
   }
   if(M.phase==='half'){
@@ -1353,14 +1382,17 @@ function updateMatch(){
   cameraUpdate();
 
   if(M.phase!=='play') return;
-  M.clock+=RT;
-  if(M.clock>=periodLen()){                              // a draw that has to be settled goes on: extra time, all of it, and then penalties
+  M.clock+=RT; const left=periodLen()-M.clock;
+  if(left<=0 && !(left>-2&&shooting()) && !(left>-3&&lastAttack())){          // a draw that has to be settled goes on: extra time, all of it, and then penalties
     const level=M.score[0]===M.score[1], on=M.half%2===1||(M.knockout&&level);
-    M.phase=on?'half':'ft'; M.pt=2.4; sfx.whistle();
-    if(!on) show('Final del partido','',2.4); else if(M.half%2) show(M.half===1?'Medio tiempo':'Cambio de lado','',2.4);
+    M.phase=on?'half':'ft'; M.pt=M.rescue?1.5:2.4; sfx.whistle();
+    if(!on) show(!M.rescue?'Final del partido':saves(M.rescue,M.score)?'¡Lo rescataste!':'No alcanzó','',2.4); else if(M.half%2) show(M.half===1?'Medio tiempo':'Cambio de lado','',2.4);
     else show('Empate '+M.score.join(' a '),M.half===2?'Se juega tiempo extra':'Se define en penales',2.4);
   }
 }
+/* The whistle waits for a shot on its way; and, in a match to rescue, for the attack of whoever still needs a goal */
+const shooting=()=>!ball.owner&&!ball.to&&ball.last&&ball.age<1.5&&ball.vy*ball.last.dir>150?ball.last:null;
+const lastAttack=()=>M.rescue&&!saves(M.rescue,M.score)&&M.has===M.home&&!M.dead&&Math.abs(goalMouth(M.home.dir).y-ball.y)<330;
 /* How near a goal is: heat, 0 to 1, is what the public feels. And your moment: a ball in the air for your man in front of their goal,
    or nobody left but the keeper. Then everything goes a little slower, for a moment, so that you can choose. */
 function feel(){
@@ -1376,7 +1408,7 @@ function openingShot(){                                  // the whole ground fro
   zoom(Math.pow(clamp(Math.min(VIEW[1]/(TOPY+58-sky),VIEW[0]/330),0.4,1),1-k)); cam.turn=turn; cam.lens=lerp(far/Math.cos(turn),play.lens,k); cam.up=0; cam.up=lerp(TOP-look().Y-cam.lens/DF*(EYE.up-highAt(sky)),play.up,k);          // with the sky at the top
 }
 function cameraUpdate(){                                 // follows the ball, and shows a little more of where the play is going
-  const goal=M.phase==='goal', f=goal&&M.pt<=PARTY-SEEN?M.hero:ball, on=M.phase==='play', o=ball.owner, shot=on&&!o&&!ball.to&&ball.last&&ball.age<1.5&&ball.vy*ball.last.dir>150?ball.last:null, t=o||ball.to||shot,
+  const goal=M.phase==='goal', f=goal&&M.pt<=PARTY-SEEN?M.hero:ball, on=M.phase==='play', o=ball.owner, shot=on?shooting():null, t=o||ball.to||shot,
     g=goal?f===ball&&goalMouth(M.scorer.dir):on&&t&&t.role!=='GK'&&inShootRange(t)&&goalMouth(t.dir), F=look().F, half=Math.atan(W/2/F);          // g: the goal that has to be in the picture
   const to={x:g&&on&&!o&&ball.to?(f.x+t.x)/2:f.x, y:f.y+(o||g||!on?0:ball.vy*0.2)}, l=bearing(to); let turn=l, up=0; if(on&&o&&o.role!=='GK'&&!g) turn=bearing({x:to.x,y:to.y+o.dir*W*(UI<1?0.2:0.13)/KX});
   if(g){ const m=W*(UI<1?0.38:0.36)/F, n=clamp(88-VH*0.24,0,46); turn+=clamp(bearing(g)-turn,-m,m); up=clamp((see(to)[1]-see(g,GH/2)[1])*0.7,-n,n); }       // near their goal it turns and tilts, so that the goal can be seen; and more on a phone, where less of the pitch fits
@@ -1830,12 +1862,16 @@ function offMark(o){
 }
 function sign(x,y,draw){ ctx.save(); ctx.translate(x,y); ctx.scale(UI,UI); draw(); ctx.restore(); }                  // a mark has the same size on the screen wherever the camera is
 function sight(r,c){ for(const [k,l] of [['#0b1f55',3.4],[c,1.8]]){ ctx.strokeStyle=k; ctx.lineWidth=l; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){ ctx.moveTo(u*(r-1.6),v*(r-1.6)); ctx.lineTo(u*(r+3),v*(r+3)); } ctx.stroke(); } }       // where you aim
-function star(x,y,r){                                      // the best player of each team
-  path(Array.from({length:10},(_,i)=>{ const a=i*Math.PI/5-Math.PI/2, k=i%2?r*0.44:r; return [x+Math.cos(a)*k,y+Math.sin(a)*k]; }),true); ctx.lineJoin='round'; ctx.strokeStyle='#0b1f55'; ctx.lineWidth=1.8; ctx.stroke(); ctx.fillStyle='#ffc72c'; ctx.fill(); ctx.lineJoin='miter';
-}
+/* The marks of those who can do something of their own (GIFT): a star, a bolt, a ball that bends, a shield and a glove. The same drawing on the pitch and on the screens; ten units from the middle to the edge */
+const MARKS={
+  star:'M0-10 2.6-3.4 9.5-3.1 4.2 1.3 5.9 8.1 0 4.4-5.9 8.1-4.2 1.3-9.5-3.1-2.6-3.4z', fast:'M3-10-7 2-1 2-4 10 7-3 1-3z',
+  bend:'M-9 9C-10-2-4-7 2-7L2-11 10-4.5 2 2 2-2.5C-2-2.5-5 1-4 9z', reach:'M0-11 9-8 9-1C9 5 5 9 0 11-5 9-9 5-9-1L-9-8z',
+  fly:'M-6 10-7 1-10-3-8-5-5-2-6-9-3.6-9.5-2-3-1.5-11 1-11 1.2-3 3-10 5.4-9.4 4.4-2 7-7 9-6 6 3 5 10z'
+}, SHAPES={}; for(const k in MARKS) SHAPES[k]=new Path2D(MARKS[k]);
+function mark(k,x,y,r){ const s=r/10; ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.lineJoin='round'; ctx.strokeStyle='#0b1f55'; ctx.lineWidth=1.8/s; ctx.stroke(SHAPES[k]); ctx.fillStyle='#ffc72c'; ctx.fill(SHAPES[k]); ctx.restore(); }
 function drawMarks(){
   const p=M.control; if(!p || M.demo || M.phase==='goal' || M.phase==='sede') return;
-  for(const s of [M.home,M.away]){ const o=s.list[1+ACE], [x,y0,k]=see(o), y=y0-34*k-5*UI; if(o!==p&&onScreen(o)&&y>TOP+4) star(x,y,4.2*UI); }
+  for(const o of players) if(o.gift&&o!==p&&!o.act&&onScreen(o)){ const [x,y0,k]=see(o), y=y0-34*k-5*UI; if(y>TOP+4) mark(o.gift,x,y,4.2*UI); }
   if(M.next && M.phase==='play'){ if(onScreen(M.next)) ring(...see(M.next),'#8fd3ff'); }                                    // whom the third button would give you
   if(ball.lead && coming(p)){ const q=ball.lead, r=9+Math.sin(clock*9)*1.5; if(onScreen(q)) ring(...see(q),'#8fd3ff',r); }                    // the place he is running to
   const [px,py,pk]=see(p); if(M.flash>0) ring(px,py,pk,'#ffffff',11+M.flash*52);
@@ -1845,16 +1881,17 @@ function drawMarks(){
   }
   if(p.act) return;                                       // nothing over him while he does it
   ctx.font='700 9px Compas,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  sign(clamp(px,12*UI,W-12*UI),Math.max(TOP+13*UI,py-34*pk-5*UI)+Math.sin(clock*6)*1.2*UI,()=>{
-    ctx.fillStyle='#12307c'; path([[-10,-11],[10,-11],[10,0],[4.5,0],[0,5],[-4.5,0],[-10,0]],true); ctx.fill();
-    ctx.fillStyle='#ffc72c'; path([[-9,-10],[9,-10],[9,-1],[4,-1],[0,3.4],[-4,-1],[-9,-1]],true); ctx.fill();
-    ctx.fillStyle='#12307c'; ctx.fillText('VOS',0,-5); if(p.ace) star(10,-10,4.4); });
+  const tag=M.phase==='kickoff'||M.clock<2?'VOS':p.name.toUpperCase(), w=ctx.measureText(tag).width/2+3, e=(w+(p.gift?8:2))*UI;           // first that it is you, and then who you are
+  sign(clamp(px,e,W-e),Math.max(TOP+13*UI,py-34*pk-5*UI)+Math.sin(clock*6)*1.2*UI,()=>{
+    ctx.fillStyle='#12307c'; path([[-w,-11],[w,-11],[w,0],[4.5,0],[0,5],[-4.5,0],[-w,0]],true); ctx.fill();
+    ctx.fillStyle='#ffc72c'; path([[1-w,-10],[w-1,-10],[w-1,-1],[4,-1],[0,3.4],[-4,-1],[1-w,-1]],true); ctx.fill();
+    ctx.fillStyle='#12307c'; ctx.fillText(tag,0,-5); if(p.gift) mark(p.gift,w+3,-9,4.4); });
   const mate=ball.owner===p||coming(p)&&!p.air?M.mate:null; if(!mate||mate===p) return;
   const [mx,my,mk]=see(mate), m=offMark(mate), d=Math.hypot(mx-px,my-py)||1, ux=m?Math.cos(m.a):(mx-px)/d, uy=m?Math.sin(m.a):(my-py)/d; if(!m) ring(mx,my,mk,'#8fd3ff');
   else sign(m.x,m.y,()=>{ const c=Math.cos(m.a), s=Math.sin(m.a), on=m.free?'#8fd3ff':'#0b1f55', off=m.free?'#0b1f55':'#8fd3ff'; ctx.fillStyle=on; ctx.strokeStyle=off; ctx.lineWidth=1.1;       // his number: light when he is free, dark when he is marked
     if(mate.wall>0||mate.run>0){ ctx.strokeStyle='#0b1f55'; for(const w of [3.2,1.5]){ ctx.lineWidth=w; ctx.beginPath(); for(const k of [-0.62,0,0.62]){ const r=k?12.4:14.6; ctx.moveTo(-Math.cos(m.a+k)*9.2,-Math.sin(m.a+k)*9.2); ctx.lineTo(-Math.cos(m.a+k)*r,-Math.sin(m.a+k)*r); } ctx.stroke(); ctx.strokeStyle='#8fd3ff'; } ctx.strokeStyle=off; ctx.lineWidth=1.1; }          // three strokes behind him: he is running into space
     path([[c*12,s*12],[c*4-s*5.6,s*4+c*5.6],[c*4+s*5.6,s*4-c*5.6]],true); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0,0,7.2,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle=off; ctx.fillText(mate.num,0,0.4); if(mate.ace) star(m.x>W/2?-6:6,-6.5,3.8); });
+    ctx.beginPath(); ctx.arc(0,0,7.2,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle=off; ctx.fillText(mate.num,0,0.4); if(mate.gift) mark(mate.gift,m.x>W/2?-6:6,-6.5,3.8); });
   sign(px+ux*(11*pk+11*UI),py+uy*(4*pk+9*UI),()=>{ path([[ux*8,uy*8],[-ux*5-uy*4.8,-uy*5+ux*4.8],[-ux*2,-uy*2],[-ux*5+uy*4.8,-uy*5-ux*4.8]],true); ctx.fillStyle='#8fd3ff'; ctx.fill(); ctx.strokeStyle='#0b1f55'; ctx.lineWidth=0.9; ctx.stroke(); });
 }
 /* --- the ball: twelve dark patches on a sphere that really rolls --- */
@@ -2733,6 +2770,46 @@ function cupStep(){                              // how far above or below the c
   return (tour.stage==='grupo' ? tour.idx*0.15-0.25 : tour.stage==='semi'?0.4:0.7)*(diff<1?0.5:1);
 }
 
+/* ---------- 17c. MATCHES TO RESCUE ----------
+   Matches that are nearly over when you get to them: a minute, or a little more, and each one harder than the last. Edit freely; the order is the one in the list.
+     id           what is remembered of the ones already rescued: whoever changes it takes it away from them
+     you, foe     the clubs, as in teams.js, and home: whether it is played at yours
+     score        yours first, when it starts; need: by how many goals it has to end, 0 if a draw is enough
+     from, secs   the minute it starts at, and how many seconds are left
+     level        how good they are, as in LADDER: from 0, Fácil, to 3, Experto
+     rain         and if it rains
+     start        with what: a penalty for you ('penal') or against you ('en contra'), or a corner for you ('esquina'). Without it, from the middle: whoever is losing kicks off, or you, if it is a draw */
+const RESCUES=[
+  {id:'gol',       name:'Solo falta un gol',      you:'CAR', foe:'PIT', home:true,  score:[0,0], need:1, from:75, secs:90, level:0},
+  {id:'empate',    name:'Con el empate basta',    you:'GRE', foe:'BEL', home:true,  score:[0,1], need:0, from:77, secs:80, level:0.5},
+  {id:'penal',     name:'El penal del final',     you:'PUN', foe:'SIS', home:true,  score:[0,1], need:0, from:88, secs:20, level:0.75, start:'penal'},
+  {id:'aguantar',  name:'A aguantar',             you:'BEL', foe:'ALA', home:true,  score:[1,0], need:1, from:78, secs:75, level:0.9},
+  {id:'aguacero',  name:'Bajo el aguacero',       you:'SIS', foe:'QUE', home:false, score:[0,1], need:0, from:78, secs:80, level:0.87, rain:true},
+  {id:'dos',       name:'Dos abajo',              you:'ALA', foe:'GRE', home:true,  score:[0,2], need:0, from:72, secs:90, level:0.75},
+  {id:'visita',    name:'El punto no alcanza',    you:'QUE', foe:'PUN', home:false, score:[1,1], need:1, from:78, secs:80, level:0.85},
+  {id:'esquina',   name:'El último córner',       you:'PIT', foe:'GRE', home:true,  score:[1,2], need:0, from:86, secs:45, level:0.95, start:'esquina'},
+  {id:'encontra',  name:'Penal en contra',        you:'HER', foe:'CAR', home:false, score:[2,1], need:1, from:87, secs:30, level:1, start:'en contra'},
+  {id:'clasico',   name:'El clásico',             you:'TIB', foe:'ALA', home:true,  score:[2,2], need:1, from:78, secs:75, level:1.3},
+  {id:'final',     name:'La final',               you:'CAR', foe:'HER', home:false, score:[1,2], need:0, from:78, secs:75, level:1.6},
+  {id:'milagro',   name:'El milagro',             you:'PUN', foe:'TIB', home:false, score:[0,1], need:1, from:74, secs:90, level:1, rain:true}
+];
+let rescue=null, rescued=[];                             // the one being played, and the ones already rescued, by their id
+const clubBy=id=>TEAMS.find(t=>t.id===id), isDone=r=>rescued.includes(r.id), nextRescue=(from=0)=>RESCUES.slice(from).concat(RESCUES).find(r=>!isDone(r))||RESCUES[RESCUES.length-1];
+const saves=(r,[a,b])=>a-b>=r.need;                      // does it end well with this score?
+/* how things stand, and what would do: «Perdés 1 a 0, minuto 78, y está lloviendo. Con el empate basta.» */
+const stands=([a,b])=>a<b?`Perdés ${b}\u00a0a\u00a0${a}`:a>b?`Ganás ${a}\u00a0a\u00a0${b}`:`Van ${a}\u00a0a\u00a0${b}`;          // the score is never cut in two lines
+const wants=(r,now)=>saves(r,now||r.score)?(now?'Así alcanza: a aguantar':'Que no te empaten'):r.need?'Solo sirve ganar':'Con el empate basta';          // now: the score after a goal
+const plight=r=>`${stands(r.score)}, minuto\u00a0${r.from}${{penal:', y hay penal para vos','en contra':', y hay penal en contra',esquina:', y es tiro de esquina'}[r.start]||''}${r.rain?', y está lloviendo':''}. ${wants(r)}.`;
+const secondsLeft=()=>{ const s=Math.max(0,Math.ceil(periodLen()-M.clock)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+function startRescue(){
+  const r=rescue; newMatch(userTeam, oppTeam, false, r.level, false, 0, r.home?userTeam:oppTeam, r);
+  if(r.start==='penal'||r.start==='en contra') penalty(r.start==='penal'?M.home:M.away);
+  else if(r.start==='esquina'){                          // everybody is already in the box
+    const y=goalMouth(M.home.dir).y-M.home.dir*18; M.phase='play'; setDead('corner', M.home, PITCH.x1-8, y); M.dead.t=1;
+    for(const p of players) if(p.role!=='GK'){ const t=p===M.dead.taker?{x:ball.x-34,y:ball.y-M.home.dir*30}:slotPos(p); p.x=p.lx=t.x; p.y=p.ly=t.y; } M.control=M.dead.taker; pointAt(ball);
+  }
+}
+
 /* ---------- 16. SCREENS ----------
    Menus are ordinary buttons on the page, not drawings: big, readable and tappable. */
 const app=$('app'), view=$('view'), menu=$('menu'), toast=$('toast'), ctl=$('ctl'), wheel=$('wheel'), knob=$('knob'), bA=$('bA'), bB=$('bB'), bC=$('bC'), dirEl=$('dir');
@@ -2759,13 +2836,14 @@ const ligaRound=()=> liga.stage==='regular'?'Jornada '+(liga.round+1)+' de 9':li
 function ligaRival(){ const f=userFixture(); return f[0]===userTeam?f[1]:f[0]; }
 function versus(a,b){
   const row=(n,k)=>`<li><i style="--v:${a[k]*20}%"></i><span>${n}</span><i class="r" style="--v:${b[k]*20}%"></i></li>`;
+  const [l,r]=[a,b].map(t=>[[9,'star'],...Object.entries(t.gifts)].map(([n,k])=>`<li>${badge(k)}<b>${t.men[n-1]}</b> ${CAN[k]}</li>`));
   return `<div class="versus"><p>${crest(a,74)}<b>${a.short}</b></p><em>contra</em><p>${crest(b,74)}<b>${b.short}</b></p></div>
-    <ul class="bars">${row('Ataque','atk')}${row('Defensa','def')}${row('Velocidad','spd')}${row('Técnica','tec')}</ul>`;
+    <ul class="men">${l.map((m,i)=>m+r[i]).join('')}</ul><ul class="bars">${row('Ataque','atk')}${row('Defensa','def')}${row('Velocidad','spd')}${row('Técnica','tec')}</ul>`;
 }
 const venue=()=>{ const h=hostTeam(); return h.ground?`<p class="lead">${h===userTeam?'En casa':'De visita'}: ${h.ground}</p>`:''; };
 const seg=(name,label,list,cur,cls)=>`<fieldset class="${cls||''}"><legend>${label}</legend>${list.map(([v,t])=>`<button type="button" data-do="opt" data-arg="${name}:${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</fieldset>`;
 const levels=()=>seg('diff','Dificultad',LADDER,diff,'lvl');
-const STAR='<i class="s"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-10 2.6-3.4 9.5-3.1 4.2 1.3 5.9 8.1 0 4.4-5.9 8.1-4.2 1.3-9.5-3.1-2.6-3.4z"/></svg></i>';
+const badge=k=>`<i class="s"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${MARKS[k]}"/></svg></i>`, CAN={star:'goleador', fast:'veloz', bend:'comba', reach:'barrida', fly:'vuela'};          // and in a word, what each mark says of a man
 /* The keys, as they are written on the keyboard of whoever plays */
 let asking='', wrong=false, afterKeys='OPTS';           // which thing is waiting for its key; whether the last one pressed was no good; where the screen was opened
 const cap=k=>binds[k][1].replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`), arrows=()=>Object.keys(WAYS).every(k=>binds[k][0]===USUAL[k][0]), sides=()=>arrows()?'las flechas':cap('left')+' y '+cap('right');
@@ -2781,7 +2859,7 @@ const VIEWS={
     const c=tour?`Seguís con ${tour.user.short}, partido ${cupGame()} de 6`:'Ganá 6 partidos y sos campeón';
     const l=liga&&liga.stage!=='out'&&liga.stage!=='done'?`Seguís con ${liga.user.short}, ${ligaRound().toLowerCase()}`:'Todos contra todos, 9 jornadas';
     return `<div class="hero"><h1 class="logo" aria-label="${JUEGO}"><img src="data:image/png;base64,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" alt="">${JUEGO.replace(/^(\S+) (\S+) (\S+)$/,(m,a,b,c)=>`<small>${a}</small>${b.replace('o',wheelSVG)}<i>${c}</i>`)}</h1></div>
-      <div class="panel">${btn('play',tour?'Seguir la copa':'Jugar la copa','main',c,'copa')}${btn('play','Torneo Apertura','',l,'liga')}${btn('play','Partido amistoso','','Vos elegís los dos equipos','amistoso')}
+      <div class="panel">${btn('play',tour?'Seguir la copa':'Jugar la copa','main',c,'copa')}${btn('play','Torneo Apertura','',l,'liga')}${btn('rescues','Partidos por rescatar','',rescued.length?`Llevás ${rescued.length} de ${RESCUES.length}`:'Un minuto para darles vuelta')}${btn('play','Partido amistoso','','Vos elegís los dos equipos','amistoso')}
       <p class="pair">${btn('help','Cómo jugar','low')}${btn('opts','Opciones','low')}</p>
       <p class="fine">${AVISO} Versión ${VERSION}.</p></div>`;
   },
@@ -2805,9 +2883,15 @@ const VIEWS={
       <p class="fine">Los cuatro primeros van a semifinales.</p>${over?btn('again','Empezar otro torneo','main'):levels()+btn('kickoff','Jugar','main')}
       <p class="pair">${btn('title','Volver','low back')}${over?'':btn('again','Empezar otro torneo','low')}</p>`;
   },
+  RESCUES(){
+    const next=nextRescue(), n=rescued.length;
+    return `<h2>Partidos por rescatar</h2><p class="lead">${n<RESCUES.length?`Duran un minuto, o poco más, y cada uno es más difícil que el anterior.${n?` Llevás ${n} de ${RESCUES.length}.`:''}`:'¡Los rescataste todos!'}</p>
+      <div class="teams">${RESCUES.map((r,i)=>`<button type="button" data-do="rescue" data-arg="${r.id}">${crest(clubBy(r.you),40)}<span><b>${i+1}. ${r.name}</b><small>${clubBy(r.you).short} contra ${clubBy(r.foe).short}. ${plight(r)}</small></span>${isDone(r)?'<i class="ok" role="img" aria-label="Rescatado"></i>':''}</button>`).join('')}</div>
+      ${btn('rescue','Jugar el '+(RESCUES.indexOf(next)+1),'main',next.name,next.id)}${btn('title','Volver','low back')}`;
+  },
   HELP(){
     const row=(pic,t)=>`<li><span class="pic">${pic}</span><p>${t}</p></li>`, T=touchUI, [A,B,C]=['A','B','C'].map(cap), but=(c,t,k)=>T?`<i class="${c}">${t}</i>`:`<kbd>${k}</kbd>`;
-    return `<h2>Cómo jugar</h2><ul class="how">${row(T?`<i class="w">${wheelSVG}</i>`:['left','up','down','right'].map(k=>`<kbd>${cap(k)}</kbd>`).join(''),`<b>${T?'Pulgar izquierdo':arrows()?'Flechas':'Para correr'}:</b> corrés y apuntás los pases y los tiros.`)}
+    return `<h2>Cómo jugar</h2><ul class="how">${row(T?`<i class="w">${wheelSVG}</i>`:['left','up','down','right'].map(k=>`<kbd>${cap(k)}</kbd>`).join(''),`<b>${T?'Pulgar izquierdo':arrows()?'Flechas':'Para correr'}:</b> corrés y apuntás los pases y los tiros. El del cartel amarillo sos vos.`)}
       ${row(but('a','Tirar',A),`<b>${T?'Botón amarillo':A}:</b> cerca del marco, tira; si lo sostenés, más fuerte. Lejos, manda un pase largo. Sin la bola, se barre.`)}
       ${row(but('b','Pasar',B),`<b>${T?'Botón celeste':B}:</b> pasa al que marca la flecha; si lo sostenés, se la manda al espacio. Sin la bola, se la quita al rival.`)}
       ${row(but('c','Quiebre',C),`<b>${T?'Botón blanco':C}:</b> con la bola, te quitás al rival: apretalo cuando se pone rojo, antes de que se cierre el aro. Sin la bola, pasás a manejar al del aro celeste.`)}
@@ -2816,7 +2900,7 @@ const VIEWS={
       ${row(but('a','Globo',A),`<b>Comba:</b> después de patear, ${T?'mové la rueda':'apretá'} hacia un lado y la bola se dobla. <b>Globo:</b> solo contra el portero, tirá ${T?'con la rueda ':''}hacia atrás.`)}
       ${row(but('a','Volea',A),`<b>En el aire:</b> en un centro, ${T?'el botón amarillo':'el botón '+A} dice cómo va a rematar. ${T?'Rueda':arrows()?'Flecha':'Corriendo'} hacia el marco, palomita; hacia atrás, chilena.`)}
       ${row('<i class="n">9</i><i class="n o">7</i>','<b>Número en el borde:</b> un compañero que no se ve. Celeste, está libre; oscuro, marcado.')}
-      ${row('<i class="v">VOS</i>'+STAR,'<b>VOS</b> es tu jugador. <b>La estrella</b> es el mejor de cada equipo: corre más y tira mejor.')}
+      ${row(Object.keys(MARKS).map(badge).join(''),'<b>Los que tienen marca:</b> la estrella corre más y tira mejor; el rayo es el más veloz; la curva le pega con más comba; el escudo se barre más lejos; el guante es un portero que vuela.')}
       ${row(but('a','Patear',A),`<b>Penales:</b> entre más sostenés ${T?'el botón':A}, más fuerte. Al atajar, ${T?'la rueda mueve':sides()+' mueven'} al portero: apretá cuando patee.`)}</ul>${T?'':'<p class="fine">Las teclas se cambian en Opciones y en la pausa.</p>'}${btn('helped',afterHelp==='kickoff'?'¡A jugar!':'Entendido','main back')}`;
   },
   OPTS(){
@@ -2834,7 +2918,7 @@ const VIEWS={
       <div class="keys">${one('A','Tirar','a','sin la bola, barrerse')}${one('B','Pasar','b','sin la bola, quitarla')}${one('C','Amagar','c','sin la bola, cambiar de jugador')}${one('left','Izquierda')}${one('up','Arriba')}${one('down','Abajo')}${one('right','Derecha')}</div>
       ${btn('usual','Volver a las originales','low')}${btn('chosen','Listo','main back')}`;
   },
-  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${touchUI?'':btn('keys','Teclas','low')}${btn('quit','Salir del partido','low',mode==='amistoso'?'':'Este partido no se guarda')}</div>`; },
+  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${mode==='rescate'?btn('kickoff','Empezar de nuevo','low'):''}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${touchUI?'':btn('keys','Teclas','low')}${btn('quit','Salir del partido','low',mode==='copa'||mode==='liga'?'Este partido no se guarda':'')}</div>`; },
   OVER(){
     const r=result, p=r.pens?`<p class="lead">Penales: ${r.pens[0]} a ${r.pens[1]}</p>`:r.extra?'<p class="lead">En tiempo extra</p>':'';
     return `<div class="card${r.champ?' champ':''}">${r.champ?`<div class="cup">${wheelSVG}${crest(userTeam,96)}</div>`:''}<h2>${r.head}</h2>
@@ -2859,10 +2943,10 @@ function hostTeam(){                       // whose ground: in the league the fi
 }
 function startMatch(){
   const foe=mode==='copa'?cupOpponent():mode==='liga'?ligaRival():oppTeam;
-  newMatch(userTeam, foe, mode==='amistoso'?tie:mode==='copa'||liga.stage!=='regular', diff, false, mode==='copa'?cupStep():mode==='liga'&&liga.stage!=='regular'?0.3:0, hostTeam());
+  if(mode==='rescate') startRescue(); else newMatch(userTeam, foe, mode==='amistoso'?tie:mode==='copa'||liga.stage!=='regular', diff, false, mode==='copa'?cupStep():mode==='liga'&&liga.stage!=='regular'?0.3:0, hostTeam());
   prevPass=prevShoot=true;                // the tap that opened the match is not a kick
   $('hT').innerHTML=chip(M.home); $('aT').innerHTML=chip(M.away);
-  go('MATCH'); if(M.phase==='sede') show(M.host.ground, M.ground.ciudad, 3, 'sede'); else show('Atacás hacia la '+attackWord(), '', 2.4);
+  go('MATCH'); if(M.phase==='sede') show(M.host.ground, M.ground.ciudad, 3, 'sede'); else if(M.rescue){ if(M.phase!=='penal') show(stands(rescue.score), wants(rescue), 2.6); } else show('Atacás hacia la '+attackWord(), '', 2.4);
 }
 const chip=s=>`<i style="background:linear-gradient(90deg,${s.kit.shirt} 62%,${s.kit.alt} 62%)"></i><b>${s.team.code}</b>`;
 const attackWord=()=> M.home.dir<0?'derecha':'izquierda';
@@ -2878,13 +2962,18 @@ function matchEnded(){
     ligaAfterMatch(); champ=liga.stage==='done'&&liga.champion===userTeam;
     sub=champ?`${userTeam.short} gana el torneo.`:liga.stage==='final'?'¡Estás en la final!':liga.stage==='semi'?'¡Clasificaste a la semifinal!':liga.stage==='out'?'Se acabó el torneo para vos.':liga.stage==='done'?`El campeón es ${liga.champion.short}.`:'Mirá cómo quedó la tabla.';
     buttons=btn('table','Ver la tabla','main')+home;
+  } else if(mode==='rescate'){
+    const done=saves(rescue,M.score); if(done&&!isDone(rescue)) rescued.push(rescue.id); const left=RESCUES.length-rescued.length, next=nextRescue(RESCUES.indexOf(rescue));
+    head=done?'¡Lo rescataste!':'No alcanzó'; sub=done?(left?`Llevás ${rescued.length} de ${RESCUES.length}.`:'¡Los rescataste todos!'):saves(rescue,rescue.score)?'Había que aguantar.':rescue.need?'Había que ganar.':'Con el empate bastaba.';
+    buttons=(done&&left?btn('rescue','El que sigue','main',next.name,next.id):btn('kickoff','Otra vez','main'))+btn('rescues','Ver todos','low')+home;
   } else { sub=`${M.home.team.short} contra ${M.away.team.short}`; buttons=btn('kickoff','Revancha','main')+btn('play','Cambiar equipos','low','','amistoso')+home; }
   if(champ) head='¡Campeón!';
-  const at=LADDER.findIndex(l=>l[0]===diff), step=(LADDER[won&&(a-b>=3||champ)?at+1:!won&&b-a>=2?at-1:-1]||[])[0];              // one-sided? offer the next level up or down
+  const at=LADDER.findIndex(l=>l[0]===diff), step=mode==='rescate'?undefined:(LADDER[won&&(a-b>=3||champ)?at+1:!won&&b-a>=2?at-1:-1]||[])[0];              // one-sided? offer the next level up or down
   result={head,sub,buttons:buttons.replace('</button>','</button>'+btn('share','Compartir el partido','low')),champ,score:[a,b],pens:pk,extra:M.half>2,step,goals:M.goals}; save(); go('OVER');
 }
 const LINK='https://adolfoingenieriaespacial.github.io/mejenga/';          // what is shared always leads to the public copy
-const story=()=>`${JUEGO}\n${M.home.team.short} ${result.score.join(' – ')} ${M.away.team.short}${result.pens?` (${result.pens.join(' – ')} en penales)`:''}\n${result.goals.map(g=>g.at+' '+tale(g,true)+'\n').join('')}${LINK}`;
+const before=()=>{ const [a,b]=rescue.score; return `Partido por rescatar ${RESCUES.indexOf(rescue)+1} de ${RESCUES.length}: ${a<b?`perdía ${b} a ${a}`:a>b?`ganaba ${a} a ${b}`:`iba ${a} a ${b}`} en el minuto ${rescue.from} y quedó\n`; };
+const story=()=>`${JUEGO}\n${M.rescue?before():''}${M.home.team.short} ${result.score.join(' – ')} ${M.away.team.short}${result.pens?` (${result.pens.join(' – ')} en penales)`:''}\n${result.goals.map(g=>g.at+' '+tale(g,true)+'\n').join('')}${LINK}`;
 const DO={
   title(){ startDemo(); go('TITLE'); },
   play(m){ mode=m; picking=0;
@@ -2893,6 +2982,7 @@ const DO={
     if(picking){ oppTeam=t; go('VS'); return; }
     userTeam=t;
     if(mode==='copa'){ newCup(); save(); go('CUP'); } else if(mode==='liga'){ newLiga(); save(); go('LIGA'); } else { picking=1; go('PICK'); } },
+  rescues(){ go('RESCUES'); }, rescue(id){ rescue=RESCUES.find(r=>r.id===id); mode='rescate'; userTeam=clubBy(rescue.you); oppTeam=clubBy(rescue.foe); DO.kickoff(); },
   back(){ if(scene==='VS'){ picking=1; go('PICK'); } else if(picking){ picking=0; go('PICK'); } else DO.title(); },
   again(){ if(mode==='copa') tour=null; else liga=null; save(); picking=0; go('PICK'); },
   cup(){ go('CUP'); }, table(){ go('LIGA'); },
@@ -2936,10 +3026,10 @@ function show(t,sub,dur,cls){
 }
 function hideMsg(){ msgT=0; toast.hidden=true; }
 const put=(el,v)=>{ if(el.dataset.v!==v){ el.dataset.v=v; el.textContent=v; } };
-function minute(){ const [from,n]=MINUTES[M.half-1]; return from+Math.min(n,Math.floor(M.clock/periodLen()*n))+"'"; }
+function minute(){ const [from,n]=M.rescue?[M.rescue.from,90-M.rescue.from]:MINUTES[M.half-1]; return from+Math.min(n,Math.floor(M.clock/periodLen()*n))+"'"; }
 function refresh(){                       // scoreboard and button names, touched only when they change
   const one=!!(pens&&pens.one), pk=M.phase==='pens', s=pk&&!one?pens.a.filter(Boolean).length+' – '+pens.b.filter(Boolean).length:M.score[0]+' – '+M.score[1];
-  put($('hS'),s); put($('hC'),pk&&!one?'Penales':minute()); if(app.classList.contains('pens')!==pk){ app.classList.toggle('pens',pk); fit(); } $('tally').hidden=one;
+  put($('hS'),s); put($('hC'),pk&&!one?'Penales':M.rescue?secondsLeft():minute()); $('hC').classList.toggle('last',!!M.rescue&&periodLen()-M.clock<10); if(app.classList.contains('pens')!==pk){ app.classList.toggle('pens',pk); fit(); } $('tally').hidden=one;
   if(pk){
     const mine=penUserKicks(), k=pens.phase==='anim'?pens.anim-PEN.run:-9, end=pens.shot&&k>=pens.shot.T?pens.end:''; put(bA.lastChild,mine?'Patear':'Atajar'); bA.classList.remove('hot','now'); bA.classList.toggle('on',touch.A);
     put($('ask'),pens.done?'¡Gana '+(pens.winner?M.away:M.home).team.short+'!':end?{gol:'¡Gol!',ataja:'¡Atajada!',palo:'¡Al palo!','travesaño':'¡Al travesaño!',fuera:'¡Afuera!',arriba:'¡Por arriba!'}[end]:pens.phase==='ready'?(mine?'Te toca patear':'Te toca atajar'):k<0.1?(mine?'Apuntá y sostené: entre más, más fuerte':touchUI?'Movelo con la rueda y apretá cuando patee':`Movelo con ${arrows()?'las flechas':binds.left[1]+' y '+binds.right[1]} y apretá ${binds.A[1]} cuando patee`):'');
@@ -3040,7 +3130,7 @@ addEventListener('keydown',e=>{
     if(!k){ if(!e.repeat&&(M.phase==='sede'||M.phase==='goal')) latch.A=true; return; }          // where any button goes on, any key does
     e.preventDefault(); if(touchUI){ touchUI=false; fit(); }
     if(!e.repeat&&k in latch) latch[k]=true;
-    keys[c]=true; if(pens) pens.finger=null; return;
+    if(!e.repeat||!(k in latch)) keys[c]=true; if(pens) pens.finger=null; return;          // a button still held from the screen before does not count as pressed
   }
   const all=[...menu.querySelectorAll('button:not([disabled])')], cur=all.indexOf(document.activeElement), main=menu.querySelector('.main')||all[0];
   const way=Object.keys(WAYS).find(w=>USUAL[w][0]===c);
@@ -3072,7 +3162,7 @@ function newest(){
 const KEY=bare(JUEGO).toLowerCase().replace(/ /g,'-'), FIRST='super-compas-26';          // FIRST: where it was kept until version 10
 const MOVED={LDA:'ALA',SAP:'TIB',PZ:'SIS',SPO:'GRE',SC:'QUE',INT:'PIT'};                 // and what some clubs were called in there
 const TOLD=12;                                           // the last version in which the buttons learnt something new: whoever saw «Cómo jugar» before it sees it once more
-const pack=()=>JSON.stringify({v:5,halfLen,diff,tie,muted,seen:seen&&TOLD,binds,tour,liga,mine},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
+const pack=()=>JSON.stringify({v:5,halfLen,diff,tie,muted,seen:seen&&TOLD,binds,tour,liga,mine,rescued},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
 function save(){ try{ localStorage.setItem(KEY,pack()); }catch(e){} }
 function load(text){
   try{
@@ -3084,6 +3174,7 @@ function load(text){
     if(PERIODS.includes(s.halfLen)) halfLen=s.halfLen; if(DIFFS[s.diff]) diff=s.diff; if(s.tie===0) tie=0; muted=!!s.muted; seen=s.seen>=TOLD;
     const ks=s.binds&&Object.keys(USUAL).map(k=>s.binds[k]); if(ks&&ks.every(v=>Array.isArray(v)&&usable(v[0])&&typeof v[1]==='string'&&v[1].length<9)&&new Set(ks.map(v=>v[0])).size===ks.length) Object.keys(USUAL).forEach((k,i)=>{ binds[k]=ks[i]; });
     for(const t of TEAMS) for(const k in CALLED){ const v=plain(k,((s.mine||{})[t.id]||{})[k]); if(v) (mine[t.id]=mine[t.id]||{})[k]=v; } call();
+    if(Array.isArray(s.rescued)) rescued=RESCUES.map(r=>r.id).filter(id=>s.rescued.includes(id));
     const c=s.tour, l=s.liga;
     if(c&&c.user.kit&&c.group.length===4&&c.semiOpp.kit&&c.finalOpp.kit&&['grupo','semi','final'].includes(c.stage)&&c.idx>=0&&c.idx<=4) tour=c;
     if(l&&l.user.kit&&l.rounds.length===9&&l.round>=0&&l.round<=9&&['regular','semi','final','out','done'].includes(l.stage)&&TEAMS.every(t=>l.table[t.id].t===t)) liga=l;

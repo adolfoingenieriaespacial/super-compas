@@ -4,9 +4,9 @@ Fútbol de recreativa con los diez clubes de la primera división de Costa Rica:
 
 **Jugar: https://adolfoingenieriaespacial.github.io/super-compas/**
 
-Es gratis y se juega en el navegador, en el teléfono o en la computadora. Tiene copa, torneo y partidos amistosos, con cinco niveles de dificultad. El avance se guarda en el aparato de cada quien; no hay cuentas ni servidor.
+Es gratis y se juega en el navegador, en el teléfono o en la computadora. Tiene copa, torneo y partidos amistosos, con cinco niveles de dificultad, y doce partidos por rescatar: duran un minuto, o poco más, y empiezan casi perdidos. El avance se guarda en el aparato de cada quien; no hay cuentas ni servidor.
 
-Juego de aficionados, sin relación con los clubes, la UNAFUT ni sus patrocinadores. Los jugadores, los uniformes y los escudos están dibujados para el juego: no son los oficiales.
+Juego de aficionados, sin relación con los clubes, la UNAFUT ni sus patrocinadores. Los jugadores, los uniformes y los escudos están dibujados para el juego: no son los oficiales. Los nombres de los jugadores son inventados.
 
 ## Las dos copias
 
@@ -40,9 +40,9 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 
 `index.html` es el juego completo y lo que se publica. No se edita a mano: lo arma `python3 src/build.py` con `nombres.js` y los archivos de `src/` y de `estadios/`. Lo que se sube a la rama `main` queda en línea en cerca de un minuto.
 
-- `nombres.js`: cómo se llaman el juego, los equipos y los estadios. Están todos aquí y en ningún otro lado: con otro `nombres.js`, el mismo juego lleva otros nombres.
+- `nombres.js`: cómo se llaman el juego, los equipos, los estadios y los jugadores. Están todos aquí y en ningún otro lado: con otro `nombres.js`, el mismo juego lleva otros nombres.
 - `estadios/`: un archivo por estadio, solo con datos. Agregar uno es agregar un archivo, sin tocar nada más: ver [estadios/LEEME.md](estadios/LEEME.md).
-- `src/`: el juego por partes. El número de versión es la línea `const VERSION` de `core.js`.
+- `src/`: el juego por partes. El número de versión es la línea `const VERSION` de `core.js`. Los partidos por rescatar están en `rescues.js`, solo con datos: agregar uno es agregar una línea.
 - `manifest.webmanifest` y los cuatro `icono-*.png`: lo que pide un teléfono para instalar el juego, con su nombre y su ícono. Instalado o no, al abrirlo y al volver a él pregunta cuál versión está en línea y arranca con esa (`newest`, en `ui.js`); si hay un partido a medias, espera.
 - `figuras/`: el futbolista en tres dimensiones del que salen los 782 cuadros, contando los del público, con la posición del pie de apoyo en cada paso y la de la bola en cada dibujo del portero que la toca. Un cuadro tiene cuatro celdas por unidad de la vista, una por cada punto de la pantalla del juego. Dentro de esa carpeta, `gcc -O3 -march=native -ffast-math -fopenmp figura.c -o figura -lm` lo compila y `python3 pack.py` escribe `src/sprites.js` en una media hora con dos núcleos; con `CACHE=archivo` guarda lo que lleva y sigue donde iba.
 - `src/drawings.js`: cómo se comprimen y se abren esos cuadros. Cada uno va por aparte y se abre cuando hace falta; `figuras/empaca.js` usa el mismo archivo para escribirlos, así que los dos lados nunca se separan.
@@ -58,6 +58,8 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/jugabilidad.js` | Las jugadas de primera, el número en el borde, los cinco niveles y que lo guardado con versiones anteriores siga abriendo |
 | `node pruebas/jugadas.js` | El botón «Cambiar», los cuatro remates en el aire, el momento de peligro, la estrella, el penal a media jugada, los goles contados, que el público solo se ponga de pie con un gol de los suyos y que el gol se vea sin nada encima |
 | `node pruebas/recursos.js` | Lo que se puede hacer con la bola además de dar un toque: la fuerza, la comba y el globo; el pase al espacio y la pared; los tres amagues, y que al rival que viene a quitarla se le vea venir. También que quien solo da toques encuentre el juego de siempre |
+| `node pruebas/jugadores.js` | Los nombres de los ciento diez jugadores y las cualidades de los que llevan marca: que se vean en la cancha, con quien juega y con la máquina, y cuánto vale cada una |
+| `node pruebas/rescates.js` | Los partidos por rescatar: que cada uno empiece como dice, dure lo que dice y termine bien solo cuando debe; que el pito espere la última bola, y que lo rescatado se guarde |
 | `node pruebas/nombres.js` | Que cada quien pueda cambiar los nombres, que nada de lo que escriba dañe el juego y que lo guardado con versiones anteriores siga abriendo. Con la carpeta de otra copia, `node pruebas/nombres.js ../otra`, que sea el mismo juego y que ninguno de sus nombres esté en esta |
 | `node pruebas/teclas.js` | Las teclas de la computadora: A, S y espacio, y que cada quien pueda escoger las suyas, también a media jugada, sin mouse y con lo que ya tenía guardado; en el teléfono no cambia nada |
 | `node pruebas/portero.js` | El portero: que los guantes y la bola se encuentren en cada parada, que la tenga en las manos hasta soltarla, una jugada para cada tiro y que nunca se quede como estatua |

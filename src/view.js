@@ -283,12 +283,16 @@ function offMark(o){
 }
 function sign(x,y,draw){ ctx.save(); ctx.translate(x,y); ctx.scale(UI,UI); draw(); ctx.restore(); }                  // a mark has the same size on the screen wherever the camera is
 function sight(r,c){ for(const [k,l] of [['#0b1f55',3.4],[c,1.8]]){ ctx.strokeStyle=k; ctx.lineWidth=l; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){ ctx.moveTo(u*(r-1.6),v*(r-1.6)); ctx.lineTo(u*(r+3),v*(r+3)); } ctx.stroke(); } }       // where you aim
-function star(x,y,r){                                      // the best player of each team
-  path(Array.from({length:10},(_,i)=>{ const a=i*Math.PI/5-Math.PI/2, k=i%2?r*0.44:r; return [x+Math.cos(a)*k,y+Math.sin(a)*k]; }),true); ctx.lineJoin='round'; ctx.strokeStyle='#0b1f55'; ctx.lineWidth=1.8; ctx.stroke(); ctx.fillStyle='#ffc72c'; ctx.fill(); ctx.lineJoin='miter';
-}
+/* The marks of those who can do something of their own (GIFT): a star, a bolt, a ball that bends, a shield and a glove. The same drawing on the pitch and on the screens; ten units from the middle to the edge */
+const MARKS={
+  star:'M0-10 2.6-3.4 9.5-3.1 4.2 1.3 5.9 8.1 0 4.4-5.9 8.1-4.2 1.3-9.5-3.1-2.6-3.4z', fast:'M3-10-7 2-1 2-4 10 7-3 1-3z',
+  bend:'M-9 9C-10-2-4-7 2-7L2-11 10-4.5 2 2 2-2.5C-2-2.5-5 1-4 9z', reach:'M0-11 9-8 9-1C9 5 5 9 0 11-5 9-9 5-9-1L-9-8z',
+  fly:'M-6 10-7 1-10-3-8-5-5-2-6-9-3.6-9.5-2-3-1.5-11 1-11 1.2-3 3-10 5.4-9.4 4.4-2 7-7 9-6 6 3 5 10z'
+}, SHAPES={}; for(const k in MARKS) SHAPES[k]=new Path2D(MARKS[k]);
+function mark(k,x,y,r){ const s=r/10; ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.lineJoin='round'; ctx.strokeStyle='#0b1f55'; ctx.lineWidth=1.8/s; ctx.stroke(SHAPES[k]); ctx.fillStyle='#ffc72c'; ctx.fill(SHAPES[k]); ctx.restore(); }
 function drawMarks(){
   const p=M.control; if(!p || M.demo || M.phase==='goal' || M.phase==='sede') return;
-  for(const s of [M.home,M.away]){ const o=s.list[1+ACE], [x,y0,k]=see(o), y=y0-34*k-5*UI; if(o!==p&&onScreen(o)&&y>TOP+4) star(x,y,4.2*UI); }
+  for(const o of players) if(o.gift&&o!==p&&!o.act&&onScreen(o)){ const [x,y0,k]=see(o), y=y0-34*k-5*UI; if(y>TOP+4) mark(o.gift,x,y,4.2*UI); }
   if(M.next && M.phase==='play'){ if(onScreen(M.next)) ring(...see(M.next),'#8fd3ff'); }                                    // whom the third button would give you
   if(ball.lead && coming(p)){ const q=ball.lead, r=9+Math.sin(clock*9)*1.5; if(onScreen(q)) ring(...see(q),'#8fd3ff',r); }                    // the place he is running to
   const [px,py,pk]=see(p); if(M.flash>0) ring(px,py,pk,'#ffffff',11+M.flash*52);
@@ -298,16 +302,17 @@ function drawMarks(){
   }
   if(p.act) return;                                       // nothing over him while he does it
   ctx.font='700 9px Compas,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  sign(clamp(px,12*UI,W-12*UI),Math.max(TOP+13*UI,py-34*pk-5*UI)+Math.sin(clock*6)*1.2*UI,()=>{
-    ctx.fillStyle='#12307c'; path([[-10,-11],[10,-11],[10,0],[4.5,0],[0,5],[-4.5,0],[-10,0]],true); ctx.fill();
-    ctx.fillStyle='#ffc72c'; path([[-9,-10],[9,-10],[9,-1],[4,-1],[0,3.4],[-4,-1],[-9,-1]],true); ctx.fill();
-    ctx.fillStyle='#12307c'; ctx.fillText('VOS',0,-5); if(p.ace) star(10,-10,4.4); });
+  const tag=M.phase==='kickoff'||M.clock<2?'VOS':p.name.toUpperCase(), w=ctx.measureText(tag).width/2+3, e=(w+(p.gift?8:2))*UI;           // first that it is you, and then who you are
+  sign(clamp(px,e,W-e),Math.max(TOP+13*UI,py-34*pk-5*UI)+Math.sin(clock*6)*1.2*UI,()=>{
+    ctx.fillStyle='#12307c'; path([[-w,-11],[w,-11],[w,0],[4.5,0],[0,5],[-4.5,0],[-w,0]],true); ctx.fill();
+    ctx.fillStyle='#ffc72c'; path([[1-w,-10],[w-1,-10],[w-1,-1],[4,-1],[0,3.4],[-4,-1],[1-w,-1]],true); ctx.fill();
+    ctx.fillStyle='#12307c'; ctx.fillText(tag,0,-5); if(p.gift) mark(p.gift,w+3,-9,4.4); });
   const mate=ball.owner===p||coming(p)&&!p.air?M.mate:null; if(!mate||mate===p) return;
   const [mx,my,mk]=see(mate), m=offMark(mate), d=Math.hypot(mx-px,my-py)||1, ux=m?Math.cos(m.a):(mx-px)/d, uy=m?Math.sin(m.a):(my-py)/d; if(!m) ring(mx,my,mk,'#8fd3ff');
   else sign(m.x,m.y,()=>{ const c=Math.cos(m.a), s=Math.sin(m.a), on=m.free?'#8fd3ff':'#0b1f55', off=m.free?'#0b1f55':'#8fd3ff'; ctx.fillStyle=on; ctx.strokeStyle=off; ctx.lineWidth=1.1;       // his number: light when he is free, dark when he is marked
     if(mate.wall>0||mate.run>0){ ctx.strokeStyle='#0b1f55'; for(const w of [3.2,1.5]){ ctx.lineWidth=w; ctx.beginPath(); for(const k of [-0.62,0,0.62]){ const r=k?12.4:14.6; ctx.moveTo(-Math.cos(m.a+k)*9.2,-Math.sin(m.a+k)*9.2); ctx.lineTo(-Math.cos(m.a+k)*r,-Math.sin(m.a+k)*r); } ctx.stroke(); ctx.strokeStyle='#8fd3ff'; } ctx.strokeStyle=off; ctx.lineWidth=1.1; }          // three strokes behind him: he is running into space
     path([[c*12,s*12],[c*4-s*5.6,s*4+c*5.6],[c*4+s*5.6,s*4-c*5.6]],true); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0,0,7.2,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle=off; ctx.fillText(mate.num,0,0.4); if(mate.ace) star(m.x>W/2?-6:6,-6.5,3.8); });
+    ctx.beginPath(); ctx.arc(0,0,7.2,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.fillStyle=off; ctx.fillText(mate.num,0,0.4); if(mate.gift) mark(mate.gift,m.x>W/2?-6:6,-6.5,3.8); });
   sign(px+ux*(11*pk+11*UI),py+uy*(4*pk+9*UI),()=>{ path([[ux*8,uy*8],[-ux*5-uy*4.8,-uy*5+ux*4.8],[-ux*2,-uy*2],[-ux*5+uy*4.8,-uy*5-ux*4.8]],true); ctx.fillStyle='#8fd3ff'; ctx.fill(); ctx.strokeStyle='#0b1f55'; ctx.lineWidth=0.9; ctx.stroke(); });
 }
 /* --- the ball: twelve dark patches on a sphere that really rolls --- */

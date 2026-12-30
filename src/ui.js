@@ -24,13 +24,14 @@ const ligaRound=()=> liga.stage==='regular'?'Jornada '+(liga.round+1)+' de 9':li
 function ligaRival(){ const f=userFixture(); return f[0]===userTeam?f[1]:f[0]; }
 function versus(a,b){
   const row=(n,k)=>`<li><i style="--v:${a[k]*20}%"></i><span>${n}</span><i class="r" style="--v:${b[k]*20}%"></i></li>`;
+  const [l,r]=[a,b].map(t=>[[9,'star'],...Object.entries(t.gifts)].map(([n,k])=>`<li>${badge(k)}<b>${t.men[n-1]}</b> ${CAN[k]}</li>`));
   return `<div class="versus"><p>${crest(a,74)}<b>${a.short}</b></p><em>contra</em><p>${crest(b,74)}<b>${b.short}</b></p></div>
-    <ul class="bars">${row('Ataque','atk')}${row('Defensa','def')}${row('Velocidad','spd')}${row('Técnica','tec')}</ul>`;
+    <ul class="men">${l.map((m,i)=>m+r[i]).join('')}</ul><ul class="bars">${row('Ataque','atk')}${row('Defensa','def')}${row('Velocidad','spd')}${row('Técnica','tec')}</ul>`;
 }
 const venue=()=>{ const h=hostTeam(); return h.ground?`<p class="lead">${h===userTeam?'En casa':'De visita'}: ${h.ground}</p>`:''; };
 const seg=(name,label,list,cur,cls)=>`<fieldset class="${cls||''}"><legend>${label}</legend>${list.map(([v,t])=>`<button type="button" data-do="opt" data-arg="${name}:${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</fieldset>`;
 const levels=()=>seg('diff','Dificultad',LADDER,diff,'lvl');
-const STAR='<i class="s"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-10 2.6-3.4 9.5-3.1 4.2 1.3 5.9 8.1 0 4.4-5.9 8.1-4.2 1.3-9.5-3.1-2.6-3.4z"/></svg></i>';
+const badge=k=>`<i class="s"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${MARKS[k]}"/></svg></i>`, CAN={star:'goleador', fast:'veloz', bend:'comba', reach:'barrida', fly:'vuela'};          // and in a word, what each mark says of a man
 /* The keys, as they are written on the keyboard of whoever plays */
 let asking='', wrong=false, afterKeys='OPTS';           // which thing is waiting for its key; whether the last one pressed was no good; where the screen was opened
 const cap=k=>binds[k][1].replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`), arrows=()=>Object.keys(WAYS).every(k=>binds[k][0]===USUAL[k][0]), sides=()=>arrows()?'las flechas':cap('left')+' y '+cap('right');
@@ -46,7 +47,7 @@ const VIEWS={
     const c=tour?`Seguís con ${tour.user.short}, partido ${cupGame()} de 6`:'Ganá 6 partidos y sos campeón';
     const l=liga&&liga.stage!=='out'&&liga.stage!=='done'?`Seguís con ${liga.user.short}, ${ligaRound().toLowerCase()}`:'Todos contra todos, 9 jornadas';
     return `<div class="hero"><h1 class="logo" aria-label="${JUEGO}"><img src="data:image/png;base64,@JUGADOR@" alt="">${JUEGO.replace(/^(\S+) (\S+) (\S+)$/,(m,a,b,c)=>`<small>${a}</small>${b.replace('o',wheelSVG)}<i>${c}</i>`)}</h1></div>
-      <div class="panel">${btn('play',tour?'Seguir la copa':'Jugar la copa','main',c,'copa')}${btn('play','Torneo Apertura','',l,'liga')}${btn('play','Partido amistoso','','Vos elegís los dos equipos','amistoso')}
+      <div class="panel">${btn('play',tour?'Seguir la copa':'Jugar la copa','main',c,'copa')}${btn('play','Torneo Apertura','',l,'liga')}${btn('rescues','Partidos por rescatar','',rescued.length?`Llevás ${rescued.length} de ${RESCUES.length}`:'Un minuto para darles vuelta')}${btn('play','Partido amistoso','','Vos elegís los dos equipos','amistoso')}
       <p class="pair">${btn('help','Cómo jugar','low')}${btn('opts','Opciones','low')}</p>
       <p class="fine">${AVISO} Versión ${VERSION}.</p></div>`;
   },
@@ -70,9 +71,15 @@ const VIEWS={
       <p class="fine">Los cuatro primeros van a semifinales.</p>${over?btn('again','Empezar otro torneo','main'):levels()+btn('kickoff','Jugar','main')}
       <p class="pair">${btn('title','Volver','low back')}${over?'':btn('again','Empezar otro torneo','low')}</p>`;
   },
+  RESCUES(){
+    const next=nextRescue(), n=rescued.length;
+    return `<h2>Partidos por rescatar</h2><p class="lead">${n<RESCUES.length?`Duran un minuto, o poco más, y cada uno es más difícil que el anterior.${n?` Llevás ${n} de ${RESCUES.length}.`:''}`:'¡Los rescataste todos!'}</p>
+      <div class="teams">${RESCUES.map((r,i)=>`<button type="button" data-do="rescue" data-arg="${r.id}">${crest(clubBy(r.you),40)}<span><b>${i+1}. ${r.name}</b><small>${clubBy(r.you).short} contra ${clubBy(r.foe).short}. ${plight(r)}</small></span>${isDone(r)?'<i class="ok" role="img" aria-label="Rescatado"></i>':''}</button>`).join('')}</div>
+      ${btn('rescue','Jugar el '+(RESCUES.indexOf(next)+1),'main',next.name,next.id)}${btn('title','Volver','low back')}`;
+  },
   HELP(){
     const row=(pic,t)=>`<li><span class="pic">${pic}</span><p>${t}</p></li>`, T=touchUI, [A,B,C]=['A','B','C'].map(cap), but=(c,t,k)=>T?`<i class="${c}">${t}</i>`:`<kbd>${k}</kbd>`;
-    return `<h2>Cómo jugar</h2><ul class="how">${row(T?`<i class="w">${wheelSVG}</i>`:['left','up','down','right'].map(k=>`<kbd>${cap(k)}</kbd>`).join(''),`<b>${T?'Pulgar izquierdo':arrows()?'Flechas':'Para correr'}:</b> corrés y apuntás los pases y los tiros.`)}
+    return `<h2>Cómo jugar</h2><ul class="how">${row(T?`<i class="w">${wheelSVG}</i>`:['left','up','down','right'].map(k=>`<kbd>${cap(k)}</kbd>`).join(''),`<b>${T?'Pulgar izquierdo':arrows()?'Flechas':'Para correr'}:</b> corrés y apuntás los pases y los tiros. El del cartel amarillo sos vos.`)}
       ${row(but('a','Tirar',A),`<b>${T?'Botón amarillo':A}:</b> cerca del marco, tira; si lo sostenés, más fuerte. Lejos, manda un pase largo. Sin la bola, se barre.`)}
       ${row(but('b','Pasar',B),`<b>${T?'Botón celeste':B}:</b> pasa al que marca la flecha; si lo sostenés, se la manda al espacio. Sin la bola, se la quita al rival.`)}
       ${row(but('c','Quiebre',C),`<b>${T?'Botón blanco':C}:</b> con la bola, te quitás al rival: apretalo cuando se pone rojo, antes de que se cierre el aro. Sin la bola, pasás a manejar al del aro celeste.`)}
@@ -81,7 +88,7 @@ const VIEWS={
       ${row(but('a','Globo',A),`<b>Comba:</b> después de patear, ${T?'mové la rueda':'apretá'} hacia un lado y la bola se dobla. <b>Globo:</b> solo contra el portero, tirá ${T?'con la rueda ':''}hacia atrás.`)}
       ${row(but('a','Volea',A),`<b>En el aire:</b> en un centro, ${T?'el botón amarillo':'el botón '+A} dice cómo va a rematar. ${T?'Rueda':arrows()?'Flecha':'Corriendo'} hacia el marco, palomita; hacia atrás, chilena.`)}
       ${row('<i class="n">9</i><i class="n o">7</i>','<b>Número en el borde:</b> un compañero que no se ve. Celeste, está libre; oscuro, marcado.')}
-      ${row('<i class="v">VOS</i>'+STAR,'<b>VOS</b> es tu jugador. <b>La estrella</b> es el mejor de cada equipo: corre más y tira mejor.')}
+      ${row(Object.keys(MARKS).map(badge).join(''),'<b>Los que tienen marca:</b> la estrella corre más y tira mejor; el rayo es el más veloz; la curva le pega con más comba; el escudo se barre más lejos; el guante es un portero que vuela.')}
       ${row(but('a','Patear',A),`<b>Penales:</b> entre más sostenés ${T?'el botón':A}, más fuerte. Al atajar, ${T?'la rueda mueve':sides()+' mueven'} al portero: apretá cuando patee.`)}</ul>${T?'':'<p class="fine">Las teclas se cambian en Opciones y en la pausa.</p>'}${btn('helped',afterHelp==='kickoff'?'¡A jugar!':'Entendido','main back')}`;
   },
   OPTS(){
@@ -99,7 +106,7 @@ const VIEWS={
       <div class="keys">${one('A','Tirar','a','sin la bola, barrerse')}${one('B','Pasar','b','sin la bola, quitarla')}${one('C','Amagar','c','sin la bola, cambiar de jugador')}${one('left','Izquierda')}${one('up','Arriba')}${one('down','Abajo')}${one('right','Derecha')}</div>
       ${btn('usual','Volver a las originales','low')}${btn('chosen','Listo','main back')}`;
   },
-  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${touchUI?'':btn('keys','Teclas','low')}${btn('quit','Salir del partido','low',mode==='amistoso'?'':'Este partido no se guarda')}</div>`; },
+  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${mode==='rescate'?btn('kickoff','Empezar de nuevo','low'):''}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${touchUI?'':btn('keys','Teclas','low')}${btn('quit','Salir del partido','low',mode==='copa'||mode==='liga'?'Este partido no se guarda':'')}</div>`; },
   OVER(){
     const r=result, p=r.pens?`<p class="lead">Penales: ${r.pens[0]} a ${r.pens[1]}</p>`:r.extra?'<p class="lead">En tiempo extra</p>':'';
     return `<div class="card${r.champ?' champ':''}">${r.champ?`<div class="cup">${wheelSVG}${crest(userTeam,96)}</div>`:''}<h2>${r.head}</h2>
@@ -124,10 +131,10 @@ function hostTeam(){                       // whose ground: in the league the fi
 }
 function startMatch(){
   const foe=mode==='copa'?cupOpponent():mode==='liga'?ligaRival():oppTeam;
-  newMatch(userTeam, foe, mode==='amistoso'?tie:mode==='copa'||liga.stage!=='regular', diff, false, mode==='copa'?cupStep():mode==='liga'&&liga.stage!=='regular'?0.3:0, hostTeam());
+  if(mode==='rescate') startRescue(); else newMatch(userTeam, foe, mode==='amistoso'?tie:mode==='copa'||liga.stage!=='regular', diff, false, mode==='copa'?cupStep():mode==='liga'&&liga.stage!=='regular'?0.3:0, hostTeam());
   prevPass=prevShoot=true;                // the tap that opened the match is not a kick
   $('hT').innerHTML=chip(M.home); $('aT').innerHTML=chip(M.away);
-  go('MATCH'); if(M.phase==='sede') show(M.host.ground, M.ground.ciudad, 3, 'sede'); else show('Atacás hacia la '+attackWord(), '', 2.4);
+  go('MATCH'); if(M.phase==='sede') show(M.host.ground, M.ground.ciudad, 3, 'sede'); else if(M.rescue){ if(M.phase!=='penal') show(stands(rescue.score), wants(rescue), 2.6); } else show('Atacás hacia la '+attackWord(), '', 2.4);
 }
 const chip=s=>`<i style="background:linear-gradient(90deg,${s.kit.shirt} 62%,${s.kit.alt} 62%)"></i><b>${s.team.code}</b>`;
 const attackWord=()=> M.home.dir<0?'derecha':'izquierda';
@@ -143,13 +150,18 @@ function matchEnded(){
     ligaAfterMatch(); champ=liga.stage==='done'&&liga.champion===userTeam;
     sub=champ?`${userTeam.short} gana el torneo.`:liga.stage==='final'?'¡Estás en la final!':liga.stage==='semi'?'¡Clasificaste a la semifinal!':liga.stage==='out'?'Se acabó el torneo para vos.':liga.stage==='done'?`El campeón es ${liga.champion.short}.`:'Mirá cómo quedó la tabla.';
     buttons=btn('table','Ver la tabla','main')+home;
+  } else if(mode==='rescate'){
+    const done=saves(rescue,M.score); if(done&&!isDone(rescue)) rescued.push(rescue.id); const left=RESCUES.length-rescued.length, next=nextRescue(RESCUES.indexOf(rescue));
+    head=done?'¡Lo rescataste!':'No alcanzó'; sub=done?(left?`Llevás ${rescued.length} de ${RESCUES.length}.`:'¡Los rescataste todos!'):saves(rescue,rescue.score)?'Había que aguantar.':rescue.need?'Había que ganar.':'Con el empate bastaba.';
+    buttons=(done&&left?btn('rescue','El que sigue','main',next.name,next.id):btn('kickoff','Otra vez','main'))+btn('rescues','Ver todos','low')+home;
   } else { sub=`${M.home.team.short} contra ${M.away.team.short}`; buttons=btn('kickoff','Revancha','main')+btn('play','Cambiar equipos','low','','amistoso')+home; }
   if(champ) head='¡Campeón!';
-  const at=LADDER.findIndex(l=>l[0]===diff), step=(LADDER[won&&(a-b>=3||champ)?at+1:!won&&b-a>=2?at-1:-1]||[])[0];              // one-sided? offer the next level up or down
+  const at=LADDER.findIndex(l=>l[0]===diff), step=mode==='rescate'?undefined:(LADDER[won&&(a-b>=3||champ)?at+1:!won&&b-a>=2?at-1:-1]||[])[0];              // one-sided? offer the next level up or down
   result={head,sub,buttons:buttons.replace('</button>','</button>'+btn('share','Compartir el partido','low')),champ,score:[a,b],pens:pk,extra:M.half>2,step,goals:M.goals}; save(); go('OVER');
 }
 const LINK='https://adolfoingenieriaespacial.github.io/mejenga/';          // what is shared always leads to the public copy
-const story=()=>`${JUEGO}\n${M.home.team.short} ${result.score.join(' – ')} ${M.away.team.short}${result.pens?` (${result.pens.join(' – ')} en penales)`:''}\n${result.goals.map(g=>g.at+' '+tale(g,true)+'\n').join('')}${LINK}`;
+const before=()=>{ const [a,b]=rescue.score; return `Partido por rescatar ${RESCUES.indexOf(rescue)+1} de ${RESCUES.length}: ${a<b?`perdía ${b} a ${a}`:a>b?`ganaba ${a} a ${b}`:`iba ${a} a ${b}`} en el minuto ${rescue.from} y quedó\n`; };
+const story=()=>`${JUEGO}\n${M.rescue?before():''}${M.home.team.short} ${result.score.join(' – ')} ${M.away.team.short}${result.pens?` (${result.pens.join(' – ')} en penales)`:''}\n${result.goals.map(g=>g.at+' '+tale(g,true)+'\n').join('')}${LINK}`;
 const DO={
   title(){ startDemo(); go('TITLE'); },
   play(m){ mode=m; picking=0;
@@ -158,6 +170,7 @@ const DO={
     if(picking){ oppTeam=t; go('VS'); return; }
     userTeam=t;
     if(mode==='copa'){ newCup(); save(); go('CUP'); } else if(mode==='liga'){ newLiga(); save(); go('LIGA'); } else { picking=1; go('PICK'); } },
+  rescues(){ go('RESCUES'); }, rescue(id){ rescue=RESCUES.find(r=>r.id===id); mode='rescate'; userTeam=clubBy(rescue.you); oppTeam=clubBy(rescue.foe); DO.kickoff(); },
   back(){ if(scene==='VS'){ picking=1; go('PICK'); } else if(picking){ picking=0; go('PICK'); } else DO.title(); },
   again(){ if(mode==='copa') tour=null; else liga=null; save(); picking=0; go('PICK'); },
   cup(){ go('CUP'); }, table(){ go('LIGA'); },
@@ -201,10 +214,10 @@ function show(t,sub,dur,cls){
 }
 function hideMsg(){ msgT=0; toast.hidden=true; }
 const put=(el,v)=>{ if(el.dataset.v!==v){ el.dataset.v=v; el.textContent=v; } };
-function minute(){ const [from,n]=MINUTES[M.half-1]; return from+Math.min(n,Math.floor(M.clock/periodLen()*n))+"'"; }
+function minute(){ const [from,n]=M.rescue?[M.rescue.from,90-M.rescue.from]:MINUTES[M.half-1]; return from+Math.min(n,Math.floor(M.clock/periodLen()*n))+"'"; }
 function refresh(){                       // scoreboard and button names, touched only when they change
   const one=!!(pens&&pens.one), pk=M.phase==='pens', s=pk&&!one?pens.a.filter(Boolean).length+' – '+pens.b.filter(Boolean).length:M.score[0]+' – '+M.score[1];
-  put($('hS'),s); put($('hC'),pk&&!one?'Penales':minute()); if(app.classList.contains('pens')!==pk){ app.classList.toggle('pens',pk); fit(); } $('tally').hidden=one;
+  put($('hS'),s); put($('hC'),pk&&!one?'Penales':M.rescue?secondsLeft():minute()); $('hC').classList.toggle('last',!!M.rescue&&periodLen()-M.clock<10); if(app.classList.contains('pens')!==pk){ app.classList.toggle('pens',pk); fit(); } $('tally').hidden=one;
   if(pk){
     const mine=penUserKicks(), k=pens.phase==='anim'?pens.anim-PEN.run:-9, end=pens.shot&&k>=pens.shot.T?pens.end:''; put(bA.lastChild,mine?'Patear':'Atajar'); bA.classList.remove('hot','now'); bA.classList.toggle('on',touch.A);
     put($('ask'),pens.done?'¡Gana '+(pens.winner?M.away:M.home).team.short+'!':end?{gol:'¡Gol!',ataja:'¡Atajada!',palo:'¡Al palo!','travesaño':'¡Al travesaño!',fuera:'¡Afuera!',arriba:'¡Por arriba!'}[end]:pens.phase==='ready'?(mine?'Te toca patear':'Te toca atajar'):k<0.1?(mine?'Apuntá y sostené: entre más, más fuerte':touchUI?'Movelo con la rueda y apretá cuando patee':`Movelo con ${arrows()?'las flechas':binds.left[1]+' y '+binds.right[1]} y apretá ${binds.A[1]} cuando patee`):'');
@@ -305,7 +318,7 @@ addEventListener('keydown',e=>{
     if(!k){ if(!e.repeat&&(M.phase==='sede'||M.phase==='goal')) latch.A=true; return; }          // where any button goes on, any key does
     e.preventDefault(); if(touchUI){ touchUI=false; fit(); }
     if(!e.repeat&&k in latch) latch[k]=true;
-    keys[c]=true; if(pens) pens.finger=null; return;
+    if(!e.repeat||!(k in latch)) keys[c]=true; if(pens) pens.finger=null; return;          // a button still held from the screen before does not count as pressed
   }
   const all=[...menu.querySelectorAll('button:not([disabled])')], cur=all.indexOf(document.activeElement), main=menu.querySelector('.main')||all[0];
   const way=Object.keys(WAYS).find(w=>USUAL[w][0]===c);
@@ -337,7 +350,7 @@ function newest(){
 const KEY=bare(JUEGO).toLowerCase().replace(/ /g,'-'), FIRST='super-compas-26';          // FIRST: where it was kept until version 10
 const MOVED={LDA:'ALA',SAP:'TIB',PZ:'SIS',SPO:'GRE',SC:'QUE',INT:'PIT'};                 // and what some clubs were called in there
 const TOLD=12;                                           // the last version in which the buttons learnt something new: whoever saw «Cómo jugar» before it sees it once more
-const pack=()=>JSON.stringify({v:5,halfLen,diff,tie,muted,seen:seen&&TOLD,binds,tour,liga,mine},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
+const pack=()=>JSON.stringify({v:5,halfLen,diff,tie,muted,seen:seen&&TOLD,binds,tour,liga,mine,rescued},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
 function save(){ try{ localStorage.setItem(KEY,pack()); }catch(e){} }
 function load(text){
   try{
@@ -349,6 +362,7 @@ function load(text){
     if(PERIODS.includes(s.halfLen)) halfLen=s.halfLen; if(DIFFS[s.diff]) diff=s.diff; if(s.tie===0) tie=0; muted=!!s.muted; seen=s.seen>=TOLD;
     const ks=s.binds&&Object.keys(USUAL).map(k=>s.binds[k]); if(ks&&ks.every(v=>Array.isArray(v)&&usable(v[0])&&typeof v[1]==='string'&&v[1].length<9)&&new Set(ks.map(v=>v[0])).size===ks.length) Object.keys(USUAL).forEach((k,i)=>{ binds[k]=ks[i]; });
     for(const t of TEAMS) for(const k in CALLED){ const v=plain(k,((s.mine||{})[t.id]||{})[k]); if(v) (mine[t.id]=mine[t.id]||{})[k]=v; } call();
+    if(Array.isArray(s.rescued)) rescued=RESCUES.map(r=>r.id).filter(id=>s.rescued.includes(id));
     const c=s.tour, l=s.liga;
     if(c&&c.user.kit&&c.group.length===4&&c.semiOpp.kit&&c.finalOpp.kit&&['grupo','semi','final'].includes(c.stage)&&c.idx>=0&&c.idx<=4) tour=c;
     if(l&&l.user.kit&&l.rounds.length===9&&l.round>=0&&l.round<=9&&['regular','semi','final','out','done'].includes(l.stage)&&TEAMS.every(t=>l.table[t.id].t===t)) liga=l;
