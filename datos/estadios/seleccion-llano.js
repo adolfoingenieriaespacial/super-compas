@@ -1,4 +1,4 @@
-/* Tierra plana y verde, para las selecciones con land: 'llano' en src/nations.js. */
+/* Tierra plana y verde, para las selecciones con tierra: 'llano'. */
 estadio({
   club: '*llano',
   cesped: 'natural',

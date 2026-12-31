@@ -1,4 +1,4 @@
-/* Una ciudad alta entre montañas secas con nieve arriba, para las selecciones con land: 'altiplano' en src/nations.js. */
+/* Una ciudad alta entre montañas secas con nieve arriba, para las selecciones con tierra: 'altiplano'. */
 estadio({
   club: '*altiplano',
   cesped: 'natural',

@@ -1,4 +1,4 @@
-/* Una ciudad frente al mar, para las selecciones con land: 'costa' en src/nations.js. */
+/* Una ciudad frente al mar, para las selecciones con tierra: 'costa'. */
 estadio({
   club: '*costa',
   cesped: 'natural',

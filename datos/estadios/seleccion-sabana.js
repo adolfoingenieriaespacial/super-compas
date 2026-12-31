@@ -1,4 +1,4 @@
-/* Llanura seca con pocos árboles, para las selecciones con land: 'sabana' en src/nations.js. */
+/* Llanura seca con pocos árboles, para las selecciones con tierra: 'sabana'. */
 estadio({
   club: '*sabana',
   cesped: 'natural',

@@ -1,4 +1,4 @@
-/* Agua fría y montañas nevadas, para las selecciones con land: 'fiordo' en src/nations.js. */
+/* Agua fría y montañas nevadas, para las selecciones con tierra: 'fiordo'. */
 estadio({
   club: '*fiordo',
   cesped: 'natural',

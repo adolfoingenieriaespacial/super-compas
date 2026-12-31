@@ -1,4 +1,4 @@
-/* Un pueblo al pie de la cordillera nevada, para las selecciones con land: 'nieve' en src/nations.js. */
+/* Un pueblo al pie de la cordillera nevada, para las selecciones con tierra: 'nieve'. */
 estadio({
   club: '*nieve',
   cesped: 'natural',

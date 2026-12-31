@@ -1,4 +1,4 @@
-/* Una ciudad grande en terreno plano, para las selecciones con land: 'ciudad' en src/nations.js. */
+/* Una ciudad grande en terreno plano, para las selecciones con tierra: 'ciudad'. */
 estadio({
   club: '*ciudad',
   cesped: 'natural',

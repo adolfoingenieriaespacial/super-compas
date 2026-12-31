@@ -1,7 +1,7 @@
 /* Plantilla: copie este archivo con otro nombre, por ejemplo liberia.js, y cambie los datos.
    Los archivos que empiezan con _ no entran al juego. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
-  club: 'PUN',                                    // el código del club en src/teams.js
+  club: 'PUN',                                    // el id del club en datos/ligas/
   ciudad: 'Ciudad',                               // sale en la toma inicial, debajo del nombre del estadio
   cesped: 'natural',                              // natural o sintetico
   lleno: 0.85,                                    // qué tan lleno está, de 0.1 a 1

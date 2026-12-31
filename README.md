@@ -10,13 +10,13 @@ Cada equipo juega a su manera: uno sale a apretar arriba, otro espera y contrago
 
 En el Mundial, primero hay que clasificar: ocho selecciones por zona, todas contra todas, y las cuatro primeras van. Después son 24 en seis grupos, pasan las dos primeras y los cuatro mejores terceros, y de ahí en adelante quien pierde se va. Hasta la copa hay catorce partidos, o siete si se empieza en el Mundial.
 
-Juego de aficionados, sin relación con los clubes, las selecciones, los jugadores, la UNAFUT ni sus patrocinadores. Los jugadores, los uniformes y los escudos están dibujados para el juego: no son los oficiales ni retratan a nadie. Los nombres sí son reales: el once de cada club en la recta final del Apertura 2026, según las crónicas de los partidos, y el de cada selección en 2026, según las alineaciones del Mundial y las convocatorias de fin de año. De dónde salió cada uno está en `nombres.js`. La cualidad de cada uno va por su puesto, no por la persona, y la manera de jugar de cada club es una idea para el juego, no un retrato del de verdad. Los nombres de los clubes, los estadios y los jugadores se pueden cambiar en Opciones, y solo cambian en el aparato de cada quien.
+Juego de aficionados, sin relación con los clubes, las selecciones, los jugadores, la UNAFUT ni sus patrocinadores. Los jugadores, los uniformes y los escudos están dibujados para el juego: no son los oficiales ni retratan a nadie. Los nombres sí son reales: el once de cada club en la recta final del Apertura 2026, según las crónicas de los partidos, y el de cada selección en 2026, según las alineaciones del Mundial y las convocatorias de fin de año. De dónde salió cada uno está en `nombres/`. La cualidad de cada uno va por su puesto, no por la persona, y la manera de jugar de cada club es una idea para el juego, no un retrato del de verdad. Los nombres de los clubes, los estadios y los jugadores se pueden cambiar en Opciones, y solo cambian en el aparato de cada quien.
 
 ## Las dos copias
 
 Esta es la interna: lleva los nombres reales y es para uso personal. La que se comparte en público se llama [Mejenga](https://github.com/adolfoingenieriaespacial/mejenga), y es el mismo juego con los nombres inventados.
 
-El código se cambia primero en Mejenga. Después se copian aquí `src/`, `estadios/`, `figuras/` y `pruebas/`, y se arma con `python3 src/build.py`. Lo propio de esta copia es `nombres.js`, los cuatro `icono-*.png` (amarillos), `manifest.webmanifest` y este archivo.
+El código se cambia primero en Mejenga. Después se copian aquí `src/`, `datos/`, `figuras/` y `pruebas/`, y se arma con `python3 src/build.py`. Lo propio de esta copia es la carpeta `nombres/`, los cuatro `icono-*.png` (amarillos), `manifest.webmanifest` y este archivo.
 
 Con las dos carpetas una al lado de la otra, `node pruebas/nombres.js ../super-compas`, desde la de Mejenga, revisa que el código sea el mismo y que ningún nombre real haya quedado en la pública.
 
@@ -45,13 +45,11 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 
 ## Para quien quiera tocar el código
 
-`index.html` es el juego completo y lo que se publica. No se edita a mano: lo arma `python3 src/build.py` con `nombres.js` y los archivos de `src/` y de `estadios/`. Lo que se sube a la rama `main` queda en línea en cerca de un minuto.
+`index.html` es el juego completo y lo que se publica. No se edita a mano: lo arma `python3 src/build.py` con los archivos de `datos/`, de `nombres/` y de `src/`. Lo que se sube a la rama `main` queda en línea en cerca de un minuto.
 
-- `nombres.js`: cómo se llaman el juego, los equipos, los estadios y los jugadores, también los de las selecciones. Están todos aquí y en ningún otro lado: con otro `nombres.js`, el mismo juego lleva otros nombres. Los de los países están en `src/nations.js`.
-- `estadios/`: un archivo por estadio, solo con datos. Agregar uno es agregar un archivo, sin tocar nada más: ver [estadios/LEEME.md](estadios/LEEME.md).
-- `src/`: el juego por partes. El número de versión es la línea `const VERSION` de `core.js`. Los partidos por rescatar están en `rescues.js`, solo con datos: agregar uno es agregar una línea.
-- `src/teams.js`: los uniformes y cómo juega cada equipo. `form` es su formación; `plays`, lo que hace más o menos que los demás, y `how`, la línea que lo avisa. Las formaciones están en `FORMS`, en `core.js`.
-- `src/nations.js`: las 48 selecciones. Una línea para cada una: sus colores, lo que puede, sus dos cualidades, su formación, su manera de jugar, su tierra y su bandera, que se dibuja con ese texto. Cambiar una es cambiar su línea.
+- `datos/`: con qué se juega: las ligas y sus clubes, las selecciones, los estadios, las formaciones, las maneras de jugar, los partidos por rescatar y las vallas. Agregar o cambiar cualquiera de esas cosas es tocar solo estos archivos: ver [datos/LEEME.md](datos/LEEME.md). `node datos/_revisa.js` dice si algo quedó mal, en qué archivo y de qué equipo.
+- `nombres/`: cómo se llaman en esta copia el juego, los clubes, los estadios y los jugadores, también los de las selecciones. Están todos ahí y en ningún otro lado: con otra carpeta `nombres/`, el mismo juego lleva otros nombres.
+- `src/`: cómo se juega y cómo se ve. No nombra ningún equipo, jugador ni ciudad: `sheets.js` recibe las fichas de esas dos carpetas y `teams.js` las convierte en los equipos que usa todo lo demás. El número de versión es la línea `const VERSION` de `core.js`.
 - `src/world.js`: la clasificatoria, el sorteo y el Mundial.
 - `manifest.webmanifest` y los cuatro `icono-*.png`: lo que pide un teléfono para instalar el juego, con su nombre y su ícono. Instalado o no, al abrirlo y al volver a él pregunta cuál versión está en línea y arranca con esa (`newest`, en `ui.js`); si hay un partido a medias, espera.
 - `figuras/`: el futbolista en tres dimensiones del que salen los 782 cuadros, contando los del público, con la posición del pie de apoyo en cada paso y la de la bola en cada dibujo del portero que la toca. Un cuadro tiene cuatro celdas por unidad de la vista, una por cada punto de la pantalla del juego. Dentro de esa carpeta, `gcc -O3 -march=native -ffast-math -fopenmp figura.c -o figura -lm` lo compila y `python3 pack.py` escribe `src/sprites.js` en una media hora con dos núcleos; con `CACHE=archivo` guarda lo que lleva y sigue donde iba.
@@ -80,7 +78,8 @@ El número se ve en la portada del juego. Cada versión queda guardada completa;
 | `node pruebas/instalar.js` | Que se pueda instalar en un teléfono y que siempre abra la versión que está en línea |
 | `node pruebas/piernas.js` | Que el pie de apoyo se quede donde pisó |
 | `node pruebas/kits.js` | Que en todos los cruces, de clubes y de selecciones, y en las dos canchas, se distingan los dos equipos, sus porteros y sus números, también en el mapa |
-| `node pruebas/estadios.js` | Que las fichas estén bien llenas, que todo gire junto con la cancha y la gradería tenga profundidad y el tamaño de quien se sienta en ella, y que cada partido se juegue donde el local |
+| `node pruebas/datos.js` | Que los datos estén completos y que `src/` no nombre a nadie; que un error se diga claro, en qué archivo y de qué equipo; y que un club, una liga, una selección, un estadio, una formación, una manera de jugar y un partido por rescatar nuevos se jueguen sin tocar el motor |
+| `node pruebas/estadios.js` | Que cada equipo tenga su estadio, que todo gire junto con la cancha y la gradería tenga profundidad y el tamaño de quien se sienta en ella, y que cada partido se juegue donde el local |
 
 El jugador de la portada y de los íconos es el mismo modelo de los del partido, con uniforme neutro. Lo dibuja `python3 figuras/logo.py`, que escribe `src/jugador.png` y los cuatro `icono-*.png` en azul; los amarillos de esta copia salen con `python3 figuras/logo.py '#ffc72c' '#f6b912'`.
 

@@ -1,16 +1,15 @@
 /* ---------- 15b. STADIUMS ----------
-   Draws any ground from its sheet. The sheets are in estadios/, one file for each club, and nothing in here
+   Draws any ground from its sheet. The sheets are in datos/estadios/, one file for each club, and nothing in here
    knows about any of them. The camera never leaves its place, so the stands, the houses and the mountains are
    painted once, as they are seen from it, and then they turn with the pitch. They are painted by angles: a column
    for each direction, and down it how far below the horizon things are seen. A cell is a quarter of a unit, like
    those of the players. Everything is measured in metres next to the players, smaller the further back it is, as on
    television: in play you see the first rows, and the whole ground only in the opening shot.
    Rows of the painting of the far side: 44.6 is the grass at the hoardings, and less is higher up. */
-const STADIUMS={};
-function estadio(sheet){ STADIUMS[sheet.club]=sheet; }
+const STADIUMS=SHEETS.estadios;
 const groundOf=t=>STADIUMS[t.id]||(t.land?STADIUMS[t.id]=homeland(t):STADIUMS['*']);         // a club without a sheet of its own plays on the plain ground
 function homeland(t){                                    // and a national team, on the one of its land, with the houses and the mountains in an order of its own
-  const G=STADIUMS['*'+t.land], n=NATIONS.indexOf(t)+1; return {...G, club:t.id, paisaje:{...G.paisaje, semilla:n, cerros:G.paisaje.cerros.map((c,i)=>({...c, semilla:n*10+i, ...(c.cumbres&&{cumbres:c.cumbres.map(([x,...l])=>[(x+n*23)%100,...l])})}))}};
+  const G=STADIUMS['*'+t.land], z=zoneOf(t), n=z*8+ZONES[z].teams.indexOf(t)+1; return {...G, club:t.id, paisaje:{...G.paisaje, semilla:n, cerros:G.paisaje.cerros.map((c,i)=>({...c, semilla:n*10+i, ...(c.cumbres&&{cumbres:c.cumbres.map(([x,...l])=>[(x+n*23)%100,...l])})}))}};
 }
 const S=4;                                               // cells in a unit of the view
 const GLOW=47;                                           // the bottom of the painting
