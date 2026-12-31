@@ -237,8 +237,8 @@ function poseOf(p){                                       // the frame a player 
   if(gk){ const k=keeperPose(p,a,won); if(k) return k; }
   if(a) return [F[a.k]+BEATS[a.k].filter(t=>a.t>=t).length, a.left?1:0, a.up];
   const duel=duelPose(p); if(duel) return duel;
-  if(p.down>0) return [F.fall+(p.down<0.6?1:0), p.face.y>0?1:0, 0];
-  if(p.slide>0){ const [d,m]=facing(p,p.face.x,p.face.y,0.62); return [F.slide+d,m,0]; }
+  if(p.low) return lowPose(p);
+  if(p.down>0){ if(p.down>GETUP) return [F.fall+(p.down<0.6?1:0), p.face.y>0?1:0, 0]; const [d,m]=viewOf(wayOf(...asSeen(p,p.face.x,p.face.y))); return [F.slide+d*7+6-Math.min(2,Math.floor(3*p.down/GETUP)),m,0]; }          // brought down, he gets up as the one who slid does
   if(!still){ const [d,m]=viewOf(p.way); return p.kickT>0?[F.kick+d*4+p.f,m,0]:[[0,F.walk,F.jog,F.run][p.gait]+d*STEPS+p.f,m,0]; }
   if(won&&M.pt<PARTY-0.4){                                   // half of them leap with a fist in the air, the rest raise both arms
     if(p.num%2){ const t=(clock*1.25+p.num*0.31)%1; return t<0.2?[F.cheer,0,0]:t<0.8?[F.cheer+1,p.num>5?1:0,34*((t-0.2)/0.6)*((0.8-t)/0.6)]:[F.cheer+2,0,0]; }
@@ -246,13 +246,19 @@ function poseOf(p){                                       // the frame a player 
   const [d,m]=ball.owner===p?facing(p,p.face.x,p.face.y,0.62):facing(p,ball.x-p.x,ball.y-p.y,1.15);      // a man standing still only turns for a good reason
   return [F.stand+d,d===2||d===4?p.num%2:m,0];           // not everybody rests on the same leg
 }
+/* On the grass: he throws himself, is down, slides with one leg stretched and digs his heel in; then onto his hand and his knee, onto that foot, and up */
+const GETUP=0.27;                                         // and the last seconds of whoever has been brought down
+function lowPose(p){
+  const l=p.low, [d,m]=viewOf(wayOf(...asSeen(p,l.x,l.y))), k=l.rise?4+risen(p):l.t<SITS[0]?0:l.t<SITS[1]?1:p.slide<SLIDE.heel?3:2;
+  return [F.slide+d*7+k,m,0];
+}
 /* One against one: a feint, or whoever goes for the ball. The leg comes out only when he is nearly there; until then he runs */
 const STEPS_OF={cut:[0.1,0.23], lift:[0.07,0.16,0.33]};             // when each drawing of a feint gives way to the next
 function duelPose(p){
   const f=p.feint, l=p.lunge, turn=(x,y)=>viewOf(wayOf(...asSeen(p,x,y))); if(M.phase!=='play') return null;
   if(f){ const [d,m]=turn(f.fx,f.fy), k=STEPS_OF[f.k].filter(t=>f.t>=t).length; if(f.k==='lift'){ const u=f.t/FEINTS.lift.time; return [F.lift+d*4+k, m, Math.max(0,44*u*(1-u))]; }
     const [r,n]=asSeen(p,f.fx,f.fy), [r2,n2]=asSeen(p,-f.fy*f.s,f.fx*f.s), left=r2*n-n2*r>0; return [F.cut+d*6+(left!==!!m?0:3)+k, m, 0]; }             // in a drawing seen from the other side his left is his right
-  if(l&&l.k==='slide'){ const [d,m]=facing(p,l.x,l.y,0.62); return [F.slide+d,m,0]; }
+  if(p.low||l&&l.k==='slide') return null;
   if(l){ if(l.t<-0.17) return null; const [d,m]=turn(l.x,l.y); return [F.stab+d*2,m,0]; }
   if(p.charge>0&&dist(p,ball)<40){ const [d,m]=turn(p.face.x,p.face.y); return [F.stab+d*2,m,0]; }                        // yours too
   if(p.lost>0.35&&!(p.down>0)){ const [d,m]=turn(p.face.x,p.face.y); return [F.stab+d*2+1,m,0]; }
@@ -340,7 +346,7 @@ function drawRain(){
 function drawMatchScene(){
   ctx.imageSmoothingEnabled=true; drawPitch();             // nobody is exactly as big as his drawing
   const ents=[], o=ball.owner, held=o&&o.role==='GK', [bx,by,bk]=see(ball);
-  for(const p of players){ const [x,y,k]=see(p); if(k>0&&x>-40&&x<W+40&&y>TOP-6&&y<H+42*k){ const at=poseOf(p), on=!at[2]&&at[0]<F.stand, t=bearing(p), c=Math.cos(t), n=Math.sin(t); ents.push({p, d:k, x, y, k, at, ex:on?p.ex*k:0, ey:on?p.ey*flat(k):0, sun:[-0.5*c+0.73*n,(0.5*n+0.73*c)*flat(k)/k]}); } }          // the sun is as far away as the mountains: every shadow falls the same way on the pitch
+  for(const p of players){ const [x,y,k]=see(p); if(k>0&&x>-40&&x<W+40&&y>TOP-6&&y<H+42*k){ const at=poseOf(p), on=!at[2]&&(at[0]<F.stand||!!p.low), t=bearing(p), c=Math.cos(t), n=Math.sin(t); ents.push({p, d:k, x, y, k, at, ex:on?p.ex*k:0, ey:on?p.ey*flat(k):0, sun:[-0.5*c+0.73*n,(0.5*n+0.73*c)*flat(k)/k]}); } }          // the sun is as far away as the mountains: every shadow falls the same way on the pitch
   for(const e of ents) cast(e.at[0],e.x,e.y,e.at[1],e.at[2]*e.k,e.k,e.ex,e.ey,e.sun);                          // everything lying on the grass first
   if(!held) shadow(bx,by,7*bk/(1+ball.z*0.012));
   if(!M.demo&&M.control&&M.phase!=='goal'&&M.phase!=='sede') ring(...see(M.control),'#ffc72c');
