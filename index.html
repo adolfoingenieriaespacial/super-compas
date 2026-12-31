@@ -91,7 +91,7 @@ kbd{display:inline-block;background:var(--noche);color:#fff;border-radius:6px;pa
 /* menus */
 #menu{position:absolute;z-index:8;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--azul);
   padding:calc(env(safe-area-inset-top,0px) + 16px) max(5vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(5vw,16px,env(safe-area-inset-left,0px))}
-#menu:not(.m-title)>*{flex:none;width:100%;max-width:560px;margin-left:auto;margin-right:auto}#menu.m-pick>.teams,#menu.m-rescues>.teams{max-width:980px}
+#menu:not(.m-title)>*{flex:none;width:100%;max-width:560px;margin-left:auto;margin-right:auto}#menu.m-pick>.teams,#menu.m-squads>.teams,#menu.m-rescues>.teams{max-width:980px}
 #menu::before{content:"";margin-top:auto}#menu::after{content:"";margin-bottom:auto}      /* centred when it fits, scrolls when it does not */
 #menu>.main{position:sticky;bottom:0;z-index:1}                                       /* the button that moves you on is always in view */
 h2{font-size:clamp(30px,8vmin,40px);line-height:1.05;text-align:center;margin-bottom:12px}
@@ -105,6 +105,7 @@ h2{font-size:clamp(30px,8vmin,40px);line-height:1.05;text-align:center;margin-bo
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .crest{display:inline-grid;align-items:center;flex:none;width:var(--s);height:calc(var(--s)*1.14);border-radius:14% 14% 50% 50%/10% 10% 46% 46%;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--noche);overflow:hidden;text-align:center}
 .crest b{display:block;background:var(--noche);color:#fff;font-size:calc(var(--s)*.38);line-height:1.2}
+.flag{height:calc(var(--s)*.667);background:#fff;border-radius:calc(var(--s)*.06);box-shadow:0 0 0 calc(1px + var(--s)*.028) #fff,0 0 0 calc(2px + var(--s)*.05) var(--noche)}
 
 #menu.m-title{background:none;padding:0;display:flex;flex-direction:column}
 #menu.m-title::before,#menu.m-title::after{display:none}
@@ -128,6 +129,10 @@ h2{font-size:clamp(30px,8vmin,40px);line-height:1.05;text-align:center;margin-bo
 .teams button:active{transform:translateY(3px);box-shadow:none}.teams button:disabled{opacity:.35}
 .teams b,.versus b,td,.lead{overflow-wrap:anywhere}.teams b{display:block;line-height:1}.teams span>b{font-size:clamp(16.5px,5.3vw,21px)}.teams .crest b{font-size:calc(var(--s)*.38);line-height:1.2}.teams small{font-size:14px;line-height:1.2;color:#3d4d80}
 
+.teams .can{display:block;width:66px;height:7px;border-radius:4px;margin-top:6px;background:linear-gradient(90deg,#c98a00 var(--v),#d5ddf2 var(--v))}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}.tabs.six{grid-template-columns:repeat(6,1fr);gap:7px 4px}.tabs.first button:first-child,.tabs.six button:last-child{grid-column:1/-1}
+.tabs button{min-height:46px;padding:3px 5px;border-radius:11px;background:var(--noche);font:700 18px/1 Compas,"Arial Narrow",system-ui,sans-serif;text-wrap:balance}.tabs button[aria-pressed=true]{background:var(--sol);color:var(--noche)}
+
 .names{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}#menu.m-names>.names,#menu.m-men>.names{max-width:980px}
 .names li{display:grid;grid-template-columns:46px 1fr 62px;align-items:center;gap:7px 11px;padding:10px 11px;border-radius:14px;background:#fff;color:var(--noche)}.names .crest{grid-row:span 2}
 .names input{width:100%;height:42px;padding:0 9px;border:2px solid #b9c6ea;border-radius:9px;background:#fff;color:inherit;font:700 21px/1 Compas,"Arial Narrow",system-ui,sans-serif;-webkit-user-select:text;user-select:text}
@@ -146,16 +151,19 @@ h2{font-size:clamp(30px,8vmin,40px);line-height:1.05;text-align:center;margin-bo
 .lines{display:grid;width:100%;grid-template-columns:1fr auto;align-items:end;gap:4px;margin-top:6px;font-size:19px;line-height:1.1;text-align:left}.lines .board{grid-column:1/3}.lines u{font:500 15px/1 system-ui,sans-serif;color:var(--sol);text-underline-offset:3px;margin-left:5px}
 .manner{margin-top:8px;font-size:16px;line-height:1.3;text-align:center;text-wrap:balance;color:var(--suave)}.manner b{color:#fff;font-size:18px}
 .forms{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.forms button{padding:7px 7px 5px;border-radius:12px;background:var(--noche);text-align:center;line-height:1}.forms b{display:block;font-size:20px;margin-top:5px}.forms button[aria-pressed=true]{background:var(--sol);color:var(--noche)}.m-form .lead{margin:9px 0}
-.m-vs .crest,.m-cup .crest{--s:62px!important}.m-liga .lead{margin-bottom:5px}.m-liga .lines{background:var(--noche);border-radius:12px;padding:13px 14px;align-items:center}.m-liga .manner{margin-bottom:9px}.m-liga td{padding-top:4px;padding-bottom:4px}
+.m-vs .crest,.m-cup .crest{--s:62px!important}:is(.m-liga,.m-world) .lead{margin-bottom:5px}:is(.m-liga,.m-world) .lines{background:var(--noche);border-radius:12px;padding:13px 14px;align-items:center}:is(.m-liga,.m-world) .manner{margin-bottom:9px}:is(.m-liga,.m-world) td{padding-top:4px;padding-bottom:4px}.m-world .tabs{margin-top:10px;margin-bottom:9px}
 .steps{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:0;margin-bottom:4px}
 .steps li{background:var(--noche);border-radius:10px;text-align:center;padding:7px 0 6px;line-height:1.1}.steps b{display:block;font-size:20px}.steps small{font-size:13px;color:var(--suave)}
 .steps .won{background:#1d7a46}.steps .won small{color:#fff}.steps .now{background:#fff;color:var(--noche)}.steps .now small{color:var(--noche)}
 
 table{width:100%;border-collapse:collapse;font-size:19px;line-height:1;margin-bottom:8px;font-variant-numeric:tabular-nums}
 th{font-size:15px;color:var(--suave);text-align:right;padding:4px 6px}td{padding:6px;text-align:right;height:30px;border-bottom:1px solid rgba(255,255,255,.14)}
-th:nth-child(2),td:nth-child(2){text-align:left;width:60%}td:first-child{color:var(--suave);width:1.8em}td span{display:inline-block;width:11px;height:15px;border-radius:2px;margin-right:9px;vertical-align:-2px;box-shadow:0 0 0 1.5px #fff}
+th:nth-child(2),td:nth-child(2){text-align:left;width:60%}td:first-child{color:var(--suave);width:1.8em}td span:not(.flag){display:inline-block;width:11px;height:15px;border-radius:2px;margin-right:9px;vertical-align:-2px;box-shadow:0 0 0 1.5px #fff}
 tr.me td{background:var(--sol);color:var(--noche)}tr.cut td{border-bottom:3px solid var(--sol)}
-td:last-child{font-size:22px}
+td:last-child{font-size:22px}td:nth-child(n+3){white-space:nowrap}td .flag{margin:0 10px 0 2px;vertical-align:-1px}
+h3{font:700 21px/1 Compas,"Arial Narrow",system-ui,sans-serif;text-align:center;margin:13px 0 7px}
+.ties{list-style:none;display:grid;gap:4px;font:700 18px/1 Compas,"Arial Narrow",system-ui,sans-serif}.ties li{display:grid;grid-template-columns:1fr 62px 1fr;align-items:center;gap:5px 0;min-height:34px;padding:5px 9px;border-radius:9px;background:var(--noche);text-align:center}.ties b{font-variant-numeric:tabular-nums;color:var(--suave)}
+.ties span{display:flex;align-items:center;gap:10px}.ties span:first-child{justify-content:flex-end;text-align:right}.ties span:nth-child(3){text-align:left}.ties .gone{opacity:.5}.ties small{grid-column:1/-1;font:500 13px/1.2 system-ui,sans-serif;color:var(--suave)}.ties .me{background:var(--sol);color:var(--noche)}.ties .me b,.ties .me small{color:inherit}
 
 .how{list-style:none;display:grid;gap:10px}
 .how li{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;font-size:16px;line-height:1.3}.how p b{font-size:19px}
@@ -174,12 +182,13 @@ fieldset button{min-height:52px;border-radius:12px;background:var(--noche);font-
 #menu:not(.m-title)>.card{max-width:430px}.card{background:var(--azul);border-radius:20px;padding:20px 18px;box-shadow:0 0 0 4px #fff}
 .score{display:flex;align-items:center;justify-content:center;gap:20px;margin:4px 0 12px}.score>b{font-size:58px;line-height:1;font-variant-numeric:tabular-nums}
 .goals{list-style:none;margin:0 0 6px;display:grid;gap:4px;font-size:16px;line-height:1.3;color:var(--suave)}.goals b{color:#fff;font-size:18px;margin-right:4px}.goals .me{color:#fff}.goals .me b{color:var(--sol)}
-.cup{position:relative;width:min(230px,38vh);margin:0 auto 12px;display:grid;place-items:center}.cup svg{animation:gira 14s linear infinite}.cup .crest{position:absolute}
+.cup{position:relative;width:min(230px,38vh);margin:0 auto 12px;display:grid;place-items:center}.cup>svg{animation:gira 14s linear infinite}.cup .crest{position:absolute}
 @media(max-height:430px){.how{grid-template-columns:1fr 1fr;gap:10px 18px}.how li{grid-template-columns:70px 1fr;font-size:15px;line-height:1.3}.pic i{width:56px;height:56px;font-size:18px}.pic .c{font-size:15px}.pic .n{width:27px;height:27px;font-size:16px}.versus p{gap:9px}.bars{margin:12px 0 10px}#menu:not(.m-title){padding-top:10px;padding-bottom:10px}#menu.m-help:not(.m-title)>.how,#menu.m-help:not(.m-title)>.main{max-width:none}.teams button{min-height:58px}.btn{min-height:46px;margin-top:9px}.btn.main{min-height:52px}.btn b{font-size:22px}.btn.main b{font-size:25px}.panel .fine{display:none}.card{padding:14px}.score>b{font-size:42px}.cup{display:none}h2{margin-bottom:8px}}
+@media(max-height:660px) and (orientation:portrait){.m-title .btn{min-height:50px;margin-top:9px;padding:4px 12px 6px}.m-title .btn b{font-size:22px}.m-title .btn small{font-size:14px;margin-top:1px}.m-title .btn.main b{font-size:27px}}
 @media(max-height:640px) and (orientation:portrait){.versus .crest{--s:52px!important}.versus p{gap:7px}.bars{margin:9px 0 8px}.steps li{padding:4px 0 3px}.m-cup .lead,.m-liga .lead{margin-bottom:4px}}
 @media(min-width:760px){#menu:not(.m-title)>.pre{max-width:1000px;display:grid;grid-template-columns:1fr 1fr;gap:0 34px;align-items:center}}
 @media(max-width:359px){.men li{gap:4px;font-size:13px}.men b{font-size:16px}.men .s{width:15px;height:15px}}
-@media(prefers-reduced-motion:reduce){.logo svg,.cup svg,#bA.now{animation:none}}
+@media(prefers-reduced-motion:reduce){.logo svg,.cup>svg,#bA.now{animation:none}}
 </style>
 </head>
 <body>
@@ -218,11 +227,11 @@ fieldset button{min-height:52px;border-radius:12px;background:var(--noche);font-
    equipo: hasta 16 letras. siglas: hasta 3, para el escudo y el marcador. estadio: hasta 30.
    letreros y muro: lo que dicen la franja de arriba y el muro de abajo de la gradería. Sin ellos, el nombre del estadio y el del equipo.
    jugadores: el once de cada club en la recta final del Apertura 2026, del 1 al 11, y debajo sus nombres completos. El número es su puesto en este juego (1 portero, 2 y 3 laterales, 4 y 5 centrales, 6, 8 y 10 mediocampo, 7 y 11 extremos, 9 delantero), no el de su camiseta.
-   Hasta 10 letras: el nombre va encima del que uno maneja, y uno largo sale más apretado. Dos con el mismo apellido en un club llevan algo distinto. */
+   Hasta 12 letras: el nombre va encima del que uno maneja, y uno largo sale más apretado. Dos con el mismo apellido en un club llevan algo distinto. */
 const JUEGO='Súper Compas ’26';
 const APP='Súper Compas';
 const OCULTA=true;                                                // para que no salga en los buscadores
-const AVISO='Juego de aficionados. No tiene relación oficial con los clubes, la liga ni los jugadores.';          // va en la portada, abajo
+const AVISO='Juego de aficionados. No tiene relación oficial con los clubes, las selecciones, las ligas ni los jugadores.';          // va en la portada, abajo
 const NOMBRES={
   HER:{ equipo:'Herediano', siglas:'HER', estadio:'Estadio Carlos Alvarado', letreros:['HEREDIANO','ESTADIO CARLOS ALVARADO'], muro:'EL TEAM',
     jugadores:['Carvajal','Quirós','Araya','Rubio','Brown','Juárez','Fuller','Cruz','Lesme','Aguilar','Bravo'] },
@@ -254,6 +263,118 @@ const NOMBRES={
   BEL:{ equipo:'Escorpiones', siglas:'BEL', estadio:'Polideportivo de Belén', letreros:['ESCORPIONES','POLIDEPORTIVO DE BELÉN'], muro:'BELÉN',
     jugadores:['Álvarez','Mena','Morales','Ordóñez','Morera','Muñoz','Hidalgo','Salazar','Pimpinati','Fonseca','Fernández'] }
     // Johnny Álvarez, Leandro Mena, Elián Morales, Carlos Ordóñez, Pablo Morera, Christian Muñoz, Abner Hidalgo, Emanuel Salazar, Danilo Pimpinati, Greivin Fonseca, Ian Fernández
+};
+/* Las selecciones: los once de cada una, del 1 al 11 por su puesto en este juego, y debajo sus nombres completos. Los países están en src/nations.js, porque se llaman igual en las dos copias.
+   Las 29 que fueron al Mundial 2026 llevan a los que más jugaron ahí, según sus alineaciones (GitHub: mominullptr/FIFA-World-Cup-2026-Dataset). Costa Rica, a los que empezaron contra Ecuador y Argentina en noviembre de 2026 (La Nación, El Mundo CR, Everardo Herrera).
+   Las otras 18, a los de su última convocatoria de 2026 (Wikipedia en inglés, la página de cada selección; Camerún, Nigeria y Zambia, la Copa África de fin de 2025). */
+const SELECCIONES={
+  // Norte, Centro y Oceanía
+  CRC:['Sequeira','Myrie','Salazar','Vargas','Calvo','Borges','Mora','Soto','Ugalde','Méndez','Alcócer'],  // Costa Rica
+    // Patrick Sequeira, Kenay Myrie, Aarón Salazar, Juan Pablo Vargas, Francisco Calvo, Celso Borges, Carlos Mora, Andrey Soto, Manfred Ugalde, Josimar Méndez, Josimar Alcócer
+  MEX:['Rangel','Sánchez','Gallardo','Montes','Vásquez','Lira','Alvarado','Romo','Jiménez','Mora','Quiñones'],  // México
+    // Raúl Rangel, Jorge Sánchez, Jesús Gallardo, César Montes, Johan Vásquez, Érik Lira, Roberto Alvarado, Luis Romo, Raúl Jiménez, Gilberto Mora, Julián Quiñones
+  USA:['Freese','Dest','Robinson','Ream','Freeman','Richards','Tillman','Adams','Balogun','McKennie','Pulisic'],  // Estados Unidos
+    // Matt Freese, Sergiño Dest, Antonee Robinson, Tim Ream, Alex Freeman, Chris Richards, Malik Tillman, Tyler Adams, Folarin Balogun, Weston McKennie, Christian Pulisic
+  CAN:['Crépeau','Johnston','Laryea','Cornelius','Bombito','Eustáquio','Buchanan','Saliba','David','Koné','Ahmed'],  // Canadá
+    // Maxime Crépeau, Alistair Johnston, Richie Laryea, Derek Cornelius, Moïse Bombito, Stephen Eustáquio, Tajon Buchanan, Nathan Saliba, Jonathan David, Ismaël Koné, Ali Ahmed
+  HON:['Menjívar','Sacaza','Rosales','Maldonado','Martínez','Flores','Rivas','Arriaga','Figueroa','Rodríguez','Palma'],  // Honduras
+    // Edrick Menjívar, Cristopher Sacaza, Joseph Rosales, Denil Maldonado, Julián Martínez, Deiby Flores, Rigoberto Rivas, Kervin Arriaga, Keyrol Figueroa, Edwin Rodríguez, Luis Palma
+  SLV:['González','Sibrián','Valladares','Cruz','Clavel','Martínez','Pérez','Cerritos','Gil','Osorio','Henríquez'],  // El Salvador
+    // Mario González, Julio Sibrián, Diego Valladares, Jorge Cruz, Adán Clavel, Christian Martínez, Joshua Pérez, Alexis Cerritos, Brayan Gil, Harold Osorio, Jairo Henríquez
+  AUS:['Beach','Italiano','Bos','Souttar','Circati','Burgess','Volpato',"O'Neill",'Touré','Metcalfe','Irankunda'],  // Australia
+    // Patrick Beach, Jacob Italiano, Jordan Bos, Harry Souttar, Alessandro Circati, Cameron Burgess, Cristian Volpato, Aiden O'Neill, Mohamed Touré, Connor Metcalfe, Nestory Irankunda
+  NZL:['Crocombe','Payne','Cacace','Boxall','Surman','Bell','McCowatt','Stamenic','Wood','Singh','Just'],  // Nueva Zelanda
+    // Max Crocombe, Tim Payne, Liberato Cacace, Michael Boxall, Finn Surman, Joe Bell, Callum McCowatt, Marko Stamenic, Chris Wood, Sarpreet Singh, Elijah Just
+
+  // Sudamérica
+  BRA:['Alisson','Danilo','Douglas','Gabriel','Marquinhos','Casemiro','Raphinha','Guimarães','Cunha','Paquetá','Vinícius'],  // Brasil
+    // Alisson Becker, Danilo, Douglas Santos, Gabriel Magalhães, Marquinhos, Casemiro, Raphinha, Bruno Guimarães, Matheus Cunha, Lucas Paquetá, Vinícius Júnior
+  ARG:['Martínez','Molina','Tagliafico','Lisandro','Romero','Fernández','De Paul','Mac Allister','Álvarez','Messi','Almada'],  // Argentina
+    // Emiliano Martínez, Nahuel Molina, Nicolás Tagliafico, Lisandro Martínez, Cristian Romero, Enzo Fernández, Rodrigo De Paul, Alexis Mac Allister, Julián Álvarez, Lionel Messi, Thiago Almada
+  URU:['Muslera','Varela','Sanabria','Cáceres','Olivera','Ugarte','Canobbio','Valverde','Núñez','Bentancur','Araújo'],  // Uruguay
+    // Fernando Muslera, Guillermo Varela, Juan Manuel Sanabria, Sebastián Cáceres, Mathías Olivera, Manuel Ugarte, Agustín Canobbio, Federico Valverde, Darwin Núñez, Rodrigo Bentancur, Maximiliano Araújo
+  COL:['Vargas','Muñoz','Mojica','Lucumí','Sánchez','Lerma','Arias','Puerta','Suárez','James','Díaz'],  // Colombia
+    // Camilo Vargas, Daniel Muñoz, Johan Mojica, Jhon Lucumí, Davinson Sánchez, Jefferson Lerma, Jhon Arias, Gustavo Puerta, Luis Suárez, James Rodríguez, Luis Díaz
+  ECU:['Galíndez','Preciado','Estupiñán','Pacho','Ordóñez','Hincapié','Vite','Caicedo','Valencia','Plata','Yeboah'],  // Ecuador
+    // Hernán Galíndez, Ángelo Preciado, Pervis Estupiñán, Willian Pacho, Joel Ordóñez, Piero Hincapié, Pedro Vite, Moisés Caicedo, Enner Valencia, Gonzalo Plata, John Yeboah
+  PAR:['Gill','Cáceres','Alonso','Alderete','Gómez','Cubas','Almirón','Galarza','Ávalos','D. Gómez','Enciso'],  // Paraguay
+    // Orlando Gill, Juan José Cáceres, Júnior Alonso, Omar Alderete, Gustavo Gómez, Andrés Cubas, Miguel Almirón, Matías Galarza, Gabriel Ávalos, Diego Gómez, Julio Enciso
+  BOL:['Lampe','Medina','Fernández','Haquín','Morales','Cuéllar','Paniagua','Villamíl','Monteiro','Vaca','Terceros'],  // Bolivia
+    // Carlos Lampe, Diego Medina, Roberto Fernández, Luis Haquín, Efraín Morales, Héctor Cuéllar, Miguel Paniagua, Gabriel Villamíl, Enzo Monteiro, Ramiro Vaca, Miguel Terceros
+  PER:['Gallese','Sonne','López','Garcés','Araujo','Cartagena','Carrillo','Yotún','Lapadula','Vilca','Grimaldo'],  // Perú
+    // Pedro Gallese, Oliver Sonne, Marcos López, Renzo Garcés, Miguel Araujo, Wilder Cartagena, André Carrillo, Yoshimar Yotún, Gianluca Lapadula, Rodrigo Vilca, Joao Grimaldo
+
+  // Europa A
+  ITA:['Donnarumma','Di Lorenzo','Dimarco','Bastoni','Scalvini','Tonali','Politano','Barella','Kean','Raspadori','Chiesa'],  // Italia
+    // Gianluigi Donnarumma, Giovanni Di Lorenzo, Federico Dimarco, Alessandro Bastoni, Giorgio Scalvini, Sandro Tonali, Matteo Politano, Nicolò Barella, Moise Kean, Giacomo Raspadori, Federico Chiesa
+  ENG:['Pickford','Spence',"O'Reilly",'Guéhi','Konsa','Rice','Saka','Anderson','Kane','Bellingham','Gordon'],  // Inglaterra
+    // Jordan Pickford, Djed Spence, Nico O'Reilly, Marc Guéhi, Ezri Konsa, Declan Rice, Bukayo Saka, Elliot Anderson, Harry Kane, Jude Bellingham, Anthony Gordon
+  ESP:['Simón','Porro','Cucurella','Laporte','Cubarsí','Rodri','Yamal','Pedri','Oyarzabal','Olmo','Baena'],  // España
+    // Unai Simón, Pedro Porro, Marc Cucurella, Aymeric Laporte, Pau Cubarsí, Rodri, Lamine Yamal, Pedri, Mikel Oyarzabal, Dani Olmo, Álex Baena
+  NED:['Verbruggen','Dumfries','Van de Ven','Van Dijk','Van Hecke','De Jong','Malen','Gravenberch','Brobbey','Reijnders','Gakpo'],  // Países Bajos
+    // Bart Verbruggen, Denzel Dumfries, Micky van de Ven, Virgil van Dijk, Jan Paul van Hecke, Frenkie de Jong, Donyell Malen, Ryan Gravenberch, Brian Brobbey, Tijjani Reijnders, Cody Gakpo
+  SUI:['Kobel','Widmer','Rodríguez','Elvedi','Akanji','Xhaka','Ndoye','Freuler','Embolo','Rieder','Vargas'],  // Suiza
+    // Gregor Kobel, Silvan Widmer, Ricardo Rodríguez, Nico Elvedi, Manuel Akanji, Granit Xhaka, Dan Ndoye, Remo Freuler, Breel Embolo, Fabian Rieder, Rubén Vargas
+  NOR:['Nyland','Ryerson','Wolfe','Heggem','Ajer','Berge','Sørloth','Berg','Haaland','Ødegaard','Nusa'],  // Noruega
+    // Ørjan Nyland, Julian Ryerson, David Møller Wolfe, Torbjørn Heggem, Kristoffer Ajer, Sander Berge, Alexander Sørloth, Patrick Berg, Erling Haaland, Martin Ødegaard, Antonio Nusa
+  TUR:['Çakir','Çelik','Kadioglu','Bardakci','Demiral','Çalhanoglu','Yilmaz','Kökçü','Aktürkoglu','Güler','Yildiz'],  // Turquía
+    // Ugurcan Çakir, Zeki Çelik, Ferdi Kadioglu, Abdülkerim Bardakci, Merih Demiral, Hakan Çalhanoglu, Baris Alper Yilmaz, Orkun Kökçü, Kerem Aktürkoglu, Arda Güler, Kenan Yildiz
+  IRL:['Kelleher','Coleman','Manning',"O'Shea",'Collins','Molumby','Ogbene','Knight','Parrott','Azaz','Szmodics'],  // Irlanda
+    // Caoimhín Kelleher, Séamus Coleman, Ryan Manning, Dara O'Shea, Nathan Collins, Jayson Molumby, Chiedozie Ogbene, Jason Knight, Troy Parrott, Finn Azaz, Sammie Szmodics
+
+  // Europa B
+  GER:['Neuer','Kimmich','Brown','Rüdiger','Tah','Pavlovic','Sané','Nmecha','Havertz','Musiala','Wirtz'],  // Alemania
+    // Manuel Neuer, Joshua Kimmich, Nathaniel Brown, Antonio Rüdiger, Jonathan Tah, Aleksandar Pavlovic, Leroy Sané, Felix Nmecha, Kai Havertz, Jamal Musiala, Florian Wirtz
+  FRA:['Maignan','Koundé','Digne','Upamecano','Saliba','Tchouaméni','Dembélé','Rabiot','Mbappé','Olise','Doué'],  // Francia
+    // Mike Maignan, Jules Koundé, Lucas Digne, Dayot Upamecano, William Saliba, Aurélien Tchouaméni, Ousmane Dembélé, Adrien Rabiot, Kylian Mbappé, Michael Olise, Désiré Doué
+  BUL:['Naumov','Turitsov','Velkovski','Antov','Petrov','Gruev','Petkov','Kraev','Iliev','Chochev','Minchev'],  // Bulgaria
+    // Daniel Naumov, Valentin Turitsov, Dimitar Velkovski, Valentin Antov, Hristiyan Petrov, Ilia Gruev, Marin Petkov, Andrian Kraev, Iliyan Iliev, Ivaylo Chochev, Georgi Minchev
+  SWE:['Nordfeldt','Bernhardsson','Gudmundsson','Hien','Lagerbielke','Lindelöf','Elanga','Ayari','Gyökeres','Bergvall','Isak'],  // Suecia
+    // Kristoffer Nordfeldt, Alexander Bernhardsson, Gabriel Gudmundsson, Isak Hien, Gustaf Lagerbielke, Victor Lindelöf, Anthony Elanga, Yasin Ayari, Viktor Gyökeres, Lucas Bergvall, Alexander Isak
+  RUS:['Safonov','Silyanov','Krugovoy','Diveev','Osipenko','Oblyakov','Miranchuk','Glebov','Tyukavin','Golovin','Sadulaev'],  // Rusia
+    // Matvey Safonov, Aleksandr Silyanov, Danil Krugovoy, Igor Diveev, Maksim Osipenko, Ivan Oblyakov, Aleksey Miranchuk, Danil Glebov, Konstantin Tyukavin, Aleksandr Golovin, Lechi Sadulaev
+  GRE:['Vlachodimos','Rota','Tsimikas','Koulierakis','Mavropanos','Kourbelis','Masouras','Zafeiris','Pavlidis','Bakasetas','Tzolis'],  // Grecia
+    // Odysseas Vlachodimos, Lazaros Rota, Kostas Tsimikas, Konstantinos Koulierakis, Konstantinos Mavropanos, Dimitris Kourbelis, Giorgos Masouras, Christos Zafeiris, Vangelis Pavlidis, Anastasios Bakasetas, Christos Tzolis
+  BEL:['Courtois','Castagne','De Cuyper','Ngoy','Mechele','Raskin','Trossard','Tielemans','Lukaku','De Bruyne','Doku'],  // Bélgica
+    // Thibaut Courtois, Timothy Castagne, Maxim De Cuyper, Nathan Ngoy, Brandon Mechele, Nicolas Raskin, Leandro Trossard, Youri Tielemans, Romelu Lukaku, Kevin De Bruyne, Jérémy Doku
+  ROU:['Radu','Ratiu','Bancu','Burca','Dragusin','Marin','Man','Stanciu','Dragus','Hagi','Mihaila'],  // Rumania
+    // Ionut Radu, Andrei Ratiu, Nicusor Bancu, Andrei Burca, Radu Dragusin, Razvan Marin, Dennis Man, Nicolae Stanciu, Denis Dragus, Ianis Hagi, Valentin Mihaila
+
+  // Asia
+  KOR:['Seung-gyu','Seol','Tae-seok','Min-jae','Han-beom','Gi-hyuk','Kang-in','In-beom','Son','Jae-sung','Hee-chan'],  // Corea del Sur
+    // Kim Seung-gyu, Seol Young-woo, Lee Tae-seok, Kim Min-jae, Lee Han-beom, Lee Gi-hyuk, Lee Kang-in, Hwang In-beom, Son Heung-min, Lee Jae-sung, Hwang Hee-chan
+  JPN:['Suzuki','Sugawara','Nakamura','Ito','Tomiyasu','Taniguchi','Doan','Kamada','Ueda','Kubo','Maeda'],  // Japón
+    // Zion Suzuki, Yukinari Sugawara, Keito Nakamura, Hiroki Ito, Takehiro Tomiyasu, Shogo Taniguchi, Ritsu Doan, Daichi Kamada, Ayase Ueda, Takefusa Kubo, Daizen Maeda
+  KSA:['Al-Owais','Abdulhamid','Al-Harbi','Al-Tambakti','Al-Amri','Al-Khaibari','Mandash','Kanno','Al-Buraikan','Al-Juwayr','Al-Dawsari'],  // Arabia Saudita
+    // Mohammed Al-Owais, Saud Abdulhamid, Moteb Al-Harbi, Hassan Al-Tambakti, Abdulelah Al-Amri, Abdullah Al-Khaibari, Sultan Mandash, Mohamed Kanno, Firas Al-Buraikan, Musab Al-Juwayr, Salem Al-Dawsari
+  TPE:['Huang','Ruei','Tiao','Ting-yang','Baudelet','Chun-ching','Yao-hsing','Po-liang','Kouamé','Estévez','Hao-wei'],  // China Taipéi
+    // Huang Chiu-lin, Wang Ruei, Christopher Tiao, Chen Ting-yang, Baudelet, Wu Chun-ching, Yu Yao-hsing, Chen Po-liang, Ange Kouamé, Emilio Estévez, Chen Hao-wei
+  CHN:['Yan','Hu','Liu Yang','Jiang','Browning','Wang','Xie','Wu Xi','Zhang','Serginho','Lin'],  // China
+    // Yan Junling, Hu Hetao, Liu Yang, Jiang Shenglong, Tyias Browning, Wang Shangyuan, Xie Wenneng, Wu Xi, Zhang Yuning, Serginho, Lin Liangming
+  IRN:['Beiranvand','Rezaeian','Mohammadi','Nemati','Khalilzadeh','Kanaani','Ghorbani','Ezatolahi','Taremi','Ghoddos','Mohebi'],  // Irán
+    // Alireza Beiranvand, Ramin Rezaeian, Milad Mohammadi, Ali Nemati, Shojae Khalilzadeh, Hossein Kanaanizadegan, Mohammad Ghorbani, Saeid Ezatolahi, Mehdi Taremi, Saman Ghoddos, Mohammad Mohebi
+  HKG:['Tse','Yue','Shinichi','Vas Núñez','Gerbig','Tan','Everton','Wu','Orr','Juninho','Sun'],  // Hong Kong
+    // Tse Ka Wing, Yue Tze Nam, Shinichi Chan, Vas Núñez, Oliver Gerbig, Tan Chun Lok, Everton Camargo, Wu Chun Ming, Matt Orr, Juninho, Sun Ming Him
+  UAE:['Eisa','Zayed','Canedo','Al Hammadi','Autonne','Faiz','Harib','Hamad','Adil','Lima','Al-Ghassani'],  // Emiratos Árabes
+    // Khalid Eisa, Sultan Zayed, Rúben Canedo, Khalifa Al Hammadi, Kouame Autonne, Isam Faiz, Abdalla Harib, Abdulla Hamad, Sultan Adil, Fábio Lima, Yahya Al-Ghassani
+
+  // África
+  CMR:['Epassy','Tchamadeu','Nouhou','Wooh','Boyomo','Baleba','Bassogog','Onana','Magri','Mbeumo','Nkoudou'],  // Camerún
+    // Devis Epassy, Junior Tchamadeu, Nouhou Tolo, Christopher Wooh, Flavien Boyomo, Carlos Baleba, Christian Bassogog, Jean Onana, Frank Magri, Bryan Mbeumo, Georges-Kévin Nkoudou
+  MAR:['Bounou','Hakimi','Mazraoui','Diop','Riad','Bouaddi','Brahim','El Aynaoui','Saibari','Ounahi','El Khannouss'],  // Marruecos
+    // Yassine Bounou, Achraf Hakimi, Noussair Mazraoui, Issa Diop, Chadi Riad, Ayyoub Bouaddi, Brahim Díaz, Neil El Aynaoui, Ismael Saibari, Azzedine Ounahi, Bilal El Khannouss
+  NGA:['Nwabali','Osayi-Samuel','Onyemaechi','Bassey','Ajayi','Ndidi','Chukwueze','Onyeka','Osimhen','Iwobi','Lookman'],  // Nigeria
+    // Stanley Nwabali, Bright Osayi-Samuel, Bruno Onyemaechi, Calvin Bassey, Semi Ajayi, Wilfred Ndidi, Samuel Chukwueze, Frank Onyeka, Victor Osimhen, Alex Iwobi, Ademola Lookman
+  EGY:['Shobeir','Hany','Fatouh','Ibrahim','Rabia','Attia','Salah','Lasheen','Marmoush','Ashour','Ziko'],  // Egipto
+    // Mostafa Shobeir, Mohamed Hany, Ahmed Fatouh, Yasser Ibrahim, Ramy Rabia, Marwan Attia, Mohamed Salah, Mohanad Lasheen, Omar Marmoush, Emam Ashour, Mostafa Ziko
+  RSA:['Williams','Mudau','Modiba','Mbokazi','Okon','Mokoena','Maseko','Mbatha','Makgopa','Mofokeng','Appollis'],  // Sudáfrica
+    // Ronwen Williams, Khuliso Mudau, Aubrey Modiba, Mbekezeli Mbokazi, Ime Okon, Teboho Mokoena, Thapelo Maseko, Thalente Mbatha, Evidence Makgopa, Relebohile Mofokeng, Oswin Appollis
+  CIV:['Fofana','Doué','Konan','Agbadou','Kossounou','Sangaré','Pépé','Kessié','Bonny','Oulai','Diomande'],  // Costa de Marfil
+    // Yahia Fofana, Guéla Doué, Ghislain Konan, Emmanuel Agbadou, Odilon Kossounou, Ibrahim Sangaré, Nicolas Pépé, Franck Kessié, Ange-Yoan Bonny, Christ Inao Oulai, Yan Diomande
+  GUI:['Koné','Diakité','Issiaga','Sow','Diakhaby','Diawara','Diaby','Moriba','Guirassy','Morlaye','Baldé'],  // Guinea
+    // Ibrahim Koné, Ibrahim Diakité, Issiaga Sylla, Saïdou Sow, Mouctar Diakhaby, Amadou Diawara, Yadaly Diaby, Ilaix Moriba, Serhou Guirassy, Morlaye Sylla, Aliou Baldé
+  ZAM:['Mulenga','Mphande','Chisala','Sunzu','Chongo','Chaiwa','Musonda','Kangwa','Daka','Sakala','Banda']  // Zambia
+    // Mulenga, Mphande, Obino Chisala, Stoppila Sunzu, Chongo, Miguel Chaiwa, Lubambo Musonda, Kings Kangwa, Patson Daka, Fashion Sakala, Lameck Banda
 };
 
 /* ---------- 1. TEAM DATA (edit freely) ----------
@@ -310,22 +431,168 @@ const TEAMS = [
 ];
 
 /* Names. What whoever plays has written goes before the one in nombres.js, and stays on his phone or computer */
-const LONG={equipo:16, siglas:3, estadio:30, jugador:10}, CALLED={equipo:'short', siglas:'code', estadio:'ground'};          // how many letters each may have; and what it is called in a club
-let mine={};                                             // club by club, only what he has changed: its names, those of its men, by their shirts, and how it lines up
+const LONG={equipo:16, siglas:3, estadio:30, jugador:12}, CALLED={equipo:'short', siglas:'code', estadio:'ground'};          // how many letters each may have; and what it is called in a club
+let mine={};                                             // team by team, only what he has changed: its names, those of its men, by their shirts, and how it lines up
 const cut=(s,n)=>[...s].slice(0,n).join('').trim(), bare=s=>s.toUpperCase().normalize('NFD').replace(/[^A-Z0-9 ]/g,'');          // bare: capital letters without their accents
 function plain(k,v){ const s=cut(String(v===undefined?'':v).replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim(),LONG[k]); return k==='siglas'?s.toUpperCase():s; }          // without what the page would take for code
 function call(){
-  for(const t of TEAMS){ const own=NOMBRES[t.id], m=mine[t.id]||{}; for(const k in CALLED) t[CALLED[k]]=m[k]||own[k]; t.signs=Object.keys(CALLED).some(k=>m[k])?{}:own;
+  for(const t of ALL){ const own=NOMBRES[t.id], m=mine[t.id]||{}; for(const k in CALLED) t[CALLED[k]]=m[k]||own[k]; t.signs=Object.keys(CALLED).some(k=>m[k])?{}:own;
     t.men=own.jugadores.map((n,i)=>(m.jugadores||{})[i+1]||n); t.line=m.forma||t.form;          // line: how he lines up when he has that club
     if(m.equipo&&!m.siglas) t.code=cut(bare(m.equipo).replace(/ /g,''),3)||own.siglas; }          // a new name brings its own three letters
 }
+
+/* ---------- 1b. NATIONAL TEAMS (edit freely) ----------
+   Forty-eight: eight for each of ZONES, in its order. Their men are in nombres.js, by the three letters of each one. The rest is as in teams.js, but shorter:
+     kit     shirt, second colour, shorts, socks, pattern, number, and the shirt they change to
+     can     atk, def, spd and tec
+     style   what they are like when the machine has them: one of STYLES
+     looks   what each of the eleven looks like, by his shirt: a place in LOOKS (view.js). The public takes after them
+     land    what there is around their ground: a sheet of estadios/ whose club is '*' and this word. Costa Rica has its own
+     flag    a line for FLAG, below. Only what is needed to know it, as on the screens of the nineties, and nothing that is written on some of them */
+const ZONES=['Norte, Centro y Oceanía','Sudamérica','Europa A','Europa B','Asia','África'];
+const NATIONS=[
+  {id:'crc', name:'Costa Rica', city:'San José', ground:'Estadio Nacional', kit:'#d3202c #ffffff #17348c #ffffff solid #ffffff #f4f4f2', can:'3343', gifts:{11:'fast', 1:'fly'}, form:'4-3-3', style:'contra', looks:'63615265125',
+   flag:'h 002b7f fff ce1126 ce1126 fff 002b7f'},
+  {id:'mex', name:'México', city:'Ciudad de México', kit:'#0a7a45 #ffffff #ffffff #c8202f solid #ffffff #f4f4f2', can:'4434', gifts:{10:'bend', 11:'fast'}, form:'4-3-3', style:'presion', looks:'61612661163', land:'altiplano',
+   flag:'v 006847 fff ce1126;o 15 9.4 2.5 8a6a3a;o 15 11.6 1.6 3c8a4a'},
+  {id:'usa', name:'Estados Unidos', city:'Los Ángeles', kit:'#f4f4f2 #1f2a55 #1f2a55 #f4f4f2 solid #1f2a55 #1f2a55', can:'4343', gifts:{11:'fast', 4:'reach'}, form:'3-4-3', style:'jauria', looks:'41525553332', land:'ciudad',
+   flag:'h b22234 fff b22234 fff b22234 fff b22234 fff b22234 fff b22234 fff b22234;r 0 0 12.6 10.8 3c3b6e;d 1.5 1.5 5 4 2.4 2.6 .55 fff'},
+  {id:'can', name:'Canadá', city:'Vancouver', kit:'#d52b1e #ffffff #d52b1e #d52b1e solid #ffffff #f4f4f2', can:'3353', gifts:{7:'fast', 4:'reach'}, form:'4-4-2', style:'presion', looks:'24333233335', land:'fiordo',
+   flag:'v d52b1e fff fff d52b1e;p d52b1e 15 3.6 16.4 6.2 17.8 5.6 17.3 8.9 19 7.4 19.5 8.5 21.2 8.3 20.4 10.5 21 11.2 17.5 13.6 17.8 14.7 15.4 14.3 15.4 16.7 14.6 16.7 14.6 14.3 12.2 14.7 12.5 13.6 9 11.2 9.6 10.5 8.8 8.3 10.5 8.5 11 7.4 12.7 8.9 12.2 5.6 13.6 6.2'},
+  {id:'hon', name:'Honduras', city:'San Pedro Sula', kit:'#f4f4f2 #1e73c8 #f4f4f2 #f4f4f2 solid #1e73c8 #1e73c8', can:'3232', gifts:{11:'fast', 1:'fly'}, form:'4-4-2', style:'contra', looks:'53135553315', land:'tropico',
+   flag:'h 0073cf fff 0073cf;s 15 10 1.5 0073cf;s 10.8 8.3 1.3 0073cf;s 10.8 11.8 1.3 0073cf;s 19.2 8.3 1.3 0073cf;s 19.2 11.8 1.3 0073cf'},
+  {id:'slv', name:'El Salvador', city:'San Salvador', kit:'#1d4fb8 #ffffff #1d4fb8 #1d4fb8 solid #ffffff #f4f4f2', can:'2233', gifts:{10:'bend', 11:'fast'}, form:'4-4-2', style:'medio', looks:'61651661261', land:'tropico',
+   flag:'h 0f47af fff 0f47af;o 15 10 2.6 d9b23c;o 15 10 1.6 3c8a4a'},
+  {id:'aus', name:'Australia', city:'Sídney', kit:'#f5b81c #0b5a3c #0b5a3c #f5b81c solid #0b5a3c #0b5a3c', can:'3433', gifts:{11:'fast', 4:'reach'}, form:'5-4-1', style:'directo', looks:'46442424343', land:'costa',
+   flag:'r 0 0 30 20 012169;u;s 7.5 15.2 2.4 fff;s 22.5 3.8 1.4 fff;s 26.4 8 1.4 fff;s 18.8 9 1.4 fff;s 22.5 16.6 1.5 fff;s 24.4 11 .8 fff'},
+  {id:'nzl', name:'Nueva Zelanda', city:'Wellington', kit:'#f4f4f2 #16181c #f4f4f2 #f4f4f2 solid #16181c #16181c', can:'3232', gifts:{10:'bend', 5:'reach'}, form:'4-4-2', style:'bandas', looks:'24224442254', land:'fiordo',
+   flag:'r 0 0 30 20 012169;u;s 22.5 4.2 1.9 fff;s 22.5 4.2 1.3 cc142b;s 26.2 8.6 1.7 fff;s 26.2 8.6 1.1 cc142b;s 19 9.4 1.8 fff;s 19 9.4 1.2 cc142b;s 22.5 15.8 2 fff;s 22.5 15.8 1.4 cc142b'},
+
+  {id:'bra', name:'Brasil', city:'Río de Janeiro', kit:'#f7d417 #1f9a4d #1f3f9c #ffffff solid #1f7a45 #1f3f9c', can:'5455', gifts:{11:'fast', 10:'bend'}, form:'4-3-3', style:'toque', looks:'25531161113', land:'costa',
+   flag:'r 0 0 30 20 009c3b;p ffdf00 15 1.8 27.8 10 15 18.2 2.2 10;o 15 10 4.6 002776;l fff 1 10.8 9.2 13.4 8.9 16.6 9.8 19.1 11.6'},
+  {id:'arg', name:'Argentina', city:'Buenos Aires', kit:'#8cc4ec #ffffff #16181c #ffffff stripes #16181c #20265a', can:'5445', gifts:{10:'bend', 1:'fly'}, form:'4-3-3', style:'medio', looks:'22226664026', land:'ciudad',
+   flag:'h 74acdf fff 74acdf;o 15 10 2.1 f6b40e'},
+  {id:'uru', name:'Uruguay', city:'Montevideo', kit:'#5fb0e5 #16181c #16181c #16181c solid #ffffff #c8202f', can:'4444', gifts:{11:'fast', 4:'reach'}, form:'4-3-3', style:'presion', looks:'26256224126', land:'costa',
+   flag:'h fff 0038a8 fff 0038a8 fff 0038a8 fff 0038a8 fff;r 0 0 11.1 11.1 fff;o 5.5 5.5 3.2 fcd116'},
+  {id:'col', name:'Colombia', city:'Barranquilla', kit:'#f9d616 #14357c #14357c #c8202f solid #14357c #14357c', can:'4345', gifts:{10:'bend', 11:'fast'}, form:'4-2-3-1', style:'bandas', looks:'61533335561', land:'costa',
+   flag:'h fcd116 fcd116 003893 ce1126'},
+  {id:'ecu', name:'Ecuador', city:'Quito', kit:'#f6cf1b #c8202f #14357c #c8202f solid #14357c #1c3f94', can:'3543', gifts:{11:'fast', 4:'reach'}, form:'3-5-2', style:'contra', looks:'23533563353', land:'altiplano',
+   flag:'h fd0 fd0 034ea2 ed1c24;o 15 9 2.8 8a6a3a;o 15 9.6 1.7 7cc4e8'},
+  {id:'par', name:'Paraguay', city:'Asunción', kit:'#d52b1e #ffffff #1c3f94 #1c3f94 stripes #ffffff #1c3f94', can:'3433', gifts:{11:'fast', 5:'reach'}, form:'4-4-2', style:'cerrojo', looks:'62621626226', land:'llano',
+   flag:'h d52b1e fff 0038a8;o 15 10 2.5 3c8a4a;o 15 10 1.8 fff;s 15 10 1.4 f1b51c'},
+  {id:'bol', name:'Bolivia', city:'La Paz', kit:'#178a47 #ffffff #ffffff #178a47 solid #ffffff #f4f4f2', can:'2233', gifts:{10:'bend', 1:'fly'}, form:'4-4-2', style:'jauria', looks:'16616166166', land:'altiplano',
+   flag:'h d52b1e f9e300 007934;o 15 10 2.2 8a6a3a;o 15 10 1.3 7cc4e8'},
+  {id:'per', name:'Perú', city:'Lima', kit:'#f4f4f2 #d52b1e #f4f4f2 #f4f4f2 sash #d52b1e #d52b1e', can:'2333', gifts:{10:'bend', 1:'fly'}, form:'4-2-3-1', style:'toque', looks:'14615651156', land:'desierto',
+   flag:'v d91023 fff d91023'},
+
+  {id:'ita', name:'Italia', city:'Roma', kit:'#1f5fc4 #ffffff #ffffff #1f5fc4 solid #ffffff #f4f4f2', can:'4534', gifts:{1:'fly', 5:'reach'}, form:'4-3-3', style:'orden', looks:'22240212302', land:'seco',
+   flag:'v 009246 fff ce2b37'},
+  {id:'eng', name:'Inglaterra', city:'Londres', kit:'#f4f4f2 #16264f #16264f #f4f4f2 solid #16264f #c8202f', can:'5445', gifts:{7:'fast', 10:'bend'}, form:'4-2-3-1', style:'bandas', looks:'45633234254', land:'ciudad',
+   flag:'r 0 0 30 20 fff;r 13 0 4 20 ce1124;r 0 8 30 4 ce1124'},
+  {id:'esp', name:'España', city:'Madrid', kit:'#c8102e #f1bf00 #16264f #16264f solid #f1bf00 #f3ead2', can:'5545', gifts:{7:'fast', 10:'bend'}, form:'4-3-3', style:'toque', looks:'02222250226', land:'seco',
+   flag:'h aa151b f1bf00 f1bf00 aa151b;r 7.6 7.6 3.6 4.4 aa151b;r 8.6 8.6 1.6 1.6 f1bf00'},
+  {id:'ned', name:'Países Bajos', city:'Ámsterdam', kit:'#f36c21 #16181c #f36c21 #f36c21 solid #ffffff #1f4fa0', can:'4544', gifts:{10:'bend', 4:'reach'}, form:'4-3-3', style:'presion', looks:'45454453365', land:'llano',
+   flag:'h ae1c28 fff 21468b'},
+  {id:'sui', name:'Suiza', city:'Berna', kit:'#d8232a #ffffff #ffffff #d8232a solid #ffffff #f4f4f2', can:'3434', gifts:{1:'fly', 5:'reach'}, form:'4-2-3-1', style:'orden', looks:'42145254321', land:'nieve',
+   flag:'r 0 0 30 20 d52b1e;r 13.1 4 3.8 12 fff;r 9 8.1 12 3.8 fff'},
+  {id:'nor', name:'Noruega', city:'Oslo', kit:'#c4161c #16264f #ffffff #16264f solid #ffffff #f4f4f2', can:'5343', gifts:{11:'fast', 10:'bend'}, form:'4-3-3', style:'directo', looks:'42444424445', land:'fiordo',
+   flag:'r 0 0 30 20 ba0c2f;r 8 0 5.6 20 fff;r 0 7.2 30 5.6 fff;r 9.4 0 2.8 20 00205b;r 0 8.6 30 2.8 00205b'},
+  {id:'tur', name:'Turquía', city:'Estambul', kit:'#f4f4f2 #d8141c #f4f4f2 #f4f4f2 solid #d8141c #d8141c', can:'4344', gifts:{10:'bend', 11:'fast'}, form:'4-2-3-1', style:'jauria', looks:'21212111102', land:'costa',
+   flag:'r 0 0 30 20 e30a17;o 10.4 10 5 fff;o 11.8 10 4 e30a17;s 17 10 2.5 fff'},
+  {id:'irl', name:'Irlanda', city:'Dublín', kit:'#1f9a55 #ffffff #ffffff #1f9a55 solid #ffffff #f4f4f2', can:'3332', gifts:{7:'fast', 1:'fly'}, form:'4-2-3-1', style:'rayo', looks:'42242232462', land:'llano',
+   flag:'v 169b62 fff ff883e'},
+
+  {id:'ger', name:'Alemania', city:'Berlín', kit:'#f4f4f2 #16181c #16181c #f4f4f2 solid #16181c #24365e', can:'5444', gifts:{7:'fast', 10:'bend'}, form:'4-2-3-1', style:'presion', looks:'44533253454', land:'ciudad',
+   flag:'h 000 d00 ffce00'},
+  {id:'fra', name:'Francia', city:'París', kit:'#1f3a93 #ffffff #ffffff #d8232a solid #ffffff #f4f4f2', can:'5455', gifts:{7:'fast', 10:'bend'}, form:'4-3-3', style:'contra', looks:'35433332553', land:'ciudad',
+   flag:'v 0055a4 fff ef4135'},
+  {id:'bul', name:'Bulgaria', city:'Sofía', kit:'#f4f4f2 #178a47 #178a47 #c8202f solid #178a47 #c8202f', can:'2323', gifts:{1:'fly', 4:'reach'}, form:'4-4-2', style:'cerrojo', looks:'22624202120', land:'nieve',
+   flag:'h fff 00966e d62612'},
+  {id:'swe', name:'Suecia', city:'Estocolmo', kit:'#f9d616 #1c4fa3 #1c4fa3 #f9d616 solid #1c4fa3 #1c4fa3', can:'4343', gifts:{7:'fast', 4:'reach'}, form:'3-4-3', style:'directo', looks:'42434431443', land:'llano',
+   flag:'r 0 0 30 20 006aa7;r 9 0 4 20 fecc00;r 0 8 30 4 fecc00'},
+  {id:'rus', name:'Rusia', city:'Moscú', kit:'#c4161c #ffffff #ffffff #c4161c solid #ffffff #f4f4f2', can:'3334', gifts:{10:'bend', 1:'fly'}, form:'4-4-2', style:'bandas', looks:'42442224421', land:'ciudad',
+   flag:'h fff 0039a6 d52b1e'},
+  {id:'gre', name:'Grecia', city:'Atenas', kit:'#1c5cae #ffffff #1c5cae #1c5cae solid #ffffff #f4f4f2', can:'3433', gifts:{11:'fast', 5:'reach'}, form:'4-2-3-1', style:'cerrojo', looks:'22122012120', land:'seco',
+   flag:'h 0d5eaf fff 0d5eaf fff 0d5eaf fff 0d5eaf fff 0d5eaf;r 0 0 11.1 11.1 0d5eaf;r 4.4 0 2.3 11.1 fff;r 0 4.4 11.1 2.3 fff'},
+  {id:'bel', name:'Bélgica', city:'Bruselas', kit:'#c4161c #f2c21a #16181c #c4161c solid #f2c21a #9fd0ee', can:'4345', gifts:{11:'fast', 10:'bend'}, form:'4-2-3-1', style:'contra', looks:'24432225343', land:'llano',
+   flag:'v 000 fae042 ed2939'},
+  {id:'rou', name:'Rumania', city:'Bucarest', kit:'#f9d616 #1c4fa3 #f9d616 #f9d616 solid #1c4fa3 #1c4fa3', can:'3333', gifts:{10:'bend', 5:'reach'}, form:'4-2-3-1', style:'orden', looks:'24220222102', land:'ciudad',
+   flag:'v 002b7f fcd116 ce1126'},
+
+  {id:'kor', name:'Corea del Sur', city:'Seúl', kit:'#d8232a #16181c #16181c #d8232a solid #ffffff #f4f4f2', can:'4343', gifts:{11:'fast', 4:'reach'}, form:'3-4-3', style:'orden', looks:'06000600006', land:'ciudad',
+   flag:'r 0 0 30 20 fff;o 15 10 5 cd2e3a;p 0047a0 10 10 10.4 12 11.5 13.6 13.1 14.6 15 15 16.9 14.6 18.5 13.6 19.6 12 20 10;o 12.5 10 2.5 cd2e3a;o 17.5 10 2.5 0047a0;k 000 6.1 7.1 8.9 3;k 000 23.9 12.9 21.1 17;k 000 6.1 12.9 8.9 17;k 000 23.9 7.1 21.1 3'},
+  {id:'jpn', name:'Japón', city:'Tokio', kit:'#1d3f9c #ffffff #ffffff #1d3f9c solid #ffffff #f4f4f2', can:'4345', gifts:{10:'bend', 11:'fast'}, form:'3-4-3', style:'toque', looks:'50006060006', land:'ciudad',
+   flag:'r 0 0 30 20 fff;o 15 10 6 bc002d'},
+  {id:'ksa', name:'Arabia Saudita', city:'Riad', kit:'#178a47 #ffffff #ffffff #178a47 solid #ffffff #f4f4f2', can:'3333', gifts:{11:'fast', 1:'fly'}, form:'4-3-3', style:'medio', looks:'55135133551', land:'desierto',
+   flag:'r 0 0 30 20 006c35;r 8 12.4 13.6 1 fff;r 19.4 11.4 1 3 fff'},
+  {id:'tpe', name:'China Taipéi', city:'Taipéi', kit:'#1f5fc4 #ffffff #1f5fc4 #1f5fc4 solid #ffffff #f4f4f2', can:'2232', gifts:{10:'bend', 5:'reach'}, form:'4-4-2', style:'jauria', looks:'00602600360', land:'tropico',
+   flag:'r 0 0 30 20 fff;o 15 5.9 3.3 000095;o 18.9 8.7 3.3 000095;o 17.4 13.3 3.3 000095;o 12.6 13.3 3.3 000095;o 11.1 8.7 3.3 000095;o 15 5.9 2.5 fff;o 18.9 8.7 2.5 fff;o 17.4 13.3 2.5 fff;o 12.6 13.3 2.5 fff;o 11.1 8.7 2.5 fff;o 15 10 4 fff;o 15 10 2.6 fe0000;o 15 10 1.9 000095;o 15 10 1 fff'},
+  {id:'chn', name:'China', city:'Pekín', kit:'#d8232a #f2c21a #d8232a #d8232a solid #f2c21a #f4f4f2', can:'2332', gifts:{10:'bend', 1:'fly'}, form:'4-4-2', style:'cerrojo', looks:'00065006010', land:'ciudad',
+   flag:'r 0 0 30 20 de2910;s 5.4 5.2 3.2 ffde00;s 10.6 2.2 1.2 ffde00;s 12.6 4.4 1.2 ffde00;s 12.6 7.3 1.2 ffde00;s 10.6 9.4 1.2 ffde00'},
+  {id:'irn', name:'Irán', city:'Teherán', kit:'#f4f4f2 #d8232a #f4f4f2 #f4f4f2 solid #d8232a #d8232a', can:'3433', gifts:{11:'fast', 5:'reach'}, form:'5-4-1', style:'cerrojo', looks:'11212121162', land:'altiplano',
+   flag:'h 239f40 fff da0000;o 15 10 2.3 da0000;o 15 10 1.4 fff;r 14.5 7.7 1 4.6 da0000'},
+  {id:'hkg', name:'Hong Kong', city:'Hong Kong', kit:'#d8232a #ffffff #d8232a #d8232a solid #ffffff #f4f4f2', can:'2232', gifts:{11:'fast', 4:'reach'}, form:'4-4-2', style:'rayo', looks:'00024610250', land:'costa',
+   flag:'r 0 0 30 20 de2910;o 15 6.3 2.3 fff;o 18.5 8.9 2.3 fff;o 17.2 13 2.3 fff;o 12.8 13 2.3 fff;o 11.5 8.9 2.3 fff;l de2910 .5 15 10 15 6;l de2910 .5 15 10 18.6 8.8;l de2910 .5 15 10 17.3 13.2;l de2910 .5 15 10 12.7 13.2;l de2910 .5 15 10 11.4 8.8'},
+  {id:'uae', name:'Emiratos Árabes', city:'Abu Dabi', kit:'#f4f4f2 #178a47 #f4f4f2 #f4f4f2 solid #16181c #d8232a', can:'3233', gifts:{10:'bend', 7:'fast'}, form:'4-2-3-1', style:'medio', looks:'51213151115', land:'desierto',
+   flag:'h 00732f fff 000;r 0 0 7.5 20 f00'},
+
+  {id:'cmr', name:'Camerún', city:'Yaundé', kit:'#178a47 #f2c21a #d8232a #f2c21a solid #f2c21a #f4f4f2', can:'3343', gifts:{10:'bend', 5:'reach'}, form:'4-4-2', style:'directo', looks:'35333333553', land:'tropico',
+   flag:'v 007a5e ce1126 fcd116;s 15 10 3 fcd116'},
+  {id:'mar', name:'Marruecos', city:'Casablanca', kit:'#c4161c #178a47 #178a47 #c4161c solid #ffffff #f4f4f2', can:'4445', gifts:{11:'fast', 1:'fly'}, form:'4-3-3', style:'contra', looks:'21231112162', land:'costa',
+   flag:'r 0 0 30 20 c1272d;l 006233 1 15 5.5 17.8 14.1 10.5 8.8 19.5 8.8 12.2 14.1 15 5.5 17.8 14.1'},
+  {id:'nga', name:'Nigeria', city:'Lagos', kit:'#35b06a #ffffff #ffffff #35b06a solid #ffffff #f4f4f2', can:'5343', gifts:{11:'fast', 10:'bend'}, form:'4-3-3', style:'bandas', looks:'33533333353', land:'tropico',
+   flag:'v 008751 fff 008751'},
+  {id:'egy', name:'Egipto', city:'El Cairo', kit:'#c8102e #16181c #ffffff #16181c solid #ffffff #f4f4f2', can:'4333', gifts:{7:'fast', 1:'fly'}, form:'4-3-3', style:'contra', looks:'11511112125', land:'desierto',
+   flag:'h ce1126 fff 000;p c09300 15 7.4 16.2 8.2 18 7.8 17.2 11.4 15.8 12.8 14.2 12.8 12.8 11.4 12 7.8 13.8 8.2'},
+  {id:'rsa', name:'Sudáfrica', city:'Johannesburgo', kit:'#f9d616 #178a47 #178a47 #ffffff solid #178a47 #178a47', can:'3333', gifts:{10:'bend', 1:'fly'}, form:'4-2-3-1', style:'toque', looks:'53333335335', land:'sabana',
+   flag:'h de3831 002395;l fff 6.7 -1 -.7 14 10 31 10;l fff 6.7 -1 20.7 14 10;p ffb612 0 2 11.4 10 0 18;p 000 0 4 8.6 10 0 16;l 007a4d 4 -1 -.7 14 10 31 10;l 007a4d 4 -1 20.7 14 10'},
+  {id:'civ', name:'Costa de Marfil', city:'Abiyán', kit:'#f5821f #178a47 #ffffff #178a47 solid #ffffff #f4f4f2', can:'4443', gifts:{11:'fast', 5:'reach'}, form:'4-3-3', style:'presion', looks:'33333333553', land:'costa',
+   flag:'v f77f00 fff 009e60'},
+  {id:'gui', name:'Guinea', city:'Conakri', kit:'#c8202f #f2c21a #f2c21a #178a47 solid #f2c21a #f2c21a', can:'3332', gifts:{11:'fast', 4:'reach'}, form:'4-3-3', style:'orden', looks:'33335333335', land:'tropico',
+   flag:'v ce1126 fcd116 009460'},
+  {id:'zam', name:'Zambia', city:'Lusaka', kit:'#178a47 #f5821f #178a47 #178a47 solid #f5821f #f5821f', can:'3242', gifts:{11:'fast', 4:'reach'}, form:'4-4-2', style:'directo', looks:'33333533333', land:'sabana',
+   flag:'r 0 0 30 20 198a00;r 19.5 8 3.6 12 de2010;r 23 8 3.6 12 000;r 26.5 8 3.6 12 ef7d00;p ef7d00 19.6 2.6 24.7 4.4 29.8 2.6 26.6 6 24.7 5.6 22.8 6'}
+];
+/* The ten ways to play, the same as those of the clubs, and what they are like in a line or two: each team that has one takes the next. {fast}: whoever has that gift, and {star}, the 9 */
+const STYLES={
+  presion:{plays:{press:1}, how:['aprietan arriba, de dos en dos. Si pasás esa primera línea, te queda campo.','salen a quitártela en tu propia cancha. Soltala rápido y buscá la espalda.']},
+  contra:{plays:{press:-0.7, wide:0.2, long:0.1}, how:['esperan en su cancha y salen volando al contragolpe, con {fast} de primero.','te dejan venir y, apenas la roban, {fast} ya va corriendo. No mandés a todos arriba.']},
+  toque:{plays:{long:-1}, how:['la tocan corto y sin apuro, hasta que aparece {bend}. Salí a quitársela.','no la sueltan: pase corto, pase corto, y de pronto {bend}. Apretalos.']},
+  orden:{plays:{late:1}, how:['van ordenados, pero si pierden en el segundo tiempo se vienen todos. Ahí te queda campo.','cada uno en su puesto. Eso sí: si van perdiendo, al final atacan todos.']},
+  bandas:{plays:{wide:1, cross:1}, how:['atacan por las puntas y centran todo lo que pueden. Cerrales la banda.','a la banda y centro para {star}, una y otra vez. No lo dejés solo en el área.']},
+  cerrojo:{plays:{press:-0.8, long:0.3, late:-1}, how:['se meten todos atrás y te dejan la bola. Movela de lado a lado, o probá de lejos.','defienden con todos, y si van ganando no salen más. Meteles el primero temprano.']},
+  medio:{plays:{wide:-1, long:-0.6, cross:-1}, how:['se juntan por el medio y la tocan al pie. Las bandas son tuyas.','todo pasa por el medio, en corto y al pie. Salí por los lados, que ahí no hay nadie.']},
+  directo:{plays:{long:0.8}, how:['nada de toquecitos: pelotazo a los de arriba y a pelear el rebote.','bola larga para {star} y todos al rebote. Ganales la primera y se acaba la jugada.']},
+  rayo:{plays:{press:-0.7, long:0.7}, how:['esperan atrás, y apenas la ganan buscan largo a {fast}, que es un rayo.','aguantan atrás y, al ganarla, pelotazo para {fast}. Que no te agarre saliendo.']},
+  jauria:{plays:{press:1, wide:-1}, how:['corren todos detrás de la bola. Soltala rápido: del otro lado no queda nadie.','te caen tres encima donde esté la bola. Cambiala de lado y quedás solo.']}
+};
+{ const said={}, GLOVES=['#f2e14c','#35d0c0','#ff7a1a','#e04f9a','#7a3fd0','#39c0e8','#b7e04a'];
+  NATIONS.forEach((t,i)=>{
+    const [shirt,alt,shorts,socks,pattern,num,away]=t.kit.split(' '), [atk,def,spd,tec]=[...t.can].map(Number), s=STYLES[t.style], n=said[t.style]=(said[t.style]||0)+1, code=t.id.toUpperCase();
+    Object.assign(t,{kit:{shirt,alt,shorts,socks,pattern,num,away}, atk,def,spd,tec, plays:s.plays, how:s.how[(n-1)%s.how.length], gk:{shirt:GLOVES[i%GLOVES.length], shorts:'#14213d'}});
+    NOMBRES[t.id]={equipo:t.name, siglas:code, estadio:t.ground||t.city, jugadores:SELECCIONES[code]}; }); }          // from here on they are called like the clubs, and whoever plays can change their men in the same way
+const ALL=[...TEAMS,...NATIONS], teamBy=id=>ALL.find(t=>t.id===id), zoneOf=t=>Math.floor(NATIONS.indexOf(t)/8);          // zoneOf: -1, a club
 call();
+
+/* What a flag is drawn with, in a space of 30 by 20. The colours go without their #
+     h, v   stripes, lying down or standing up      r  x y wide high colour: a rectangle      o  x y radius colour: a disc      s  the same: a star
+     p      colour x y x y…: a shape                l  colour thick x y x y…: a line          d  x y how many across and down, how far apart, radius colour: rows of dots
+     k      three bars, from one place to another   u  the union jack in the corner */
+const FLAG={
+  h:(...c)=>c.map((k,i)=>FLAG.r(0,20*i/c.length,30,20-20*i/c.length,k)).join(''), v:(...c)=>c.map((k,i)=>FLAG.r(30*i/c.length,0,30-30*i/c.length,20,k)).join(''),          // each goes over the one before, so that no line is seen between them
+  r:(x,y,w,h,c)=>`<path fill="#${c}" d="M${+(+x).toFixed(2)} ${+(+y).toFixed(2)}h${+(+w).toFixed(2)}v${+(+h).toFixed(2)}h${-(+w).toFixed(2)}z"/>`, o:(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#${c}"/>`,
+  s:(x,y,r,c)=>FLAG.p(c,...Array.from({length:10},(_,i)=>{ const a=i*Math.PI/5, q=i%2?r*0.4:+r; return `${(+x+q*Math.sin(a)).toFixed(1)} ${(y-q*Math.cos(a)).toFixed(1)}`; })),
+  p:(c,...l)=>`<path fill="#${c}" d="M${l.join(' ')}z"/>`, l:(c,w,...l)=>`<path fill="none" stroke="#${c}" stroke-width="${w}" d="M${l.join(' ')}"/>`,
+  d:(x,y,n,m,a,b,r,c)=>Array.from({length:n*m},(_,i)=>FLAG.o((+x+i%n*a).toFixed(1),(+y+Math.floor(i/n)*b).toFixed(1),r,c)).join(''), k:(c,...l)=>`<path fill="none" stroke="#${c}" stroke-width="4.4" stroke-dasharray="1 .95" d="M${l.join(' ')}"/>`,
+  u:()=>flagOf({flag:'r 0 0 15 10 012169;l fff 2 1 .7 14 9.3;l fff 2 1 9.3 14 .7;l c8102e .8 .5 .3 14.5 9.7;l c8102e .8 .5 9.7 14.5 .3;r 5.9 0 3.2 10 fff;r 0 3.4 15 3.2 fff;r 6.6 0 1.8 10 c8102e;r 0 4.1 15 1.8 c8102e'})
+};
+const flagOf=t=>t.flag.split(';').map(s=>{ const [k,...a]=s.split(' '); return FLAG[k](...a); }).join('');
 
 /* ---------- 2. CONSTANTS & HELPERS ---------- */
 const $=id=>document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const R=4;                                // canvas pixels per view unit
-const VERSION='14';             // shown on the title screen; it goes up with every version worth keeping
+const VERSION='15, prueba 1';   // shown on the title screen; it goes up with every version worth keeping
 const TOP=16;                             // the view starts at y 16
 let VIEW=[320,208], ZOOM=1, W, VH, H;     // what you see of the pitch, in units. On a phone it is less, so that the players are bigger
 let UI=1;                                 // and what keeps the map and the marks there at the size they always had
@@ -542,8 +809,8 @@ function slotPos(p){
   const x=CX+(fx-0.5)*Wd*(att?0.96+w.wide*0.12:0.66+w.wide*0.1)+(ball.x-CX)*(att?0.16-w.wide*0.06:0.42-w.wide*0.14);
   return {x:clamp(x,PITCH.x0+22,PITCH.x1-22), y:p.dir<0?PITCH.y1-fy*L:PITCH.y0+fy*L};
 }
-function newMatch(home, away, knockout, level, demo, step, host, saving){          // knockout: a draw has to be settled; host: whose ground it is, the user's unless he is the visitor; saving: a match that is nearly over, one of RESCUES
-  M={host:host||home, ground:groundOf(host||home), home:makeSide(home,-1,true,demo?home.form:home.line), away:makeSide(away,1,false,away.form),
+function newMatch(home, away, knockout, level, demo, step, host, saving, where){          // knockout: a draw has to be settled; host: whose ground it is, the user's unless he is the visitor; saving: a match that is nearly over, one of RESCUES; where: the ground of somebody else, when it is nobody's of the two
+  M={host:host||home, where:where||host||home, ground:groundOf(where||host||home), home:makeSide(home,-1,true,demo?home.form:home.line), away:makeSide(away,1,false,away.form),
      score:[0,0], clock:0, half:1, knockout:!!knockout, lv:levelAt(level+(step||0)),
      phase:'kickoff', pt:2.4, over:false, dead:null, box:0, idle:0, demo:!!demo, scorer:null, has:null, mate:null,
      next:null, mine:false, tried:[], triedT:0, flash:0,                                  // who the third button would give you, whether it is you who chooses, and the ones you have just been through
@@ -554,13 +821,13 @@ function newMatch(home, away, knockout, level, demo, step, host, saving){       
      weather:demo?'seca':(Math.random()<0.2?'lluvia':(Math.random()<0.25?'sintética':'seca'))};
   if(saving) Object.assign(M,{rescue:saving, half:2, score:saving.score.slice(), weather:saving.rain?'lluvia':'seca'});
   if(M.ground.cesped&&M.weather!=='lluvia') M.weather=M.ground.cesped==='sintetico'?'sintética':'seca';       // a ground that is known has the turf it has
-  if(M.host.ground&&!demo&&!saving){ M.phase='sede'; M.pt=LOOK; }
+  if(M.where.ground&&!demo&&!saving){ M.phase='sede'; M.pt=LOOK; }
   players=M.home.list.concat(M.away.list);
   buildPal(M.home); buildPal(M.away);
   const own=M.host===M.home.team?M.home:M.away, guest=other(own);
   if(kitClash(own.kit.shirt, guest.kit.shirt)){            // visitor changes strip
-    const k=guest.kit, base=guest.team.kit;
-    k.shirt=base.alt; k.alt=base.shirt; k.shorts=base.alt; k.num=base.shirt;
+    const k=guest.kit, base=guest.team.kit, light=lumOf(base.away||base.alt)>150;
+    k.shirt=base.away||base.alt; k.alt=base.shirt; k.shorts=k.shirt; k.num=!base.away?base.shirt:!light?'#ffffff':lumOf(base.shirt)>150?'#14213d':base.shirt; if(base.away&&k.pattern!=='sash') k.pattern='solid';
     if(kitClash(k.shirt, own.kit.shirt)){ k.shirt='#f2f2f2'; k.alt=base.shirt; k.shorts='#f2f2f2'; k.num=base.shirt; }
     buildPal(M.home); buildPal(M.away);
   }
@@ -1711,7 +1978,7 @@ let boards=null;
 const ADW=112, ADH=15;                                   // eighty centimetres high, next to a player
 const HAIR=['#2a1c14','#17120f','#5a3b22','#3c281a','#8c8c90'];
 function paintStadium(){
-  paintGround(M.ground,M.host,(M.host===M.home.team?M.away:M.home).team,M.weather==='lluvia');
+  paintGround(M.ground,M.host,(M.host===M.home.team?M.away:M.home).team,M.weather==='lluvia',M.where);
 }
 function paintBoards(){
   boards=mk(ADS.length*ADW*R,ADH*R); const c=boards.getContext('2d'); c.scale(R,R);
@@ -1849,7 +2116,7 @@ function printed(num){                                   // what goes on the clo
 }
 const GREYS=Array.from({length:LIGHTS},(_,i)=>{ const v=14+222*Math.pow(i/(LIGHTS-1),1.1); return [v,v,v+3]; });
 function dress(side, gk, num){                           // the colour of each cell, by its material and its light; the figures of his number go in the last place
-  const pal=gk?side.gkPal:side.pal, look=LOOKS[(num+(side===M.home?0:3))%LOOKS.length], skin=ramp(look[0]), hair=ramp(look[1]), shirt=ramp(pal.base), alt=ramp(pal.alt), glove=ramp('#f4f6fa'), over=k=>skin.map((c,i)=>mix(c,hair[i],k));
+  const pal=gk?side.gkPal:side.pal, look=LOOKS[side.team.looks?+side.team.looks[num-1]:(num+(side===M.home?0:3))%LOOKS.length], skin=ramp(look[0]), hair=ramp(look[1]), shirt=ramp(pal.base), alt=ramp(pal.alt), glove=ramp('#f4f6fa'), over=k=>skin.map((c,i)=>mix(c,hair[i],k));
   const ink=new Uint32Array(256); [skin,hair,shirt,ramp(pal.shorts),ramp(pal.socks),ramp(BOOTS[(num+side.team.atk)%BOOTS.length]),alt,gk?shirt:skin,gk?glove:skin,gk?shirt:skin,gk?shirt:alt,over(look[2]),over(look[3]),GREYS,ramp(pal.num)].forEach((l,m)=>l.forEach((c,i)=>{ ink[m+1<<4|i]=packed(c,1); }));
   return {ink, print:gk?null:printed(num), weave:WEAVE[pal.pattern]};
 }
@@ -2022,7 +2289,7 @@ function drawRadar(){
   ctx.save(); ctx.beginPath(); ctx.rect(x0-2,y0-2,w+4,h+4); ctx.clip(); ctx.strokeStyle='#ffc72c'; ctx.lineWidth=0.7;
   path([[0,TOP],[W,TOP],[W,H],[0,H]].map(([u,v])=>{ const [a,d]=ground(u,v); return [x0+a/KX*kx2,y0+(EYE.x-d/KX-PITCH.x0)*ky2]; }),true); ctx.stroke(); ctx.restore();
   const dot=(p,c,k)=>{ const [x,y]=at(p.x,p.y), r=k*UI; ctx.fillStyle=c; ctx.fillRect(x-r,y-r,r*2,r*2); };
-  const tone=s=>{ const c=hex2rgb(s.kit.shirt), l=c[0]*0.3+c[1]*0.59+c[2]*0.11; return l<45?(kitClash(s.kit.alt,other(s).kit.shirt)?'#f2f2f2':s.kit.alt):l<85?shade(s.kit.shirt,1.45):s.kit.shirt; };       // dark shirts would not show on the map
+  const tone=s=>{ const c=hex2rgb(s.kit.shirt), l=c[0]*0.3+c[1]*0.59+c[2]*0.11; return l<45?[s.kit.alt,'#f2f2f2'].find(v=>!kitClash(v,other(s).kit.shirt))||'#8a94a3':l<88?shade(s.kit.shirt,88/l):s.kit.shirt; };       // dark shirts would not show on the map
   for(const s of [M.away,M.home]){ const c=tone(s); for(const p of s.list) dot(p,p.role==='GK'?s.gkPal.base:c,1.15); }
   if(M.control) { dot(M.control,'#12307c',2); dot(M.control,'#ffc72c',1.45); }
   dot(ball,'#ffffff',1.1);
@@ -2096,7 +2363,10 @@ function draw(){
    Rows of the painting of the far side: 44.6 is the grass at the hoardings, and less is higher up. */
 const STADIUMS={};
 function estadio(sheet){ STADIUMS[sheet.club]=sheet; }
-const groundOf=t=>STADIUMS[t.id]||STADIUMS['*'];         // a club without a sheet of its own plays on the plain ground
+const groundOf=t=>STADIUMS[t.id]||(t.land?STADIUMS[t.id]=homeland(t):STADIUMS['*']);         // a club without a sheet of its own plays on the plain ground
+function homeland(t){                                    // and a national team, on the one of its land, with the houses and the mountains in an order of its own
+  const G=STADIUMS['*'+t.land], n=NATIONS.indexOf(t)+1; return {...G, club:t.id, paisaje:{...G.paisaje, semilla:n, cerros:G.paisaje.cerros.map((c,i)=>({...c, semilla:n*10+i, ...(c.cumbres&&{cumbres:c.cumbres.map(([x,...l])=>[(x+n*23)%100,...l])})}))}};
+}
 const S=4;                                               // cells in a unit of the view
 const GLOW=47;                                           // the bottom of the painting
 let GTOP=-120;                                           // the top of the painting: as high as each ground needs
@@ -2232,7 +2502,7 @@ function drawPlant(s,kind,x,y,k,seed){
 const SHADES=new Map(), shades=h=>{ let r=SHADES.get(h); if(!r) SHADES.set(h,r=ramp(h)); return r; }, pickOf=(l,t)=>l[Math.floor(t*l.length)];
 function dressers(club,foe){                             // hands over what each one wears
   const a=club.kit, plain=['#e9e4d8','#3c4a6e','#b39a78','#6b7480','#8c4a42','#35453c',a.alt,a.shirt];
-  return id=>{ const fan=hash(id,2)<(foe?0.86:0.64), cap=hash(id,9)<0.2; return {shirt:shades(fan?a.shirt:pickOf(plain,hash(id,3))), alt:shades(fan?a.alt:pickOf(plain,hash(id,3))), weave:fan?WEAVE[a.pattern]:0, skin:shades(pickOf(LOOKS,hash(id,4))[0]), hair:shades(cap?(hash(id,10)<0.5?a.shirt:a.alt):pickOf(HAIR,hash(id,5))), legs:shades(pickOf(['#34456e','#3a3d44','#6e6450','#26292f'],hash(id,6))), long:!cap&&hash(id,12)<0.26, beard:hash(id,12)>0.7, scarf:[a.shirt,a.alt]}; };
+  return id=>{ const fan=hash(id,2)<(foe?0.86:0.64), cap=hash(id,9)<0.2; return {shirt:shades(fan?a.shirt:pickOf(plain,hash(id,3))), alt:shades(fan?a.alt:pickOf(plain,hash(id,3))), weave:fan?WEAVE[a.pattern]:0, skin:shades(LOOKS[club.looks?+pickOf(club.looks,hash(id,4)):Math.floor(hash(id,4)*LOOKS.length)][0]), hair:shades(cap?(hash(id,10)<0.5?a.shirt:a.alt):pickOf(HAIR,hash(id,5))), legs:shades(pickOf(['#34456e','#3a3d44','#6e6450','#26292f'],hash(id,6))), long:!cap&&hash(id,12)<0.26, beard:hash(id,12)>0.7, scarf:[a.shirt,a.alt]}; };
 }
 const BOOT=ramp('#2a2b30'), INKS=new Map(), inked=(t,l)=>{ let r=INKS.get(t); if(!r) INKS.set(t,r=[]); return r[l]||(r[l]=t.map(c=>packed(c,l/64))); };          // a colour from shade to light, seen in this much of it
 function outfit(o,L){                                    // the colours of all he wears, in this much light, by material
@@ -2289,20 +2559,26 @@ function spell(t,seats,rows){                            // a word written with 
   return (i,r)=>(at[r-up]||[])[i-from+1]||0;
 }
 
+const CLOTHS=new Map();
+function clothOf(t){                                     // the flag of a country as the public waves it: 100 cells by 66. Of a club, nothing: they are of its colours
+  if(!t.flag) return null; let r=CLOTHS.get(t); if(r) return r; const c=mk(100,66), g=c.getContext('2d'), e=document.createElement('div'); g.scale(100/30,66/20); e.innerHTML=`<svg>${flagOf(t)}</svg>`;
+  for(const n of e.firstChild.children){ const at=k=>n.getAttribute(k), p=new Path2D(at('d')||''); if(at('r')) p.arc(at('cx'),at('cy'),at('r'),0,7); if(at('stroke')){ g.strokeStyle=at('stroke'); g.lineWidth=at('stroke-width'); g.setLineDash((at('stroke-dasharray')||'').split(' ').filter(Boolean).map(Number)); g.stroke(p); } else { g.fillStyle=at('fill'); g.fill(p); } }
+  CLOTHS.set(t,r=g.getImageData(0,0,100,66).data); drop([c]); return r;
+}
 /* --- everything that is built along the far touchline. It is painted as it is seen from the camera: each row is further back and higher than the one before it, so it is smaller, the stairs lean
    towards the middle as they go up, and the roof comes out over those who sit under it. a: along the pitch, from its middle; d: from the camera; z: over the grass; all in view units --- */
 const seenAt=(d,z)=>rowOf(EYE.up-(EYE.up-z)*DF/d);       // the row where something that is further back is seen, straight ahead
-function paintStand(G,host,guest,wet){
+function paintStand(G,host,guest,wet,where){             // where: whose ground it is. When it is neither of the two, the public is half and half, by turns
   const day=wet?0.8:1, C=G.colores||{}, full=G.lleno||0.85, P=G.paisaje||{}, gap=(G.franja||0)*M1, D0=DF+gap, along=m=>(m-42)*M1;                // D0: the wall before the first row
-  const main=hex2rgb(C.muro||host.kit.shirt), second=hex2rgb(host.kit.alt), tones=rgbs([].concat(C.grada||CONCRETE)), GREY=tones[1]?hex2rgb(CONCRETE):tones[0], RAIL=hex2rgb('#f2c14e'), STEEL=hex2rgb('#d5dde2'), ZINC=hex2rgb(C.techo||'#d5dde2'), DARK=hex2rgb('#101a2b'), WHITE=[244,245,242];
+  const neutral=where!==host&&where!==guest, main=hex2rgb(C.muro||where.kit.shirt), second=hex2rgb(where.kit.alt), tones=rgbs([].concat(C.grada||CONCRETE)), GREY=tones[1]?hex2rgb(CONCRETE):tones[0], RAIL=hex2rgb('#f2c14e'), STEEL=hex2rgb('#d5dde2'), ZINC=hex2rgb(C.techo||'#d5dde2'), DARK=hex2rgb('#101a2b'), WHITE=[244,245,242];
   /* from the wall up and back: rows of people, what is behind the last one, a parapet or the boxes, more rows, and the roof, as low as it can be without hiding anybody */
   const plan=(T,i)=>{ const l=[], A0=along(T.desde), A1=along(T.hasta), every=(T.escaleras||7)*M1, wide=1.15*M1, first=A0+(every-wide)/2, doors=Array.from({length:T.entradas||0},(_,k)=>A0+(A1-A0)*(k+1)/(T.entradas+1)); let d=D0+4, z=PARAPET-7.4, rows=null, roof=null;
     T.pisos.forEach((n,j)=>{ const end=j===T.pisos.length-1;
       if(n==='palcos'){ l.push({k:'palcos',d,z,h:2.6*M1,j}); z+=2.6*M1; return; }
       if(j){ l.push({k:'baranda',d,z,h:1.1*M1,j}); z+=1.1*M1-7.4; d+=4; }
-      l.push(rows={k:'filas',d,z,rows:n,word:!j&&T.butacas?bare(named(T.butacas,host)):'',j}); d+=n*TREAD; z+=(n-1)*RISER; const h=(!end?0.85:T.techo?3.4:2.7)*M1; l.push({k:'fondo',d,z,h,open:end&&!T.techo}); if(!end) z+=h; });
+      l.push(rows={k:'filas',d,z,rows:n,word:!j&&T.butacas?bare(named(T.butacas,where)):'',j}); d+=n*TREAD; z+=(n-1)*RISER; const h=(!end?0.85:T.techo?3.4:2.7)*M1; l.push({k:'fondo',d,z,h,open:end&&!T.techo}); if(!end) z+=h; });
     const box=l[l.length-1].k==='palcos'; if(box&&T.techo) l.push({k:'fondo',d,z,h:1.3*M1}); if(T.techo){ const e=Math.max(D0+8,rows.d-1.5*M1), y=EYE.up-(EYE.up-(box?z:z+1.42*M1))*e/(box?d:d-TREAD*0.4)+0.35*M1; roof={d:e,z:y,lid:y+1.9*M1,to:d+6,up:y+1.9*M1+(d+6-e)*0.05}; }
-    const back=roof?[roof.to,roof.up]:[d,box?z:z+2.7*M1]; return {T,i,l,rows,roof,back,A0,A1,every,wide,first,doors,foe:T.visita&&T.visita.map(along),top:Math.min(seenAt(...back),roof?seenAt(roof.d,roof.lid):1e9),
+    const back=roof?[roof.to,roof.up]:[d,box?z:z+2.7*M1]; return {T,i,l,rows,roof,back,A0,A1,every,wide,first,doors,foe:a=>neutral?(Math.floor((a-first)/every)>>1)%2!==0:!!T.visita&&a>along(T.visita[0])&&a<along(T.visita[1]),top:Math.min(seenAt(...back),roof?seenAt(roof.d,roof.lid):1e9),
       stair:a=>a>=first&&(a-first)%every<wide, block:a=>Math.floor((a-first)/every)+1, door:a=>doors.some(c=>Math.abs(a-c)<1.1*M1)}; };
   SIZES.clear(); const plans=(G.gradas||[]).map(plan), front=seenAt(D0,PARAPET), foot=seenAt(D0,0), top=Math.min(front,...plans.map(p=>p.top)), hz=clamp(top+36,-240,-24), lamps=Math.min(-140,top-34);
   GTOP=Math.floor(Math.min(top-10,hz-60,(G.torres||[]).length?lamps-26:0,P.edificios?front-160:0,P.iglesia===undefined?0:front-215));
@@ -2328,7 +2604,7 @@ function paintStand(G,host,guest,wet){
         const k=cloths.findIndex(c=>a>=c&&a<c+75); if(k<0) return; const i=(a-cloths[k])*3.52, f=(0.9+0.1*Math.cos(i*0.1))*day, m=k%2?y+y0>>1:y0; s.bar(x,y+14,m-(k%2?0:14),k%2||Math.floor(i/44)%2?main:second,f); if(k%2) s.bar(x,m,y0-14,second,f); }); },
     palcos(s,p,q){ const [A,B]=(p.T.palcos||[p.T.desde,p.T.hasta]).map(along), sill=q.z+0.95*M1, lintel=q.z+q.h-0.2*M1, every=(a,n,k)=>((a-A)%(n*M1))*ARC/q.d<k, glass=Array.from({length:12},(_,i)=>packed([52,64,88],1.03-i*0.042)); face(s,p.A0,p.A1,q.d,q.z,q.z+q.h,(x,a,y,y0)=>{ s.bar(x,y,y0,GREY,0.62*day); s.bar(x,y,row(x,q.d,lintel),GREY,0.95*day); });
       face(s,A,B,q.d,sill,lintel,(x,a,y,y0)=>{ for(let i=0,h=(y0-y)/12;i<12;i++) s.ink(x,Math.round(y+i*h),Math.round(y+(i+1)*h),glass[i]); if(every(a,3.4,8)) s.bar(x,y,y0,[96,106,118],0.8); });
-      for(let i=0,a=A+9;a<B-8;i++,a+=SEAT*(hash(i,63+q.j)<0.3?2.1:1.15)) if(hash(i,64+q.j)<0.8){ const [x,y,u]=spot(a,q.d+6,sill-0.42*M1); if(x>s.ox-60&&x<s.ox+s.w+60) sitter(s,F.fan+lookOf(a/q.d)*7+[0,1,2,0,1,3][Math.floor(hash(i,65+q.j)*6)],x,y,ours(i*7+900+q.j),0.7,u*M1*0.96/SIDE_M,a<0); }
+      for(let i=0,a=A+9;a<B-8;i++,a+=SEAT*(hash(i,63+q.j)<0.3?2.1:1.15)) if(hash(i,64+q.j)<0.8){ const [x,y,u]=spot(a,q.d+6,sill-0.42*M1); if(x>s.ox-60&&x<s.ox+s.w+60) sitter(s,F.fan+lookOf(a/q.d)*7+[0,1,2,0,1,3][Math.floor(hash(i,65+q.j)*6)],x,y,(neutral&&p.foe(a)?theirs:ours)(i*7+900+q.j),0.7,u*M1*0.96/SIDE_M,a<0); }
       face(s,A,B,q.d,sill,lintel,(x,a,y,y0)=>{ const k=(a-A)*3.52; for(let j=y;j<y0;j++) if((k+(j-y)*0.6)%192<48) s.over(x,j,[190,216,236],0.2); if(every(a,1.7,2)) s.bar(x,y,y0,STEEL,0.95*day); else if(every(a,1.7,6)) s.bar(x,y,y0,STEEL,0.72*day); });          // the glass, over whoever is behind it
       face(s,A,B,q.d,q.z,sill,(x,a,y,y0)=>{ s.bar(x,y,y0,GREY,0.98*day); s.bar(x,y,y+6,STEEL,day); s.bar(x,y+6,y+10,GREY,0.6*day); s.bar(x,row(x,q.d,q.z+0.5*M1),row(x,q.d,q.z+0.26*M1),main,0.95*day); s.bar(x,y0-8,y0,GREY,0.5*day); }); }
   };
@@ -2338,14 +2614,14 @@ function paintStand(G,host,guest,wet){
       for(let y=row(x,d1,R.lid+(d1-R.d)*k),to=row(x,d0,R.lid+(d0-R.d)*k);y<to;y++){ const d=(EYE.up-R.lid+R.d*k)/((y+0.5+low)/cos[x]/ARC+k), a=d*t-A0, q=(d-R.d)/(R.to-R.d), u=a%9.8; let c=ZINC, f=u<0.7?0.8:u<1.4?1.1:1.02-0.16*q;
         if(solar&&q>0.12&&q<0.88){ const v=(a-25)%77; if(a>25&&v<67&&a<A1-A0-30){ const bar=Math.abs(q-0.5)<0.05||v%5.6<0.5; c=bar?[120,150,196]:[30,52,104]; f=1; } } s.bar(x,y,y+1,c,f*day); } }
     face(s,A0,A1,R.d,R.z,R.lid,(x,a,y,y0)=>{ const m=row(x,R.d,plate), v=((a-A0)*3.52)%72, z=y0-4-Math.round((v<36?v:71-v)*(y0-m-8)/36); s.bar(x,m,y0,DARK,0.95); s.bar(x,m,m+4,STEEL,0.5*day); s.bar(x,y0-4,y0,STEEL,0.42*day); s.bar(x,z-4,z-2,STEEL,0.62*day); s.bar(x,z-2,z,STEEL,0.4*day); s.bar(x,y,m,main,0.98*day); s.bar(x,y,y+6,[255,255,255],0.95*day); s.bar(x,m-10,m,main,0.6*day); }); };
-  const flag=(s,g,k)=>{ s.box(g.x,g.y-168,4,168,[70,60,50],1); s.box(g.x,g.y-168,1,168,[70,60,50],1.6); for(let i=4;i<104;i++){ const a=i*0.075+g.n+k*2.2, y=g.y-166+Math.round(Math.sin(a)*6.8*Math.min(1,i/32)), f=(0.94+0.16*Math.cos(a))*day; s.box(g.x+i,y,1,22,g.c,f); s.box(g.x+i,y+22,1,22,g.d,f); s.box(g.x+i,y+44,1,22,g.c,f); } };
+  const flag=(s,g,k)=>{ s.box(g.x,g.y-168,4,168,[70,60,50],1); s.box(g.x,g.y-168,1,168,[70,60,50],1.6); for(let i=4;i<104;i++){ const a=i*0.075+g.n+k*2.2, y=g.y-166+Math.round(Math.sin(a)*6.8*Math.min(1,i/32)), f=(0.94+0.16*Math.cos(a))*day; if(g.cloth) for(let j=0,o=(i-4)*4;j<66;j++,o+=400) s.set(g.x+i,y+j,[g.cloth[o],g.cloth[o+1],g.cloth[o+2]],f); else { s.box(g.x+i,y,1,22,g.c,f); s.box(g.x+i,y+22,1,22,g.d,f); s.box(g.x+i,y+44,1,22,g.c,f); } } };
   /* the public, the furthest row first, with the posts and the flags that there are among them. Who sits where, and how, is thought of once, and nobody gets up but for a goal of his team. mood: which half is on its feet, and whether they are the visitors */
   const castOf=(p,q)=>{ const l=[], seats=Math.floor((p.A1-p.A0-6)/SEAT), from=(p.A0+p.A1-seats*SEAT)/2, word=q.word&&spell(q.word,seats,q.rows), post=p.roof&&q===p.rows?Math.min(2,q.rows-1):-1, seed=(p.i*40+q.j*9+3)*131;
     for(let r=q.rows-1;r>=0;r--){ const d=q.d+(r+0.55)*TREAD, z=q.z+r*RISER, L=lit(p,d,z); if(r===post-1) l.push({draw:s=>posts(s,p,q.d+post*TREAD+2,q.z+post*RISER)});
       for(let n=0;n<seats;n++){ const a=from+(n+0.5+(word?0:r%2*0.5-0.25))*SEAT; if(p.stair(a-5)||p.stair(a+5)||r<6&&(p.door(a-5)||p.door(a+5))) continue;
         const id=seed+r*401+n, t=hash(id,1)/full, on=word?word(n,r):0, [x,y,u]=spot(a,d,z), m=u*M1;
         if(word) l.push({x,draw(s){ const c=on>1?WHITE:tones[0], W=Math.round(SEAT*u*0.84), X=Math.round(x)-(W>>1), Y=Math.round(y-m*0.8), H=Math.round(m*0.42); for(let j=0;j<H;j++){ const e=Math.max(0,3-j); s.box(X+e,Y+j,W-e*2,1,c,(j<4?1.25:j>H-6?0.7:1)*L); if(j>=4&&j<=H-6) s.box(X+W-5,Y+j,5,1,c,0.8*L); } }});                          // his seat
-        if(t>=1||on) continue; const away=!!p.foe&&a>p.foe[0]&&a<p.foe[1], calm=t<0.36?0:t<0.67?1:t<0.84?2:3, side=lookOf(a/d), o=(away?theirs:ours)(id), light=L*(0.93+0.1*hash(id,11)), k=m*0.96/SIDE_M, flip=side?a<0:hash(id,7)<0.5, jump=hash(id,14)*16; people.push([away,a]);
+        if(t>=1||on) continue; const away=p.foe(a), calm=t<0.36?0:t<0.67?1:t<0.84?2:3, side=lookOf(a/d), o=(away?theirs:ours)(id), light=L*(0.93+0.1*hash(id,11)), k=m*0.96/SIDE_M, flip=side?a<0:hash(id,7)<0.5, jump=hash(id,14)*16; people.push([away,a]);
         l.push({x,draw(s,mood){ const up=mood&&away===mood.away&&id%2===mood.half, kind=up?4+id%3:calm; sitter(s,F.fan+side*7+kind,x,y-(up?jump:0),o,light,k,flip,null,kind===6); }}); }
       for(const g of flags) if(g.p===p&&g.q===q&&g.r===r) l.push({x:g.x,draw:(s,mood)=>flag(s,g,mood&&g.away===mood.away?mood.half:0)}); }
     return l; };
@@ -2359,15 +2635,15 @@ function paintStand(G,host,guest,wet){
       s.box(x-104,y,210,96,DARK,1); for(let j=0;j<4;j++) for(let i=0;i<6;i++){ const X=x-96+i*34, Y=y+8+j*22; s.box(X,Y,26,14,[255,250,226]); s.box(X,Y+10,26,4,[214,206,170]); s.box(X+4,Y+3,18,4,[255,255,250]); } }
     if(G.pantalla!==undefined){ const a=along(G.pantalla), z=highAt(front-82), d=D0-1; for(const o of [-41,35]) face(s,a+o,a+o+5,d,0,z,(x,b,y,y0)=>s.bar(x,y,y0,STEEL,0.75*day));
       face(s,a-61,a+61,d,z-71,z,(x,b,y,y0)=>{ s.bar(x,y,y0,DARK,1); if(Math.abs(b-a)>58) return; const m=y+8+Math.round((y0-y)*0.2); s.bar(x,m,y0-8,[14,30,66],1); s.bar(x,y+8,m,b<a?main:second,1); for(let j=y+8;j<y0-8;j+=4) s.over(x,j,[0,0,0],0.16); }); } };
-  const ink=C.letras||(lumOf(C.muro||host.kit.shirt)>150?'#12203c':'#ffffff'), write=(t,a,d,z,size,c)=>signs.push({t,a,d,z,size,ink:c||ink}), hides=Math.max(0,EYE.up-(EYE.up-ADH)*D0/DF);          // hides: how much of the wall is behind the hoardings
-  for(const p of plans){ const {T,A0,A1,rows,roof:R}=p, own=host.signs, names=(T.letreros&&own.letreros||T.letreros||[]).map(t=>named(t,host)), many=m=>Math.max(1,Math.round((T.hasta-T.desde)/m)), last=p.l[p.l.length-1], seats=p.l[0];
+  const ink=C.letras||(lumOf(C.muro||where.kit.shirt)>150?'#12203c':'#ffffff'), write=(t,a,d,z,size,c)=>signs.push({t,a,d,z,size,ink:c||ink}), hides=Math.max(0,EYE.up-(EYE.up-ADH)*D0/DF);          // hides: how much of the wall is behind the hoardings
+  for(const p of plans){ const {T,A0,A1,rows,roof:R}=p, own=where.signs, names=(T.letreros&&own.letreros||T.letreros||[]).map(t=>named(t,where)), many=m=>Math.max(1,Math.round((T.hasta-T.desde)/m)), last=p.l[p.l.length-1], seats=p.l[0];
     if(names.length&&(R||last.open)) for(let k=0,m=many(17);k<m;k++) write(names[k%names.length],A0+(A1-A0)*(k+0.5)/m,R?R.d:last.d,R?R.z+1.25*M1:last.z+2.1*M1,R?12:10.2);
-    if(T.muro) for(let k=0,m=many(15);k<m;k++) write(named(own.muro||T.muro,host),A0+(A1-A0)*(k+0.5)/m,D0,(hides+PARAPET-3)/2,Math.min(9.1,(PARAPET-3-hides)*0.84));
-    for(let i=0,m=many(8);i<m;i++){ const a=A0+(A1-A0)*(i+0.2+hash(i,121+p.i)*0.6)/m; if(seats.word&&Math.abs(a+12-(A0+A1)/2)<seats.word.length*2.5*SEAT+24) continue; const away=p.foe&&a>p.foe[0]&&a<p.foe[1], [c,d]=away?rgbs([guest.kit.shirt,guest.kit.alt]):[main,second], r=Math.floor(hash(i,122)*Math.max(1,seats.rows-2)), [x,y]=spot(a,seats.d+r*TREAD,seats.z+r*RISER+8); flags.push({p,q:seats,r,x:Math.round(x),y:Math.round(y),away:!!away,c:i%3?c:d,d:i%3?d:c,n:i}); } }
+    if(T.muro) for(let k=0,m=many(15);k<m;k++) write(named(own.muro||T.muro,where),A0+(A1-A0)*(k+0.5)/m,D0,(hides+PARAPET-3)/2,Math.min(9.1,(PARAPET-3-hides)*0.84));
+    for(let i=0,m=many(8);i<m;i++){ const a=A0+(A1-A0)*(i+0.2+hash(i,121+p.i)*0.6)/m; if(seats.word&&Math.abs(a+12-(A0+A1)/2)<seats.word.length*2.5*SEAT+24) continue; const away=p.foe(a), whose=away?guest:host, [c,d]=away||neutral?rgbs([whose.kit.shirt,whose.kit.alt]):[main,second], r=Math.floor(hash(i,122)*Math.max(1,seats.rows-2)), [x,y]=spot(a,seats.d+r*TREAD,seats.z+r*RISER+8); flags.push({p,q:seats,r,x:Math.round(x),y:Math.round(y),away,c:i%3?c:d,d:i%3?d:c,n:i,cloth:clothOf(whose)}); } }
   crowd(s);
-  const lawn=rgbs(turf()); for(let x=0;x<w;x++){ const y0=row(x,D0,0), y1=row(x,DF,0)+2, sin=tan[x]*cos[x]; for(let y=y0;y<y1;y++){ const l=EYE.up*ARC/(y+0.5+low), a=l*sin, c=track(G,Math.max(0,Math.abs(a)-DE),Math.max(0,l*cos[x]-DF)); s.set(x,y,c||lawn[Math.floor((a+LEN/2)/BAND)&1],c?(0.94+0.1*noise(x*0.15,y*0.15))*day:y-y0<8?0.7:0.97); } for(let y=y1;y<h;y++) s.px[y*w+x]=0; }          // the ground from there to the hoardings
+  const lawn=rgbs(turf()); for(let x=0;x<w;x++){ const y0=row(x,D0,0), y1=row(x,Math.min(DF,DE/Math.abs(tan[x])),0)+2, sin=tan[x]*cos[x]; for(let y=y0;y<y1;y++){ const l=EYE.up*ARC/(y+0.5+low), a=l*sin, c=track(G,Math.max(0,Math.abs(a)-DE),Math.max(0,l*cos[x]-DF)); s.set(x,y,c||lawn[Math.floor((a+LEN/2)/BAND)&1],c?(0.94+0.1*noise(x*0.15,y*0.15))*day:y-y0<8?0.7:0.97); } for(let y=y1;y<h;y++) s.px[y*w+x]=0; }          // the ground from there to the hoardings: to those behind the goal, past the corner
   poles(s); if(G.pantalla!==undefined){ const a=along(G.pantalla), d=D0-1, z=highAt(front-82); write(()=>M.score.join(' - '),a,d,z-37,30.8,'#ffe27a'); write(()=>M.home.team.code+'  '+M.away.team.code,a,d,z-58,14.8,'#ffe27a'); }
-  const out={img:s.strips(), wide:w, high:h, mid, low, y0:GTOP, top, hz, foot, front, gap, signs, people, crowd:(s,mood)=>{ crowd(s,mood); poles(s); }, ends:[0,1].map(side=>paintEnd((G.cabeceras||[])[side]||{},side,host,guest,G,day,hz,front))}; GROVE.clear(); return out;
+  const out={img:s.strips(), wide:w, high:h, mid, low, y0:GTOP, top, hz, foot, front, gap, signs, people, crowd:(s,mood)=>{ crowd(s,mood); poles(s); }, ends:[0,1].map(side=>paintEnd({...(G.cabeceras||[])[side],...(neutral&&{visita:!!side})},side,host,guest,G,day,hz,front,where))}; GROVE.clear(); return out;
 }
 
 /* the running track, if there is one: what it has at a place that is out past the hoardings, behind a goal (e) and on a long side (d) */
@@ -2376,8 +2652,8 @@ function track(G,e,d){
 }
 /* --- what is behind a goal. The camera only turns, so from it this always looks the same. It is painted by angles: a column for each direction, and down it how far below
    the horizon things are seen. It is done as at the left end, from the outside in to the corner; e: how far behind the hoardings; z: how high; both in view units --- */
-function paintEnd(E,side,host,guest,G,day,hz,front){
-  const C=G.colores||{}, P=G.paisaje||{}, tones=rgbs([].concat(C.grada||CONCRETE)), main=hex2rgb(C.muro||host.kit.shirt), RAIL=hex2rgb('#f2c14e'), WHITE=[244,245,242], full=G.lleno||0.85, wear=dressers(E.visita?guest:host,E.visita), lawn=hex2rgb(turf()[0]);
+function paintEnd(E,side,host,guest,G,day,hz,front,where){
+  const C=G.colores||{}, P=G.paisaje||{}, tones=rgbs([].concat(C.grada||CONCRETE)), main=hex2rgb(C.muro||where.kit.shirt), RAIL=hex2rgb('#f2c14e'), WHITE=[244,245,242], full=G.lleno||0.85, wear=dressers(E.visita?guest:host,E.visita), lawn=hex2rgb(turf()[0]);
   const gap=(G.franja||0)*M1, corner=Math.atan2(DE+gap,DF+gap), margin=0.035, w=Math.ceil((WIDEST-corner+margin)*ARC), sin=Float32Array.from({length:w},(_,x)=>Math.sin(WIDEST-x/ARC)), tan=sin.map(v=>v/Math.sqrt(1-v*v)), last=Math.floor((WIDEST-corner)*ARC);          // last: the column of the corner, where the painting of the far side ends; past it only what sticks out
   const row=(x,e,z)=>Math.round(((EYE.up-z)*sin[x]/(DE+e)-NEAREST)*ARC), place=(e,d,z)=>{ const t=Math.atan2(DE+e,d), r=Math.hypot(DE+e,d); return [(WIDEST-t)*ARC, ((EYE.up-z)/r-NEAREST)*ARC, ARC/r]; };          // place: where something is seen, and the cells in a view unit there
   const h=row(0,0,0)+6, s=cells(w,h), rows=E.filas||0, high=PARAPET, floor=high-7.4, step=RISER, deep=TREAD, at=r=>gap+4+r*deep, end=DF+gap-10, rim=new Int32Array(w).fill(1e9), roof=new Int32Array(w).fill(1e9);          // floor: that of the first row; step, deep: from each row to the next; end: how far away the stand goes; rim: where the wall in front begins in each column; roof: where the stand does
@@ -2402,7 +2678,8 @@ function paintEnd(E,side,host,guest,G,day,hz,front){
   sit(s);
   /* the wall in front, and the ground from there to the hoardings */
   for(let x=0;x<=last;x++){ const a=rim[x], b=row(x,gap,0), k=ARC*sin[x]/(DE+gap)/S, d=(DE+gap)/tan[x], n=v=>Math.max(1,Math.round(v*k)); s.box(x,a,1,b-a,main,(((end-d)%59+59)%59<1?0.7:0.86)*day); s.box(x,a,1,n(6),RAIL,0.95*day); s.box(x,a,1,n(2),WHITE,day); s.box(x,a+n(6),1,n(4),main,0.6*day); s.box(x,b-n(8),1,n(8),main,0.6*day);
-    for(let y=b,to=row(x,0,0)+1;y<to;y++){ const l=EYE.up/(NEAREST+y/ARC), e=l*sin[x]-DE, f=l*Math.sqrt(1-sin[x]*sin[x]), c=track(G,e,Math.max(0,f-DF)); s.set(x,y,c||lawn,c?(0.94+0.1*noise(x*0.15,y*0.15))*day:y-b<8?0.7:0.97); } }
+    const to=row(x,0,0)+1; for(let y=b;y<to;y++){ const l=EYE.up/(NEAREST+y/ARC), e=l*sin[x]-DE, f=l*Math.sqrt(1-sin[x]*sin[x]), c=track(G,e,Math.max(0,f-DF)); s.set(x,y,c||lawn,c?(0.94+0.1*noise(x*0.15,y*0.15))*day:y-b<8?0.7:0.97); }
+    for(let y=to;y<h;y++) s.px[y*w+x]=0; }          // the foot of a wide building near the corner would come out under the hoardings
   const all=s.done(), img=Array.from({length:Math.ceil(w/PIECE)},(_,i)=>{ const c=mk(Math.min(PIECE,w-i*PIECE),Math.min(h,row(Math.min(i*PIECE,last),0,0)+3)); c.getContext('2d').drawImage(all,-i*PIECE,0); return c; }); drop([all]);          // in pieces, each as high as it needs to be
   return {img, wide:w, sit, foot:x=>rim[x], rows, away:!!E.visita};
 }
@@ -2414,10 +2691,10 @@ function lettering({t,size,ink}){
   m.font=f; m.textBaseline='middle'; m.fillStyle=ink; m.fillText(t,2,g.height*0.54); LETTERS.set(k,g); return g;
 }
 const drop=l=>{ for(const c of l) if(c) c.width=c.height=0; };          // a canvas that nobody will look at again: phones allow so many, and take their time to clear them
-function paintGround(G,host,guest,wet){                  // kept while the same clubs meet on the same ground
-  const l=G.club+wet, k=[host.id,host.short,host.ground,guest.id,wet].join();
+function paintGround(G,host,guest,wet,where){            // kept while the same clubs meet on the same ground
+  const l=G.club+wet, k=[host.id,guest.id,where.id,where.short,where.ground,wet].join();
   if(painted[0]!==l){ drop([land]); land=paintLand(G.paisaje||{},wet); painted[0]=l; }
-  if(painted[1]!==k){ if(stand) drop([...stand.img,...stand.ends.flatMap(e=>e.img)]); quiet(); stand=paintStand(G,host,guest,wet); painted[1]=k; }
+  if(painted[1]!==k){ if(stand) drop([...stand.img,...stand.ends.flatMap(e=>e.img)]); drop(LETTERS.values()); LETTERS.clear(); quiet(); stand=paintStand(G,host,guest,wet,where); painted[1]=k; }
 }
 /* how far from the goal the nearest of their own people are, along the far touchline: the scorer runs there */
 function fansOf(side){
@@ -2427,7 +2704,7 @@ function fansOf(side){
 /* A goal: the public of whoever scored gets up with their arms in the air, one half and then the other. Only the stretch that can be seen meanwhile, from the goal to where he runs */
 function quiet(){ if(party) drop([...party,...party.ends||[]]); party=null; }          // everybody sits down again
 function cheers(side){
-  const mine=side.team===M.host; roar(mine?1:0.5,1); chant(mine?0.13:0.06); quiet(); if(!stand||M.demo) return;
+  const mine=side.team===M.host, many=mine||M.where!==M.host; roar(many?1:0.5,1); chant(many?0.13:0.06); quiet(); if(!stand||M.demo) return;
   const v=look(), pens=M.phase==='pens', u=M.phase==='goal'?framing(M.to):cam, wide=(t,F)=>[-1,1].map(i=>stand.mid+(t+i*Math.atan(W/2/F))*ARC), [l,r]=pens?wide(0,DF*BACK):[wide(v.t,v.F),wide(u.turn,u.lens)].reduce((a,b)=>[Math.min(a[0],b[0]),Math.max(a[1],b[1])]);
   const x0=Math.max(0,Math.round(l)-60), w=Math.min(stand.wide,Math.round(r)+60)-x0, side0=Math.cos(Math.max(Math.abs(x0-stand.mid),Math.abs(x0+w-stand.mid))/ARC), y0=Math.max(0,Math.round((-64+LEVEL)*S*side0-stand.low)), h=Math.round((stand.front-stand.y0)*S)-y0, i=v.t>0?1:0, E=stand.ends[i], ex=Math.max(0,Math.floor((WIDEST-Math.abs(v.t)-Math.atan(W/2/v.F)-0.03)*ARC));
   const up=half=>{ if(w<1) return null; const s=cells(w,h,x0,y0); stand.crowd(s,{half,away:!mine}); return s.done(); }, behind=half=>{ const s=cells(E.wide-ex,E.foot(ex),ex,0); E.sit(s,half); return s.done(); };
@@ -2645,6 +2922,34 @@ estadio({
   },
 });
 
+/* El de Costa Rica, en La Sabana. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
+estadio({
+  club: 'crc',
+  ciudad: 'San José',
+  cesped: 'natural',
+  lleno: 0.98,
+  franja: 4,
+  pista: '#b4563c',                               // la pista de atletismo
+  colores: { muro: '#c8202f', techo: '#eef1f4', grada: ['#c8202f', '#1c3f94', '#c8202f'] },
+
+  gradas: [                                       // dos pisos con palcos en medio, y el techo blanco
+    { desde: -2, hasta: 86, pisos: [5, 'palcos', 5], techo: true, visita: [76, 86],
+      letreros: ['{ESTADIO}', '{CLUB}'], muro: '{CLUB}' },
+  ],
+  cabeceras: [{ filas: 7 }, { filas: 7 }],
+
+  paisaje: {                                      // los edificios de La Sabana y, detrás, los cerros de Escazú
+    cerros: [
+      { alto: [16, 26], cumbres: [[28, 60, 18, 26], [46, 48, 16, 22]], ondas: 6, rugoso: 6, tonos: ['#5d86a0', '#86aeb0'], bruma: 0.36, semilla: 161 },
+      { alto: [2, 9], ondas: 9, tonos: ['#3f7d52', '#559a5c'], bruma: 0.1, semilla: 162 },
+    ],
+    edificios: 1,
+    casas: 0.35,
+    arboles: ['copa', 'cipres'],
+    semilla: 9,
+  },
+});
+
 /* El de Pital de San Carlos. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
   club: 'PIT',
@@ -2721,6 +3026,235 @@ estadio({
   },
 });
 
+/* Una ciudad alta entre montañas secas con nieve arriba, para las selecciones con land: 'altiplano' en src/nations.js. */
+estadio({
+  club: '*altiplano',
+  cesped: 'natural',
+  lleno: 0.95,
+
+  gradas: [
+    { desde: 3, hasta: 81, pisos: [5, 4], visita: [71, 81], letreros: ['{CLUB}', '{ESTADIO}'], muro: '{CLUB}' },
+  ],
+  cabeceras: [{ filas: 7 }, { filas: 7 }],
+  torres: [0, 84],
+
+  paisaje: {
+    cerros: [
+      { alto: [20, 34], cumbres: [[36, 70, 17, 21], [78, 60, 14, 18]], ondas: 6, rugoso: 7, tonos: ['#f2f5f8', '#b9c3cc', '#8a8f95', '#a29a8c'], bruma: 0.22 },
+      { alto: [6, 20], ondas: 7, rugoso: 4, tonos: ['#93805f', '#a8956f'], bruma: 0.12 },
+    ],
+    suelo: '#93906a',
+    edificios: 0.35,
+    casas: 1,
+    arboles: ['copa'],
+  },
+});
+
+/* Una ciudad grande en terreno plano, para las selecciones con land: 'ciudad' en src/nations.js. */
+estadio({
+  club: '*ciudad',
+  cesped: 'natural',
+  lleno: 0.97,
+
+  gradas: [
+    { desde: 1, hasta: 83, pisos: [5, 'palcos', 5], techo: true, visita: [73, 83], letreros: ['{CLUB}', '{ESTADIO}'], muro: '{CLUB}' },
+  ],
+  cabeceras: [{ filas: 7 }, { filas: 7 }],
+
+  paisaje: {
+    cerros: [{ alto: [1, 7], ondas: 6, rugoso: 2, tonos: ['#8ca6b8', '#a9bec6'], bruma: 0.6 }],
+    edificios: 1,
+    casas: 0.25,
+    arboles: ['copa'],
+  },
+});
+
+/* Una ciudad frente al mar, para las selecciones con land: 'costa' en src/nations.js. */
+estadio({
+  club: '*costa',
+  cesped: 'natural',
+  lleno: 0.95,
+
+  gradas: [
+    { desde: 14, hasta: 70, pisos: [5, 'palcos'], techo: true, palcos: [26, 58], visita: [60, 70], letreros: ['{CLUB}', '{ESTADIO}'], muro: '{CLUB}' },
+  ],
+  cabeceras: [{ filas: 6 }, { filas: 6 }],
+  torres: [3, 81],
+
+  paisaje: {
+    mar: { alto: 26, barcos: 6 },
+    cerros: [{ alto: [2, 12], cumbres: [[24, 34, 9, 12], [72, 26, 12, 16]], ondas: 7, rugoso: 4, tonos: ['#5f8f86', '#7fae98'], bruma: 0.34 }],
+    edificios: 0.7,
+    casas: 0.4,
+    arboles: ['palma', 'copa'],
+  },
+});
+
+/* Arena, palmas y edificios, para las selecciones con land: 'desierto' en src/nations.js. */
+estadio({
+  club: '*desierto',
+  cesped: 'natural',
+  lleno: 0.94,
+
+  gradas: [
+    { desde: 2, hasta: 82, pisos: [5, 'palcos', 4], techo: true, visita: [72, 82], letreros: ['{CLUB}', '{ESTADIO}'], muro: '{CLUB}' },
+  ],
+  cabeceras: [{ filas: 6 }, { filas: 6 }],
+
+  paisaje: {
+    cerros: [
+      { alto: [6, 18], cumbres: [[58, 28, 22, 30]], ondas: 5, rugoso: 4, tonos: ['#c39a6c', '#d6b387'], bruma: 0.36 },
+      { alto: [1, 6], ondas: 9, rugoso: 1, tonos: ['#cfa46a', '#dcb980'], bruma: 0.1 },
+    ],
+    suelo: '#d9b97f',
+    edificios: 0.6,
+    casas: 0.35,
+    arboles: ['palma'],
+  },
+});
+
+/* Agua fría y montañas nevadas, para las selecciones con land: 'fiordo' en src/nations.js. */
+estadio({
+  club: '*fiordo',
+  cesped: 'natural',
+  lleno: 0.93,
+
+  gradas: [
+    { desde: 16, hasta: 68, pisos: [5, 'palcos'], techo: true, palcos: [28, 56], visita: [58, 68], letreros: ['{CLUB}', '{ESTADIO}'], muro: '{CLUB}' },
+  ],
+  cabeceras: [{ filas: 5 }, { filas: 5 }],
+  torres: [5, 79],
+
+  paisaje: {
+    mar: { alto: 22, barcos: 3 },
+    cerros: [
+      { alto: [14, 32], cumbres: [[30, 58, 13, 17], [66, 50, 15, 13]], ondas: 7, rugoso: 8, tonos: ['#f4f7fa', '#a9bdcc', '#6d8a99', '#56788a'], bruma: 0.24 },
+      { alto: [1, 9], ondas: 10, tonos: ['#2f6350', '#417a5c'], bruma: 0.1 },
+    ],
+    edificios: 0.2,
+    casas: 0.6,
+    arboles: ['cipres'],
+  },
+});
+
+/* Tierra plana y verde, para las selecciones con land: 'llano' en src/nations.js. */
+estadio({
+  club: '*llano',
+  cesped: 'natural',
+  lleno: 0.94,
+
+  gradas: [
+    { desde: 4, hasta: 80, pisos: [4, 'palcos', 3], techo: true, palcos: [20, 64], visita: [70, 80], letreros: ['{CLUB}', '{ESTADIO}'], muro: '{CLUB}' },
+  ],
+  cabeceras: [{ filas: 6 }, { filas: 6 }],
+  torres: [1, 83],
+
+  paisaje: {
+    cerros: [
+      { alto: [1, 6], ondas: 5, rugoso: 1, tonos: ['#7fa9a4', '#98bda9'], bruma: 0.45 },
+      { alto: [0, 4], ondas: 11, rugoso: 2, tonos: ['#3f7f48', '#5a9a54'], bruma: 0.12 },
+    ],
+    edificios: 0.25,
+    casas: 0.55,
+    iglesia: 72,
+    arboles: ['copa'],
+  },
+});
+
+/* Un pueblo al pie de la cordillera nevada, para las selecciones con land: 'nieve' en src/nations.js. */
+estadio({
+  club: '*nieve',
+  cesped: 'natural',
+  lleno: 0.92,
+
+  gradas: [
+    { desde: 12, hasta: 72, pisos: [4, 3], techo: true, visita: [62, 72], letreros: ['{CLUB}', '{ESTADIO}'], muro: '{CLUB}' },
+  ],
+  cabeceras: [{ filas: 5 }, { filas: 5 }],
+  torres: [4, 80],
+
+  paisaje: {
+    cerros: [
+      { alto: [26, 44], cumbres: [[42, 76, 13, 16], [60, 62, 10, 15], [20, 58, 12, 12]], ondas: 7, rugoso: 9, tonos: ['#f6f9fc', '#cbd7e2', '#8fa5b6', '#7793a0'], bruma: 0.2 },
+      { alto: [4, 16], ondas: 7, tonos: ['#3d7a52', '#64a062'], bruma: 0.1, siembros: true },
+    ],
+    casas: 0.7,
+    iglesia: 14,
+    arboles: ['cipres', 'copa'],
+  },
+});
+
+/* Llanura seca con pocos árboles, para las selecciones con land: 'sabana' en src/nations.js. */
+estadio({
+  club: '*sabana',
+  cesped: 'natural',
+  lleno: 0.95,
+
+  gradas: [
+    { desde: 6, hasta: 78, pisos: [4, 4], techo: true, visita: [68, 78], letreros: ['{CLUB}', '{ESTADIO}'], muro: '{CLUB}' },
+  ],
+  cabeceras: [{ filas: 6 }, { filas: 6 }],
+  torres: [2, 82],
+
+  paisaje: {
+    cerros: [
+      { alto: [3, 12], cumbres: [[40, 22, 20, 24]], ondas: 5, rugoso: 3, tonos: ['#8d9a86', '#a8a886'], bruma: 0.42 },
+      { alto: [0, 4], ondas: 9, rugoso: 1, tonos: ['#8a8d4e', '#a9a05a'], bruma: 0.1 },
+    ],
+    suelo: '#b0a05a',
+    edificios: 0.3,
+    casas: 0.35,
+    arboles: ['copa'],
+  },
+});
+
+/* Tierra clara, olivos y cipreses, para las selecciones con land: 'seco' en src/nations.js. */
+estadio({
+  club: '*seco',
+  cesped: 'natural',
+  lleno: 0.96,
+
+  gradas: [
+    { desde: 2, hasta: 82, pisos: [4, 5], techo: true, visita: [72, 82], letreros: ['{CLUB}', '{ESTADIO}'], muro: '{CLUB}' },
+  ],
+  cabeceras: [{ filas: 7 }, { filas: 7 }],
+  torres: [-1, 85],
+
+  paisaje: {
+    cerros: [
+      { alto: [8, 20], cumbres: [[70, 34, 20, 26]], ondas: 6, rugoso: 4, tonos: ['#8f9c8a', '#a9ad8e'], bruma: 0.4 },
+      { alto: [2, 9], ondas: 8, tonos: ['#7d8a52', '#a39a62'], bruma: 0.1, siembros: true },
+    ],
+    suelo: '#b3a56c',
+    edificios: 0.55,
+    casas: 0.6,
+    arboles: ['cipres', 'copa'],
+  },
+});
+
+/* Montaña verde y calor, para las selecciones con land: 'tropico' en src/nations.js. */
+estadio({
+  club: '*tropico',
+  cesped: 'natural',
+  lleno: 0.96,
+
+  gradas: [
+    { desde: 5, hasta: 79, pisos: [7], visita: [69, 79], letreros: ['{CLUB}', '{ESTADIO}'], muro: '{CLUB}' },
+  ],
+  cabeceras: [{ filas: 6 }, { filas: 6 }],
+  torres: [2, 82],
+
+  paisaje: {
+    cerros: [
+      { alto: [12, 26], cumbres: [[64, 46, 26, 30]], ondas: 6, rugoso: 5, tonos: ['#4f8a80', '#6fa88c'], bruma: 0.32 },
+      { alto: [2, 13], ondas: 8, tonos: ['#2f7a46', '#4d9a52'], bruma: 0.08 },
+    ],
+    edificios: 0.15,
+    casas: 0.75,
+    arboles: ['palma', 'copa'],
+  },
+});
+
 /* El de Tibás. Qué significa cada dato: LEEME.md, en esta misma carpeta. */
 estadio({
   club: 'TIB',
@@ -2770,8 +3304,8 @@ function newLiga(){
   liga={user:userTeam, round:0, stage:'regular', table, rounds:roundRobin(TEAMS.slice()), semi:null, final:null, champion:null};
 }
 function ligaRow(t){ return liga.table[t.id]; }
-function applyResult(a,b,ga,gb){
-  const ra=ligaRow(a), rb=ligaRow(b);
+const applyResult=(a,b,ga,gb)=>tally(ligaRow(a),ligaRow(b),ga,gb);
+function tally(ra,rb,ga,gb){                             // a result, in the rows of the two
   ra.pj++; rb.pj++; ra.gf+=ga; ra.gc+=gb; rb.gf+=gb; rb.gc+=ga;
   if(ga>gb){ ra.g++; rb.p++; ra.pts+=3; }
   else if(gb>ga){ rb.g++; ra.p++; rb.pts+=3; }
@@ -2783,10 +3317,8 @@ function simGoals(att, def){
   return g;
 }
 function simMatch(a,b){ return [simGoals(a.atk,b.def), simGoals(b.atk,a.def)]; }
-function tableSorted(){
-  return Object.values(liga.table).sort((x,y)=>
-    y.pts-x.pts || ((y.gf-y.gc)-(x.gf-x.gc)) || y.gf-x.gf || (x.t.short<y.t.short?-1:1));
-}
+const byPoints=(x,y)=>y.pts-x.pts || ((y.gf-y.gc)-(x.gf-x.gc)) || y.gf-x.gf || (x.t.short<y.t.short?-1:1);
+const tableSorted=()=>Object.values(liga.table).sort(byPoints);
 function userFixture(){
   if(liga.stage==='semi') return liga.semi;
   if(liga.stage==='final') return liga.final;
@@ -2848,7 +3380,68 @@ function cupStep(){                              // how far above or below the c
   return (tour.stage==='grupo' ? tour.idx*0.15-0.25 : tour.stage==='semi'?0.4:0.7)*(diff<1?0.5:1);
 }
 
-/* ---------- 17c. MATCHES TO RESCUE ----------
+/* ---------- 17c. THE WORLD CUP ----------
+   With the national teams. First each of ZONES plays its own: the eight of them, everybody against everybody, and the first four go to the World Cup. That one is like those of the nineties: 24 teams in
+   six groups of four; the first two of each group and the four best thirds go on, and from there on, whoever loses goes home. All the other matches are played by numbers, as in the league.
+     user      the team of whoever plays, and alive, whether it is still in it
+     stage     'zona', 'grupos' or 'llaves', and round, how many have been played of it
+     groups    the zones, and later on the groups: each a list of rows like those of the league, in the order of the draw
+     ties      the knock-out rounds so far, from the last sixteen on. Each a list of {a, b}, the winners of two that go together meet in the next, and when they have been played, n: the goals, and p: the penalties, if there were
+     land      where the World Cup is, and grounds, in whose cities he plays it
+     champion  when it is known */
+const LANDS={América:[...NATIONS.slice(0,6),...NATIONS.slice(8,16)], Europa:NATIONS.slice(16,32), Asia:NATIONS.slice(32,40), África:NATIONS.slice(40)};
+const KNOCK=['Octavos de final','Cuartos de final','Semifinal','Final'], THERE=['octavos de final','cuartos de final','la semifinal','la final'];          // and as they are said after «en»
+let world=null, direct=0;                                // direct: whether he goes straight to the World Cup, without having to qualify
+function shuffled(l){ l=l.slice(); for(let i=l.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [l[i],l[j]]=[l[j],l[i]]; } return l; }
+const freshRow=t=>({t,pj:0,g:0,e:0,p:0,gf:0,gc:0,pts:0}), standing=g=>g.slice().sort(byPoints);
+const beat=t=>(t.n[0]-t.n[1]||t.p[0]-t.p[1])>0?t.a:t.b;  // who won
+const fixtures=g=>roundRobin(g.map(r=>r.t))[world.round];                       // what a group plays next: the first of each two, at home
+const worldPairs=()=>world.stage==='llaves'?world.ties[world.ties.length-1].map(t=>[t.a,t.b]):world.groups.flatMap(fixtures), worldFixture=()=>worldPairs().find(p=>p.includes(world.user)), worldRival=()=>worldFixture().find(t=>t!==world.user);
+const ownGroup=()=>world.groups.findIndex(g=>g.some(r=>r.t===world.user));
+const worldGround=()=>{ if(world.stage==='zona') return worldFixture()[0]; const f=worldFixture(), l=world.grounds.filter(t=>!f.includes(t)); return l[(world.stage==='grupos'?world.round:2+world.ties.length)%l.length]; };          // in the World Cup nobody is at home
+const worldStep=()=>(world.stage==='zona'?0:world.stage==='grupos'?0.04:world.ties.length*0.08)*(diff<1?0.5:1);         // how far above or below the chosen level each match is played
+const worldRound=()=>world.stage==='zona'?`Jornada ${world.round+1} de 7`:world.stage==='grupos'?`Grupo ${'ABCDEF'[ownGroup()]}, partido ${world.round+1} de 3`:KNOCK[world.ties.length-1];
+
+function newWorld(){
+  world={user:userTeam, alive:true, stage:'zona', round:0, groups:ZONES.map((z,i)=>shuffled(NATIONS.slice(i*8,i*8+8)).map(freshRow)), ties:[], land:'', grounds:[], champion:null};
+  if(direct) while(world.stage==='zona') worldTurn();
+}
+/* What comes next is played: his match as it ended, with his goals first (mine: n, and p if there were penalties), and all the others by numbers. Without mine, his too */
+function worldTurn(mine){
+  const w=world, play=(a,b)=>{ if(!mine||a!==w.user&&b!==w.user) return {n:simMatch(a,b)}; const o=l=>a===w.user?l:l.slice().reverse(); return mine.p?{n:o(mine.n),p:o(mine.p)}:{n:o(mine.n)}; };
+  if(w.stage==='llaves'){
+    const l=w.ties[w.ties.length-1]; for(const t of l){ Object.assign(t,play(t.a,t.b)); if(t.n[0]===t.n[1]&&!t.p){ const k=Math.random()<0.5+(t.a.tec-t.b.tec)*0.04, s=[[5,4],[4,3],[4,2],[3,2],[5,3]][Math.floor(Math.random()*5)]; t.p=k?s:s.slice().reverse(); } }
+    const on=l.map(beat); w.alive=w.alive&&on.includes(w.user); if(on.length>1) w.ties.push(meet(on)); else w.champion=on[0];
+  } else {
+    for(const g of w.groups) for(const [a,b] of fixtures(g)) tally(g.find(r=>r.t===a),g.find(r=>r.t===b),...play(a,b).n);
+    if(++w.round<w.groups[0].length-1) return;
+    const l=w.groups.map(standing); if(w.stage==='zona') qualify(l,!mine); else knock(l);
+  }
+  if(!w.alive&&w.stage!=='zona') while(!w.champion) worldTurn();          // he is out, and the rest of it goes on without him
+}
+const meet=l=>l.flatMap((a,i)=>i%2?[]:[{a,b:l[i+1]}]);
+/* The draw of the World Cup. The first of the zones are in one pot, the second ones in another… and each group takes one of each pot, all from different zones */
+function qualify(l,sure){                                // l: the zones, each in the order it ended; sure: his team goes in any case
+  const w=world, own=l[zoneOf(w.user)], at=own.findIndex(r=>r.t===w.user); if(at>3){ if(!sure){ w.alive=false; return; } own.splice(3,0,own.splice(at,1)[0]); }
+  const z=shuffled([0,1,2,3,4,5]), turn=shuffled([0,1,2,3,4,5]).slice(0,4); w.groups=Array.from({length:6},(_,g)=>shuffled(turn.map((s,k)=>freshRow(l[z[(g+s)%6]][k].t))));
+  w.stage='grupos'; w.round=0; w.land=pickOf(Object.keys(LANDS),Math.random()); w.grounds=shuffled(LANDS[w.land]).slice(0,8);
+}
+/* And that of the last sixteen: four of the winners against the thirds, two against runners-up, and the other runners-up among themselves. Nobody meets again somebody from his own group */
+const bestThirds=l=>l.map(g=>g[2]).sort(byPoints);
+function knock(l){                                       // l: the groups, each in the order it ended
+  const w=world, from=t=>l.findIndex(g=>g.some(r=>r.t===t)), thirds=bestThirds(l).slice(0,4).map(r=>r.t); let ties;
+  do{ const [a,b]=[0,1].map(k=>shuffled(l.map(g=>g[k].t))), c=shuffled(thirds); ties=meet([a[0],c[0],b[0],b[1],a[1],b[2],a[2],c[1],a[3],c[2],b[3],b[4],a[4],b[5],a[5],c[3]]); }while(ties.some(t=>from(t.a)===from(t.b)));
+  w.stage='llaves'; w.ties=[ties]; w.alive=ties.some(t=>t.a===w.user||t.b===w.user);
+}
+function sound(w){                                       // whether one that was saved makes sense
+  const team=t=>NATIONS.includes(t), n=v=>Number.isInteger(v)&&v>=0&&v<1000, two=l=>Array.isArray(l)&&l.length===2&&l.every(n), many=w.stage==='zona'?8:4, zona=many===8, last=w.ties[w.ties.length-1], on=w.alive&&!w.champion;
+  return ['zona','grupos','llaves'].includes(w.stage)&&w.groups.length===6&&w.groups.every(g=>g.length===many&&g.every(r=>team(r.t)&&['pj','g','e','p','gf','gc','pts'].every(k=>n(r[k]))))&&w.groups.flat().some(r=>r.t===w.user)
+    &&n(w.round)&&w.round<many&&typeof w.alive==='boolean'&&(w.champion===null||team(w.champion))&&(zona||!!LANDS[w.land]&&w.grounds.length>2&&w.grounds.every(team))
+    &&(w.stage==='llaves')===w.ties.length>0&&w.ties.every((l,i)=>l.length===8>>i&&l.every(t=>team(t.a)&&team(t.b)&&(l===last&&on&&!t.n||two(t.n)&&(t.n[0]!==t.n[1]||two(t.p)&&t.p[0]!==t.p[1]))))
+    &&(on?w.stage==='llaves'?last.some(t=>t.a===w.user||t.b===w.user):w.round<many-1:zona||team(w.champion));
+}
+
+/* ---------- 17d. MATCHES TO RESCUE ----------
    Matches that are nearly over when you get to them: a minute, or a little more, and each one harder than the last. Edit freely; the order is the one in the list.
      id           what is remembered of the ones already rescued: whoever changes it takes it away from them
      you, foe     the clubs, as in teams.js, and home: whether it is played at yours
@@ -2872,7 +3465,7 @@ const RESCUES=[
   {id:'milagro',   name:'El milagro',             you:'PUN', foe:'TIB', home:false, score:[0,1], need:1, from:74, secs:90, level:1, rain:true}
 ];
 let rescue=null, rescued=[];                             // the one being played, and the ones already rescued, by their id
-const clubBy=id=>TEAMS.find(t=>t.id===id), isDone=r=>rescued.includes(r.id), nextRescue=(from=0)=>RESCUES.slice(from).concat(RESCUES).find(r=>!isDone(r))||RESCUES[RESCUES.length-1];
+const isDone=r=>rescued.includes(r.id), nextRescue=(from=0)=>RESCUES.slice(from).concat(RESCUES).find(r=>!isDone(r))||RESCUES[RESCUES.length-1];
 const saves=(r,[a,b])=>a-b>=r.need;                      // does it end well with this score?
 /* how things stand, and what would do: «Perdés 1 a 0, minuto 78, y está lloviendo. Con el empate basta.» */
 const stands=([a,b])=>a<b?`Perdés ${b}\u00a0a\u00a0${a}`:a>b?`Ganás ${a}\u00a0a\u00a0${b}`:`Van ${a}\u00a0a\u00a0${b}`;          // the score is never cut in two lines
@@ -2891,7 +3484,7 @@ function startRescue(){
 /* ---------- 16. SCREENS ----------
    Menus are ordinary buttons on the page, not drawings: big, readable and tappable. */
 const app=$('app'), view=$('view'), menu=$('menu'), toast=$('toast'), ctl=$('ctl'), wheel=$('wheel'), knob=$('knob'), bA=$('bA'), bB=$('bB'), bC=$('bC'), dirEl=$('dir');
-let scene='TITLE', picking=0, seen=false, result=null, afterHelp='title', clock=0;
+let scene='TITLE', picking=0, zone=-1, page=-1, seen=false, result=null, afterHelp='title', clock=0;
 let touchUI=matchMedia('(pointer:coarse)').matches;
 
 $('rueda').innerHTML=(()=>{               // the painted oxcart wheel: logo, steering wheel and trophy
@@ -2901,7 +3494,8 @@ $('rueda').innerHTML=(()=>{               // the painted oxcart wheel: logo, ste
 })();
 const wheelSVG='<svg viewBox="-100 -100 200 200" aria-hidden="true"><use href="#rueda"/></svg>';
 
-function crest(t,s){
+function crest(t,s){                                     // of a national team, its flag
+  if(t.flag) return `<span class="crest flag" style="--s:${s}px" aria-hidden="true"><svg viewBox="0 0 30 20">${flagOf(t)}</svg></span>`;
   const a=t.kit.shirt, b=t.kit.alt, bg={
     stripes:`repeating-linear-gradient(90deg,${a} 0 16.6%,${b} 16.6% 33.3%)`, hoops:`repeating-linear-gradient(${a} 0 20%,${b} 20% 40%)`,
     halves:`linear-gradient(90deg,${a} 50%,${b} 50%)`, sash:`linear-gradient(135deg,${a} 38%,${b} 38% 60%,${a} 60%)`, solid:a }[t.crest||t.kit.pattern];
@@ -2917,7 +3511,7 @@ const board=(w,h,inside)=>`<svg class="board" viewBox="0 0 ${w} ${h}" aria-hidde
 const squeezed=s=>{ ctx.save(); ctx.font='700 14px Compas,sans-serif'; const w=ctx.measureText(s).width; ctx.restore(); return w>60?' textLength="60" lengthAdjust="spacingAndGlyphs"':''; };          // a name that is too wide
 const eleven=(form,r,at,cls,men)=>{ const l=[[0.5,0,1],...FORMS[form]].map(([x,y,n])=>[...at(x,y).map(v=>+v.toFixed(1)),n]);
   return `<g class="${cls||'own'}">${l.map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="${r}"/>${r>6?`<text x="${x}" y="${y}">${n}</text>`:''}`).join('')}${men?l.map(([x,y,n])=>`<text class="n" x="${x}" y="${n===1?y-r-7:y+r+8}"${squeezed(men[n-1])}>${men[n-1]}</text>`).join(''):''}</g>`; };          // the names over everybody
-const manner=t=>`<p class="manner"><b>${t.short}:</b> ${t.how.replace(/\{(\d+)\}/g,(m,n)=>t.men[n-1])}</p>`;          // how the rival plays
+const manner=t=>`<p class="manner"><b>${t.short}:</b> ${t.how.replace(/\{(\w+)\}/g,(m,k)=>t.men[(k==='star'?9:t.gifts[k]?k:Object.keys(t.gifts).find(n=>t.gifts[n]===k))-1])}</p>`;          // how the rival plays
 const lines=(a,b,pic)=>`<button type="button" class="lines" data-do="form" aria-label="Tu formación: ${a.line}. Cambiarla"><span><b>${a.line}</b> <u>Cambiar</u></span><b>${b.form}</b>${pic||''}</button>`;          // how both line up, and yours can be changed
 function versus(a,b,rest){                               // rest: what goes under it, or beside it where there is room
   const row=(n,k)=>`<li><i style="--v:${a[k]*20}%"></i><i class="r" style="--v:${b[k]*20}%"></i><span>${n}</span></li>`;
@@ -2926,9 +3520,17 @@ function versus(a,b,rest){                               // rest: what goes unde
     ${lines(a,b,board(360,104,eleven(a.line,8.5,(x,y)=>[13+y*190,x*104])+eleven(b.form,8.5,(x,y)=>[347-y*190,104-x*104],'foe')))}${manner(b)}</div>
     <div><ul class="men">${l.map((m,i)=>m+r[i]).join('')}</ul><ul class="bars">${row('Ataque','atk')}${row('Defensa','def')}${row('Velocidad','spd')}${row('Técnica','tec')}</ul>${rest}</div></div>`;
 }
-const venue=()=>{ const h=hostTeam(); return h.ground?`<p class="lead">${h===userTeam?'En casa':'De visita'}: ${h.ground}</p>`:''; };
+const venue=()=>{ const h=hostTeam(), w=mode==='mundial'&&worldGround(); return w&&w!==h?`<p class="lead">Se juega en ${[...new Set([w.city,w.short])].join(', ')}</p>`:h.ground?`<p class="lead">${h===userTeam?'En casa':'De visita'}: ${h.ground}</p>`:''; };
 const seg=(name,label,list,cur,cls)=>`<fieldset class="${cls||''}"><legend>${label}</legend>${list.map(([v,t])=>`<button type="button" data-do="opt" data-arg="${name}:${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</fieldset>`;
 const levels=()=>seg('diff','Dificultad',LADDER,diff,'lvl');
+const tabs=(act,list,cur,cls)=>`<div class="tabs ${cls||''}">${list.map(([v,t])=>`<button type="button" data-do="${act}" data-arg="${v}" aria-pressed="${v===cur}">${t}</button>`).join('')}</div>`;
+/* The teams to choose from: the clubs, or the national teams, zone by zone. What a club has under its name is where it is from; a national team, how good it is */
+const zones=clubs=>tabs('zone',[...(clubs?[[-1,'Clubes']]:[]),...ZONES.map((z,i)=>[i,z])],zone,clubs?'first':''), grid=(act,off)=>`<div class="teams">${(zone<0?TEAMS:NATIONS.slice(zone*8,zone*8+8)).map(t=>
+  `<button type="button" data-do="${act}" data-arg="${t.id}"${t===off?' disabled':''}>${crest(t,40)}<span><b>${t.short}</b>${t.flag?`<i class="can" style="--v:${Math.round((t.atk+t.def+t.spd+t.tec-6)*7)}%"></i>`:`<small>${t.city}</small>`}</span></button>`).join('')}</div>`;
+const table=(rows,cut)=>`<table><thead><tr><th></th><th>Equipo</th><th>PJ</th><th>DG</th><th>Pts</th></tr></thead><tbody>${rows.map((r,i)=>{ const d=r.gf-r.gc;
+  return `<tr class="${r.t===userTeam?'me':''}${i===cut-1?' cut':''}"><td>${i+1}</td><td>${r.t.flag?crest(r.t,21):`<span style="background:${r.t.kit.shirt}"></span>`}${r.t.short}</td><td>${+r.pj}</td><td>${d>0?'+':''}${+d}</td><td>${+r.pts}</td></tr>`; }).join('')}</tbody></table>`;          // cut: how many go on
+const pairing=t=>{ const w=t.n&&beat(t), one=(x,l)=>`<span class="${w&&w!==x?'gone':''}">${l?x.short:''}${crest(x,26)}${l?'':x.short}</span>`; return `<li class="${t.a===userTeam||t.b===userTeam?'me':''}">${one(t.a,1)}<b>${t.n?t.n.join(' – '):'contra'}</b>${one(t.b)}${t.p?`<small>${t.p.join(' a ')} en penales</small>`:''}</li>`; };          // a knock-out match, played or not
+const low=s=>s[0].toLowerCase()+s.slice(1), whole=t=>t.short.replace(/ /g,'\u00a0');          // whole: a name that is not cut in two lines
 const badge=k=>`<i class="s"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${MARKS[k]}"/></svg></i>`, CAN={star:'goleador', fast:'veloz', bend:'comba', reach:'barrida', fly:'vuela'};          // and in a word, what each mark says of a man
 /* The keys, as they are written on the keyboard of whoever plays */
 let asking='', wrong=false, afterKeys='OPTS';           // which thing is waiting for its key; whether the last one pressed was no good; where the screen was opened
@@ -2945,13 +3547,13 @@ const VIEWS={
     const c=tour?`Seguís con ${tour.user.short}, partido ${cupGame()} de 6`:'Ganá 6 partidos y sos campeón';
     const l=liga&&liga.stage!=='out'&&liga.stage!=='done'?`Seguís con ${liga.user.short}, ${ligaRound().toLowerCase()}`:'Todos contra todos, 9 jornadas';
     return `<div class="hero"><h1 class="logo" aria-label="${JUEGO}"><img src="data:image/png;base64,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" alt="">${JUEGO.replace(/^(\S+) (\S+) (\S+)$/,(m,a,b,c)=>`<small>${a}</small>${b.replace('o',wheelSVG)}<i>${c}</i>`)}</h1></div>
-      <div class="panel">${btn('play',tour?'Seguir la copa':'Jugar la copa','main',c,'copa')}${btn('play','Torneo Apertura','',l,'liga')}${btn('rescues','Partidos por rescatar','',rescued.length?`Llevás ${rescued.length} de ${RESCUES.length}`:'Un minuto para darles vuelta')}${btn('play','Partido amistoso','','Vos elegís los dos equipos','amistoso')}
+      <div class="panel">${btn('play',tour?'Seguir la copa':'Jugar la copa','main',c,'copa')}${btn('play','Torneo Apertura','',l,'liga')}${btn('play','Mundial','',world&&world.alive&&!world.champion?`Seguís con ${world.user.short}, ${low(worldRound())}`:'48 selecciones y clasificatoria','mundial')}${btn('rescues','Partidos por rescatar','',rescued.length?`Llevás ${rescued.length} de ${RESCUES.length}`:'Un minuto para darles vuelta')}${btn('play','Partido amistoso','','Vos elegís los dos equipos','amistoso')}
       <p class="pair">${btn('help','Cómo jugar','low')}${btn('opts','Opciones','low')}</p>
       <p class="fine">${AVISO} Versión ${VERSION}.</p></div>`;
   },
   PICK(){
-    return `<h2>${picking?'Elegí el rival':'Elegí tu equipo'}</h2><div class="teams">${TEAMS.map(t=>
-      `<button type="button" data-do="team" data-arg="${t.id}"${picking&&t===userTeam?' disabled':''}>${crest(t,40)}<span><b>${t.short}</b><small>${t.city}</small></span></button>`).join('')}</div>${btn('back','Volver','low back')}`;
+    return `<h2>${picking?'Elegí el rival':zone<0?'Elegí tu equipo':'Elegí tu selección'}</h2>${mode==='mundial'?seg('direct','Empezar en',[[0,'La clasificatoria'],[1,'El Mundial']],direct):''}
+      ${mode==='mundial'||mode==='amistoso'?zones(mode==='amistoso'):''}${grid('team',picking&&userTeam)}${btn('back','Volver','low back')}`;
   },
   VS(){ return `<h2>Partido amistoso</h2>${versus(userTeam,oppTeam,venue()+levels()+seg('tie','Si empatan',[[1,'Tiempo extra y penales'],[0,'Queda empate']],tie,'lvl two'))}${btn('kickoff','Jugar','main')}${btn('back','Volver','low back')}`; },
   CUP(){
@@ -2961,18 +3563,27 @@ const VIEWS={
       ${levels()}`)}${btn('kickoff','Jugar','main')}<p class="pair">${btn('title','Volver','low back')}${btn('again',n>1?'Empezar otra copa':'Cambiar equipo','low')}</p>`;
   },
   LIGA(){
-    const over=liga.stage==='out'||liga.stage==='done', rows=tableSorted().map((r,i)=>{ const d=r.gf-r.gc;
-      return `<tr class="${r.t===userTeam?'me':''}${i===3?' cut':''}"><td>${i+1}</td><td><span style="background:${r.t.kit.shirt}"></span>${r.t.short}</td><td>${+r.pj}</td><td>${d>0?'+':''}${+d}</td><td>${+r.pts}</td></tr>`; }).join('');
+    const over=liga.stage==='out'||liga.stage==='done';
     const next=over?`<p class="lead">${liga.stage==='done'?`El campeón es ${liga.champion.short}.`:liga.eliminated?`Te eliminó ${liga.eliminated.short}.`:'Quedaste fuera de los cuatro primeros.'}</p>`
-      :`<p class="lead">${ligaRound()}: ${userTeam.short} contra ${ligaRival().short}</p>${venue()}${lines(userTeam,ligaRival())}${manner(ligaRival())}`;
-    return `<h2>Torneo Apertura</h2>${next}<table><thead><tr><th></th><th>Equipo</th><th>PJ</th><th>DG</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table>
+      :`<p class="lead">${ligaRound()}: ${whole(userTeam)} contra ${whole(ligaRival())}</p>${venue()}${lines(userTeam,ligaRival())}${manner(ligaRival())}`;
+    return `<h2>Torneo Apertura</h2>${next}${table(tableSorted(),4)}
       <p class="fine">Los cuatro primeros van a semifinales.</p>${over?btn('again','Empezar otro torneo','main'):levels()+btn('kickoff','Jugar','main')}
       <p class="pair">${btn('title','Volver','low back')}${over?'':btn('again','Empezar otro torneo','low')}</p>`;
+  },
+  WORLD(){
+    const w=world, zona=w.stage==='zona', on=w.alive&&!w.champion, foe=on&&worldRival(), lost=w.ties.flat().find(t=>t.n&&[t.a,t.b].includes(w.user)&&beat(t)!==w.user), at=page<0?ownGroup():page;
+    const next=on?`<p class="lead">${worldRound()}: ${whole(w.user)} contra ${whole(foe)}</p>${venue()}${lines(w.user,foe)}${manner(foe)}`
+      :`<p class="lead">${zona?'Quedaste fuera: solo los cuatro primeros van al Mundial.':w.champion===w.user?`¡${w.user.short} es campeón del mundo!`:`${lost?`Te eliminó ${beat(lost).short} en ${THERE[w.ties.findIndex(l=>l.includes(lost))]}.`:'Quedaste fuera en la fase de grupos.'} El campeón es ${w.champion.short}.`}</p>`;
+    return `<h2>${zona?'Clasificatoria':'Mundial en '+w.land}</h2>${next}${w.ties.map((l,i)=>`<h3>${KNOCK[i]}${i===2?'es':''}</h3><ul class="ties">${l.map(pairing).join('')}</ul>`).reverse().join('')}
+      <h3>${zona?ZONES[at]:at===6?'Los terceros':'Grupo '+'ABCDEF'[at]}</h3>${table(at===6?bestThirds(w.groups.map(standing)):standing(w.groups[at]),zona||at===6?4:2)}
+      ${zona?tabs('page',ZONES.map((z,i)=>[i,z]),at):tabs('page',[...[...'ABCDEF'].map((c,i)=>[i,c]),[6,'Terceros']],at,'six')}
+      <p class="fine">${zona?'Los cuatro primeros van al Mundial. Entre mejor quedés, mejor grupo.':'Pasan los dos primeros de cada grupo y los cuatro mejores terceros.'}</p>${on?levels()+btn('kickoff','Jugar','main'):btn('again','Empezar otro','main')}
+      <p class="pair">${btn('title','Volver','low back')}${on?btn('again','Empezar otro','low'):''}</p>`;
   },
   RESCUES(){
     const next=nextRescue(), n=rescued.length;
     return `<h2>Partidos por rescatar</h2><p class="lead">${n<RESCUES.length?`Duran un minuto, o poco más, y cada uno es más difícil que el anterior.${n?` Llevás ${n} de ${RESCUES.length}.`:''}`:'¡Los rescataste todos!'}</p>
-      <div class="teams">${RESCUES.map((r,i)=>`<button type="button" data-do="rescue" data-arg="${r.id}">${crest(clubBy(r.you),40)}<span><b>${i+1}. ${r.name}</b><small>${clubBy(r.you).short} contra ${clubBy(r.foe).short}. ${plight(r)}</small></span>${isDone(r)?'<i class="ok" role="img" aria-label="Rescatado"></i>':''}</button>`).join('')}</div>
+      <div class="teams">${RESCUES.map((r,i)=>`<button type="button" data-do="rescue" data-arg="${r.id}">${crest(teamBy(r.you),40)}<span><b>${i+1}. ${r.name}</b><small>${teamBy(r.you).short} contra ${teamBy(r.foe).short}. ${plight(r)}</small></span>${isDone(r)?'<i class="ok" role="img" aria-label="Rescatado"></i>':''}</button>`).join('')}</div>
       ${btn('rescue','Jugar el '+(RESCUES.indexOf(next)+1),'main',next.name,next.id)}${btn('title','Volver','low back')}`;
   },
   HELP(){
@@ -2996,10 +3607,11 @@ const VIEWS={
   NAMES(){
     const f=(t,k,what)=>`<input data-club="${t.id}" data-k="${k}" value="${t[CALLED[k]]}" maxlength="${LONG[k]}" aria-label="${what} de ${t.city}" autocomplete="off" autocorrect="off" autocapitalize="${k==='siglas'?'characters':'words'}" spellcheck="false" enterkeyhint="done">`;
     return `<h2>Nombres</h2><p class="lead">Tocá un nombre y escribí el que querás. Solo cambia en este aparato.</p>
-      <ul class="names">${TEAMS.map(t=>`<li>${crest(t,46)}${f(t,'equipo','Equipo')}${f(t,'siglas','Siglas')}${f(t,'estadio','Estadio')}<button type="button" data-do="men" data-arg="${t.id}">Cambiar los jugadores</button></li>`).join('')}</ul>${btn('given','Volver a los originales','low')}${btn('opts','Listo','main back')}`;
+      <ul class="names">${TEAMS.map(t=>`<li>${crest(t,46)}${f(t,'equipo','Equipo')}${f(t,'siglas','Siglas')}${f(t,'estadio','Estadio')}<button type="button" data-do="men" data-arg="${t.id}">Cambiar los jugadores</button></li>`).join('')}</ul>${btn('squads','Jugadores de las selecciones','low')}${btn('given','Volver a los originales','low')}${btn('opts','Listo','main back')}`;
   },
+  SQUADS(){ return `<h2>Selecciones</h2>${zones()}${grid('men')}${btn('names','Listo','main back')}`; },
   MEN(){
-    const t=clubBy(squad), gift=n=>n===9?'star':t.gifts[n];
+    const t=teamBy(squad), gift=n=>n===9?'star':t.gifts[n];
     return `<h2>${t.short}</h2><p class="lead">Tocá un nombre y escribí el que querás.</p>
       <ul class="names squad">${t.men.map((m,i)=>`<li><i style="background:${t.kit.shirt};color:${t.kit.num}">${i+1}</i><input data-club="${t.id}" data-k="jugador" data-n="${i+1}" value="${m}" maxlength="${LONG.jugador}" aria-label="Jugador ${i+1}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">${gift(i+1)?`<span>${badge(gift(i+1))}${CAN[gift(i+1)]}</span>`:''}</li>`).join('')}</ul>${btn('born','Volver a los originales','low')}${btn('manned','Listo','main back')}`;
   },
@@ -3015,7 +3627,7 @@ const VIEWS={
       <div class="keys">${one('A','Tirar','a','sin la bola, barrerse')}${one('B','Pasar','b','sin la bola, quitarla')}${one('C','Amagar','c','sin la bola, cambiar de jugador')}${one('left','Izquierda')}${one('up','Arriba')}${one('down','Abajo')}${one('right','Derecha')}</div>
       ${btn('usual','Volver a las originales','low')}${btn('chosen','Listo','main back')}`;
   },
-  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${mode==='rescate'?btn('kickoff','Empezar de nuevo','low'):''}${btn('form','Tu formación: '+M.home.form,'low')}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${touchUI?'':btn('keys','Teclas','low')}${btn('quit','Salir del partido','low',mode==='copa'||mode==='liga'?'Este partido no se guarda':'')}</div>`; },
+  PAUSE(){ return `<div class="card"><h2>Pausa</h2>${btn('resume','Seguir jugando','main back')}${mode==='rescate'?btn('kickoff','Empezar de nuevo','low'):''}${btn('form','Tu formación: '+M.home.form,'low')}${btn('help','Cómo jugar','low')}${btn('sound',muted?'Poner sonido':'Quitar sonido','low')}${touchUI?'':btn('keys','Teclas','low')}${btn('quit','Salir del partido','low',['copa','liga','mundial'].includes(mode)?'Este partido no se guarda':'')}</div>`; },
   OVER(){
     const r=result, p=r.pens?`<p class="lead">Penales: ${r.pens[0]} a ${r.pens[1]}</p>`:r.extra?'<p class="lead">En tiempo extra</p>':'';
     return `<div class="card${r.champ?' champ':''}">${r.champ?`<div class="cup">${wheelSVG}${crest(userTeam,96)}</div>`:''}<h2>${r.head}</h2>
@@ -3040,20 +3652,20 @@ function startDemo(){                     // two clubs play by themselves behind
 function hostTeam(){                       // whose ground: in the league the first of the fixture, later on the better placed; in the cup by turns; a friendly is at home
   if(mode==='copa') return [1,0,1,0,0,1][cupGame()-1]?userTeam:cupOpponent();
   if(mode==='liga'){ const f=userFixture(); return liga.stage==='final'&&liga.top?f.slice().sort((a,b)=>liga.top.indexOf(a)-liga.top.indexOf(b))[0]:f[0]; }
-  return userTeam;
+  return mode==='mundial'?worldFixture()[0]:userTeam;
 }
 function startMatch(){
-  const foe=mode==='copa'?cupOpponent():mode==='liga'?ligaRival():oppTeam;
-  if(mode==='rescate') startRescue(); else newMatch(userTeam, foe, mode==='amistoso'?tie:mode==='copa'||liga.stage!=='regular', diff, false, mode==='copa'?cupStep():mode==='liga'&&liga.stage!=='regular'?0.3:0, hostTeam());
+  const foe=mode==='copa'?cupOpponent():mode==='liga'?ligaRival():mode==='mundial'?worldRival():oppTeam;
+  if(mode==='rescate') startRescue(); else newMatch(userTeam, foe, mode==='amistoso'?tie:mode==='mundial'?world.stage==='llaves':mode==='copa'||liga.stage!=='regular', diff, false, mode==='copa'?cupStep():mode==='mundial'?worldStep():mode==='liga'&&liga.stage!=='regular'?0.3:0, hostTeam(), null, mode==='mundial'?worldGround():null);
   prevPass=prevShoot=true;                // the tap that opened the match is not a kick
   $('hT').innerHTML=chip(M.home); $('aT').innerHTML=chip(M.away);
-  go('MATCH'); if(M.phase==='sede') show(M.host.ground, M.ground.ciudad, 3, 'sede'); else if(M.rescue){ if(M.phase!=='penal') show(stands(rescue.score), wants(rescue), 2.6); } else show('Atacás hacia la '+attackWord(), '', 2.4);
+  go('MATCH'); if(M.phase==='sede') show(M.where.ground, M.ground.ciudad||(M.where.flag&&M.where.short!==M.where.ground?M.where.short:''), 3, 'sede'); else if(M.rescue){ if(M.phase!=='penal') show(stands(rescue.score), wants(rescue), 2.6); } else show('Atacás hacia la '+attackWord(), '', 2.4);
 }
 const chip=s=>`<i style="background:linear-gradient(90deg,${s.kit.shirt} 62%,${s.kit.alt} 62%)"></i><b>${s.team.code}</b>`;
 const attackWord=()=> M.home.dir<0?'derecha':'izquierda';
 function matchEnded(){
   const [a,b]=M.score, pk=pens&&pens.done?[pens.a.filter(Boolean).length,pens.b.filter(Boolean).length]:null, won=a>b||(a===b&&pk&&pens.winner===0);
-  const home=btn('title','Menú principal','low'); let head=won?'¡Ganaste!':a===b&&!pk?'Empate':'Perdiste', sub='', buttons='', champ=false;
+  const home=btn('title','Menú principal','low'); let head=won?'¡Ganaste!':a===b&&!pk?'Empate':'Perdiste', sub='', buttons='', champ=false, goes=false, round='';
   if(mode==='copa'){
     if(won){ champ=tour.stage==='final'; cupAfterWin(); if(champ) tour=null;
       sub=champ?`${userTeam.short} gana la copa.`:tour.stage==='semi'?'¡Pasaste a la semifinal!':tour.stage==='final'?'¡Estás en la final!':`Faltan ${7-cupGame()} para ser campeón.`;
@@ -3063,35 +3675,40 @@ function matchEnded(){
     ligaAfterMatch(); champ=liga.stage==='done'&&liga.champion===userTeam;
     sub=champ?`${userTeam.short} gana el torneo.`:liga.stage==='final'?'¡Estás en la final!':liga.stage==='semi'?'¡Clasificaste a la semifinal!':liga.stage==='out'?'Se acabó el torneo para vos.':liga.stage==='done'?`El campeón es ${liga.champion.short}.`:'Mirá cómo quedó la tabla.';
     buttons=btn('table','Ver la tabla','main')+home;
+  } else if(mode==='mundial'){
+    const w=world, zona=w.stage==='zona'; round=(zona?'Clasificatoria al Mundial, ':'Mundial, ')+low(worldRound()); worldTurn(pk?{n:[a,b],p:pk}:{n:[a,b]}); champ=w.champion===userTeam; goes=zona&&w.stage!=='zona';
+    sub=champ?`${userTeam.short} es campeón del mundo.`:goes?`¡${userTeam.short} va al Mundial!`:!w.alive?(zona?'Quedaste fuera del Mundial.':'Se acabó el Mundial para vos.'):w.stage==='llaves'?`¡Estás en ${THERE[w.ties.length-1]}!`:'Mirá cómo quedó la tabla.';
+    buttons=btn('world',goes?'Ver el sorteo':w.stage==='llaves'?'Ver las llaves':'Ver la tabla','main')+home;
   } else if(mode==='rescate'){
     const done=saves(rescue,M.score); if(done&&!isDone(rescue)) rescued.push(rescue.id); const left=RESCUES.length-rescued.length, next=nextRescue(RESCUES.indexOf(rescue));
     head=done?'¡Lo rescataste!':'No alcanzó'; sub=done?(left?`Llevás ${rescued.length} de ${RESCUES.length}.`:'¡Los rescataste todos!'):saves(rescue,rescue.score)?'Había que aguantar.':rescue.need?'Había que ganar.':'Con el empate bastaba.';
     buttons=(done&&left?btn('rescue','El que sigue','main',next.name,next.id):btn('kickoff','Otra vez','main'))+btn('rescues','Ver todos','low')+home;
   } else { sub=`${M.home.team.short} contra ${M.away.team.short}`; buttons=btn('kickoff','Revancha','main')+btn('play','Cambiar equipos','low','','amistoso')+home; }
-  if(champ) head='¡Campeón!';
+  if(champ) head='¡Campeón!'; if(goes) head='¡Clasificaste!';
   const at=LADDER.findIndex(l=>l[0]===diff), step=mode==='rescate'?undefined:(LADDER[won&&(a-b>=3||champ)?at+1:!won&&b-a>=2?at-1:-1]||[])[0];              // one-sided? offer the next level up or down
-  result={head,sub,buttons:buttons.replace('</button>','</button>'+btn('share','Compartir el partido','low')),champ,score:[a,b],pens:pk,extra:M.half>2,step,goals:M.goals}; save(); go('OVER');
+  result={head,sub,buttons:buttons.replace('</button>','</button>'+btn('share','Compartir el partido','low')),champ:champ||goes,round,score:[a,b],pens:pk,extra:M.half>2,step,goals:M.goals}; save(); go('OVER');
 }
 const LINK='https://adolfoingenieriaespacial.github.io/mejenga/';          // what is shared always leads to the public copy
 const before=()=>{ const [a,b]=rescue.score; return `Partido por rescatar ${RESCUES.indexOf(rescue)+1} de ${RESCUES.length}: ${a<b?`perdía ${b} a ${a}`:a>b?`ganaba ${a} a ${b}`:`iba ${a} a ${b}`} en el minuto ${rescue.from} y quedó\n`; };
-const story=()=>`${JUEGO}\n${M.rescue?before():''}${M.home.team.short} ${result.score.join(' – ')} ${M.away.team.short}${result.pens?` (${result.pens.join(' – ')} en penales)`:''}\n${result.goals.map(g=>g.at+' '+tale(g,true)+'\n').join('')}${LINK}`;
+const story=()=>`${JUEGO}\n${M.rescue?before():result.round?result.round+'\n':''}${M.home.team.short} ${result.score.join(' – ')} ${M.away.team.short}${result.pens?` (${result.pens.join(' – ')} en penales)`:''}\n${result.goals.map(g=>g.at+' '+tale(g,true)+'\n').join('')}${LINK}`;
 const DO={
   title(){ startDemo(); go('TITLE'); },
-  play(m){ mode=m; picking=0;
-    if(m==='copa'&&tour){ userTeam=tour.user; go('CUP'); } else if(m==='liga'&&liga){ userTeam=liga.user; go('LIGA'); } else go('PICK'); },
-  team(id){ const t=TEAMS.find(x=>x.id===id); if(!t) return;
+  play(m){ mode=m; picking=0; page=-1; zone=m==='mundial'?0:-1;
+    if(m==='mundial'&&world){ userTeam=world.user; go('WORLD'); } else if(m==='copa'&&tour){ userTeam=tour.user; go('CUP'); } else if(m==='liga'&&liga){ userTeam=liga.user; go('LIGA'); } else go('PICK'); },
+  zone(i){ zone=+i; again(); }, page(i){ page=+i; again(); }, world(){ page=-1; go('WORLD'); }, squads(){ zone=Math.max(0,zone); go('SQUADS'); },
+  team(id){ const t=teamBy(id); if(!t) return;
     if(picking){ oppTeam=t; go('VS'); return; }
     userTeam=t;
-    if(mode==='copa'){ newCup(); save(); go('CUP'); } else if(mode==='liga'){ newLiga(); save(); go('LIGA'); } else { picking=1; go('PICK'); } },
-  rescues(){ go('RESCUES'); }, rescue(id){ rescue=RESCUES.find(r=>r.id===id); mode='rescate'; userTeam=clubBy(rescue.you); oppTeam=clubBy(rescue.foe); DO.kickoff(); },
+    if(mode==='copa'){ newCup(); save(); go('CUP'); } else if(mode==='liga'){ newLiga(); save(); go('LIGA'); } else if(mode==='mundial'){ newWorld(); save(); DO.world(); } else { picking=1; go('PICK'); } },
+  rescues(){ go('RESCUES'); }, rescue(id){ rescue=RESCUES.find(r=>r.id===id); mode='rescate'; userTeam=teamBy(rescue.you); oppTeam=teamBy(rescue.foe); DO.kickoff(); },
   back(){ if(scene==='VS'){ picking=1; go('PICK'); } else if(picking){ picking=0; go('PICK'); } else DO.title(); },
-  again(){ if(mode==='copa') tour=null; else liga=null; save(); picking=0; go('PICK'); },
+  again(){ zone=zoneOf(userTeam); if(mode==='copa') tour=null; else if(mode==='liga') liga=null; else world=null; save(); picking=0; go('PICK'); },
   cup(){ go('CUP'); }, table(){ go('LIGA'); },
   kickoff(){ if(!seen){ afterHelp='kickoff'; go('HELP'); } else startMatch(); },
   help(){ afterHelp=scene==='PAUSE'?'PAUSE':'title'; go('HELP'); },
   helped(){ seen=true; save(); if(afterHelp==='kickoff') startMatch(); else if(afterHelp==='PAUSE') go('PAUSE'); else DO.title(); },
   opts(){ go('OPTS'); },
-  opt(a){ const [k,v]=a.split(':'); if(k==='half') halfLen=+v; if(k==='diff') diff=+v; if(k==='tie') tie=+v; if(k==='mute') muted=v==='1'; save(); again(); },
+  opt(a){ const [k,v]=a.split(':'); if(k==='half') halfLen=+v; if(k==='diff') diff=+v; if(k==='tie') tie=+v; if(k==='direct') direct=+v; if(k==='mute') muted=v==='1'; save(); again(); },
   keys(){ afterKeys=scene; go('KEYS'); }, chosen(){ go(afterKeys); },
   ask(k){ asking=asking===k?'':k; wrong=false; again(); },
   usual(){ binds={...USUAL}; asking=''; labels(); save(); again(); },
@@ -3109,7 +3726,7 @@ const DO={
 };
 menu.addEventListener('click',e=>{ const b=e.target.closest('[data-do]'); if(b&&!b.disabled){ unlock(); sfx.ui(); DO[b.dataset.do](b.dataset.arg); } });
 /* A name, while it is being written. When he leaves the box it is as it stayed, and an empty one has gone back to the original */
-const clubOf=i=>TEAMS.find(t=>t.id===i.dataset.club), said=i=>i.dataset.n?clubOf(i).men[i.dataset.n-1]:clubOf(i)[CALLED[i.dataset.k]];          // said: what it is called now
+const clubOf=i=>teamBy(i.dataset.club), said=i=>i.dataset.n?clubOf(i).men[i.dataset.n-1]:clubOf(i)[CALLED[i.dataset.k]];          // said: what it is called now
 const without=(o,l)=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>!l.includes(k)));
 function amend(id,m){ if(Object.keys(m).length) mine[id]=m; else delete mine[id]; call(); save(); for(const p of players) p.name=p.team.men[p.num-1]; }          // what is changed in a club, also with a match under way
 menu.addEventListener('input',e=>{
@@ -3256,7 +3873,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); 
 
 /* An installed game can stay open for days, and a phone may keep an old copy for some minutes. So when it opens, and when you
    come back to it, it asks for the version that is online and starts again if it is another one: never with a match under way. */
-const between=()=>!['MATCH','PAUSE','HELP','KEYS','NAMES','MEN','FORM'].includes(scene);
+const between=()=>!['MATCH','PAUSE','HELP','KEYS','NAMES','SQUADS','MEN','FORM'].includes(scene);
 function newest(){
   if(between()&&location.protocol!=='file:') fetch(location.pathname,{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{
     const v=(t.match(/const VERSION='(.+?)'/)||[])[1];
@@ -3269,23 +3886,24 @@ function newest(){
 const KEY=bare(JUEGO).toLowerCase().replace(/ /g,'-'), FIRST='super-compas-26';          // FIRST: where it was kept until version 10
 const MOVED={LDA:'ALA',SAP:'TIB',PZ:'SIS',SPO:'GRE',SC:'QUE',INT:'PIT'};                 // and what some clubs were called in there
 const TOLD=12;                                           // the last version in which the buttons learnt something new: whoever saw «Cómo jugar» before it sees it once more
-const pack=()=>JSON.stringify({v:5,halfLen,diff,tie,muted,seen:seen&&TOLD,binds,tour,liga,mine,rescued},(k,v)=>v&&v.kit&&v.id?{T:v.id}:v);
+const pack=()=>JSON.stringify({v:5,halfLen,diff,tie,muted,seen:seen&&TOLD,binds,tour,liga,world,mine,rescued},(k,v)=>v&&v.kit&&v.id?{[v.flag?'N':'T']:v.id}:v);          // T: a club. N: a country, which version 14 does not know, and leaves alone
 function save(){ try{ localStorage.setItem(KEY,pack()); }catch(e){} }
 function load(text){
   try{
     if(/^\{"v":[1-4]\b/.test(text)) text=text.replace(/"([A-Z]+)"/g,(m,id)=>MOVED[id]?`"${MOVED[id]}"`:m);
-    const s=JSON.parse(text,(k,v)=>{ if(v&&v.T){ const t=TEAMS.find(x=>x.id===v.T); if(!t) throw 0; return t; } return v; });
+    const s=JSON.parse(text,(k,v)=>{ if(v&&(v.T||v.N)){ const t=teamBy(v.T||v.N); if(!t) throw 0; return t; } return v; });
     if(s.v===1){ if(s.halfLen===60) s.halfLen=90; if(s.diff===0) s.diff=1; }        // the bigger pitch came with new starting values
     else if(![2,3,4,5].includes(s.v)) return;
     if(s.v<3){ if(s.halfLen===90) s.halfLen=120; }                                                  // so did the longer halves
     if(PERIODS.includes(s.halfLen)) halfLen=s.halfLen; if(DIFFS[s.diff]) diff=s.diff; if(s.tie===0) tie=0; muted=!!s.muted; seen=s.seen>=TOLD;
     const ks=s.binds&&Object.keys(USUAL).map(k=>s.binds[k]); if(ks&&ks.every(v=>Array.isArray(v)&&usable(v[0])&&typeof v[1]==='string'&&v[1].length<9)&&new Set(ks.map(v=>v[0])).size===ks.length) Object.keys(USUAL).forEach((k,i)=>{ binds[k]=ks[i]; });
-    for(const t of TEAMS){ const m=(s.mine||{})[t.id]||{}, o={}, j={}; for(const k in CALLED){ const v=plain(k,m[k]); if(v) o[k]=v; } for(let n=1;n<12;n++){ const v=plain('jugador',(m.jugadores||{})[n]); if(v) j[n]=v; }
+    for(const t of ALL){ const m=(s.mine||{})[t.id]||{}, o={}, j={}; for(const k in CALLED){ const v=plain(k,m[k]); if(v) o[k]=v; } for(let n=1;n<12;n++){ const v=plain('jugador',(m.jugadores||{})[n]); if(v) j[n]=v; }
       if(Object.keys(j).length) o.jugadores=j; if(Object.keys(FORMS).includes(m.forma)) o.forma=m.forma; if(Object.keys(o).length) mine[t.id]=o; } call();
     if(Array.isArray(s.rescued)) rescued=RESCUES.map(r=>r.id).filter(id=>s.rescued.includes(id));
     const c=s.tour, l=s.liga;
     if(c&&c.user.kit&&c.group.length===4&&c.semiOpp.kit&&c.finalOpp.kit&&['grupo','semi','final'].includes(c.stage)&&c.idx>=0&&c.idx<=4) tour=c;
     if(l&&l.user.kit&&l.rounds.length===9&&l.round>=0&&l.round<=9&&['regular','semi','final','out','done'].includes(l.stage)&&TEAMS.every(t=>l.table[t.id].t===t)) liga=l;
+    if(s.world&&sound(s.world)) world=s.world;
   }catch(e){}
 }
 

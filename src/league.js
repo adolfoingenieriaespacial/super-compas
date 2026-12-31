@@ -20,8 +20,8 @@ function newLiga(){
   liga={user:userTeam, round:0, stage:'regular', table, rounds:roundRobin(TEAMS.slice()), semi:null, final:null, champion:null};
 }
 function ligaRow(t){ return liga.table[t.id]; }
-function applyResult(a,b,ga,gb){
-  const ra=ligaRow(a), rb=ligaRow(b);
+const applyResult=(a,b,ga,gb)=>tally(ligaRow(a),ligaRow(b),ga,gb);
+function tally(ra,rb,ga,gb){                             // a result, in the rows of the two
   ra.pj++; rb.pj++; ra.gf+=ga; ra.gc+=gb; rb.gf+=gb; rb.gc+=ga;
   if(ga>gb){ ra.g++; rb.p++; ra.pts+=3; }
   else if(gb>ga){ rb.g++; ra.p++; rb.pts+=3; }
@@ -33,10 +33,8 @@ function simGoals(att, def){
   return g;
 }
 function simMatch(a,b){ return [simGoals(a.atk,b.def), simGoals(b.atk,a.def)]; }
-function tableSorted(){
-  return Object.values(liga.table).sort((x,y)=>
-    y.pts-x.pts || ((y.gf-y.gc)-(x.gf-x.gc)) || y.gf-x.gf || (x.t.short<y.t.short?-1:1));
-}
+const byPoints=(x,y)=>y.pts-x.pts || ((y.gf-y.gc)-(x.gf-x.gc)) || y.gf-x.gf || (x.t.short<y.t.short?-1:1);
+const tableSorted=()=>Object.values(liga.table).sort(byPoints);
 function userFixture(){
   if(liga.stage==='semi') return liga.semi;
   if(liga.stage==='final') return liga.final;

@@ -52,13 +52,12 @@ const TEAMS = [
 ];
 
 /* Names. What whoever plays has written goes before the one in nombres.js, and stays on his phone or computer */
-const LONG={equipo:16, siglas:3, estadio:30, jugador:10}, CALLED={equipo:'short', siglas:'code', estadio:'ground'};          // how many letters each may have; and what it is called in a club
-let mine={};                                             // club by club, only what he has changed: its names, those of its men, by their shirts, and how it lines up
+const LONG={equipo:16, siglas:3, estadio:30, jugador:12}, CALLED={equipo:'short', siglas:'code', estadio:'ground'};          // how many letters each may have; and what it is called in a club
+let mine={};                                             // team by team, only what he has changed: its names, those of its men, by their shirts, and how it lines up
 const cut=(s,n)=>[...s].slice(0,n).join('').trim(), bare=s=>s.toUpperCase().normalize('NFD').replace(/[^A-Z0-9 ]/g,'');          // bare: capital letters without their accents
 function plain(k,v){ const s=cut(String(v===undefined?'':v).replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim(),LONG[k]); return k==='siglas'?s.toUpperCase():s; }          // without what the page would take for code
 function call(){
-  for(const t of TEAMS){ const own=NOMBRES[t.id], m=mine[t.id]||{}; for(const k in CALLED) t[CALLED[k]]=m[k]||own[k]; t.signs=Object.keys(CALLED).some(k=>m[k])?{}:own;
+  for(const t of ALL){ const own=NOMBRES[t.id], m=mine[t.id]||{}; for(const k in CALLED) t[CALLED[k]]=m[k]||own[k]; t.signs=Object.keys(CALLED).some(k=>m[k])?{}:own;
     t.men=own.jugadores.map((n,i)=>(m.jugadores||{})[i+1]||n); t.line=m.forma||t.form;          // line: how he lines up when he has that club
     if(m.equipo&&!m.siglas) t.code=cut(bare(m.equipo).replace(/ /g,''),3)||own.siglas; }          // a new name brings its own three letters
 }
-call();

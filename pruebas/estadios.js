@@ -24,9 +24,9 @@ if(require.main===module) (async()=>{ const b=await chromium.launch(), errs=[];
  const p=await open(390,664), tap=async t=>{ await p.locator('button:visible').filter({hasText:t}).first().tap(); await p.waitForTimeout(150); };
 
  console.log('1. The sheets');
- const clubs=await p.evaluate(()=>TEAMS.map(t=>t.id)), inGame=await p.evaluate(()=>Object.keys(STADIUMS)), seen=[];
- for(const f of fs.readdirSync(DIR).filter(f=>f.endsWith('.js')&&f!=='_ver.js')){ let s=null,o; try{ s=readSheet(path.join(DIR,f)); o=module.exports.problems(s,clubs); }catch(e){ o=[e.message]; } ok(!o.length,f,o.join(' | ')||undefined); if(f[0]!=='_'&&s) seen.push(s.club); }
- ok(seen.slice().sort().join()===inGame.slice().sort().join()&&new Set(seen).size===seen.length,'every sheet is in the game, one for each club',inGame.join(' ')); ok(clubs.every(c=>inGame.includes(c)),'every club has its own'); ok(inGame.includes('*'),'there is a plain ground for any other');
+ const clubs=await p.evaluate(()=>TEAMS.map(t=>t.id)), lands=await p.evaluate(()=>[...new Set(NATIONS.map(t=>t.land?'*'+t.land:t.id))]), inGame=await p.evaluate(()=>Object.keys(STADIUMS)), seen=[];
+ for(const f of fs.readdirSync(DIR).filter(f=>f.endsWith('.js')&&f!=='_ver.js')){ let s=null,o; try{ s=readSheet(path.join(DIR,f)); o=module.exports.problems(s,[...clubs,...lands]); }catch(e){ o=[e.message]; } ok(!o.length,f,o.join(' | ')||undefined); if(f[0]!=='_'&&s) seen.push(s.club); }
+ ok(seen.slice().sort().join()===inGame.slice().sort().join()&&new Set(seen).size===seen.length,'every sheet is in the game, one for each club',inGame.join(' ')); ok(clubs.every(c=>inGame.includes(c)),'every club has its own'); ok(lands.every(c=>inGame.includes(c)),'and every national team, its land',lands.join(' ')); ok(inGame.includes('*'),'there is a plain ground for any other');
  const wrong=module.exports.problems({club:'XYZ',gradas:[{desde:0,pisos:'seis',techo:'si'}],color:1},clubs); ok(wrong.length===5,'a badly filled sheet is told what is wrong',wrong.length+' avisos');
 
  console.log('2. The camera only turns, so everything turns with the pitch, and it is as big as the people who use it');
@@ -72,6 +72,9 @@ if(require.main===module) (async()=>{ const b=await chromium.launch(), errs=[];
      const tilt=clamp(88-VH*0.24,0,46); for(const y of [PITCH.y1,PITCH.y1-420,CY,PITCH.y0+420,PITCH.y0]) for(const x of [PITCH.x0,CX-200,CX+200,PITCH.x1]) for(const up of x===PITCH.x0?[0]:[0,tilt]){ Object.assign(cam,framing({x,y},up?bearing({x,y})*1.2:undefined,up,up&&y!==CY?{x:GOAL.x1,y:y<CY?PITCH.y0:PITCH.y1}:null)); check(Math.round(ax(y))+','+x+(up?' tilted':'')); }
      M.phase='sede'; for(let i=0;i<=8;i++){ M.pt=LOOK*(1-i/8); openingShot(); check('opening shot '+i+'/8'); } zoom(1); M.phase='play'; } } return out; });
  for(const [w,h] of [[390,664],[430,932],[750,342],[1280,720]]){ const q=await open(w,h); await q.evaluate(()=>{ seen=true; mode='amistoso'; userTeam=TEAMS[3]; oppTeam=TEAMS[0]; startMatch(); }); await q.waitForTimeout(150); const o=await holes(q); ok(!o.length,w+'x'+h+' without a hole',o.slice(0,3).join(' | ')||undefined); await q.context().close(); }
+
+ const low=await p.evaluate(()=>{ const out=[]; for(const id of Object.keys(STADIUMS)){ const t=ALL.find(x=>x.id===id||'*'+x.land===id)||TEAMS[0]; newMatch(t,TEAMS.find(x=>x!==t),false,1,false,0,t); M.ground=STADIUMS[id]; M.weather='seca'; painted[1]=''; paintStadium(); const gap=stand.gap, last=Math.floor((WIDEST-Math.atan2(DE+gap,DF+gap))*ARC); stand.ends.forEach((E,side)=>{ let n=0; E.img.forEach((c,i)=>{ const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; for(let x=0;x<c.width&&x+i*PIECE<=last;x++){ const foot=Math.round((EYE.up*Math.sin(WIDEST-(x+i*PIECE)/ARC)/DE-NEAREST)*ARC)+2; for(let y=Math.max(0,foot);y<c.height;y++) if(d[(y*c.width+x)*4+3]) n++; } }); if(n) out.push(id+' '+side+': '+n); }); } return out; });
+ ok(!low.length,'and nothing of what is behind a goal comes out under the hoardings',low.join(' | ')||undefined);
 
  console.log('6. Adding a stadium is adding one file');
  { const { execFileSync }=require('child_process'), os=require('os'), tmp=fs.mkdtempSync(path.join(os.tmpdir(),'sc-')); for(const d of ['src','estadios','nombres.js']) fs.cpSync(path.resolve(__dirname,'..',d),path.join(tmp,d),{recursive:true}); const club=clubs[0];

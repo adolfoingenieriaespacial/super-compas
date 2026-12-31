@@ -1,4 +1,4 @@
-/* ---------- 17c. MATCHES TO RESCUE ----------
+/* ---------- 17d. MATCHES TO RESCUE ----------
    Matches that are nearly over when you get to them: a minute, or a little more, and each one harder than the last. Edit freely; the order is the one in the list.
      id           what is remembered of the ones already rescued: whoever changes it takes it away from them
      you, foe     the clubs, as in teams.js, and home: whether it is played at yours
@@ -22,7 +22,7 @@ const RESCUES=[
   {id:'milagro',   name:'El milagro',             you:'PUN', foe:'TIB', home:false, score:[0,1], need:1, from:74, secs:90, level:1, rain:true}
 ];
 let rescue=null, rescued=[];                             // the one being played, and the ones already rescued, by their id
-const clubBy=id=>TEAMS.find(t=>t.id===id), isDone=r=>rescued.includes(r.id), nextRescue=(from=0)=>RESCUES.slice(from).concat(RESCUES).find(r=>!isDone(r))||RESCUES[RESCUES.length-1];
+const isDone=r=>rescued.includes(r.id), nextRescue=(from=0)=>RESCUES.slice(from).concat(RESCUES).find(r=>!isDone(r))||RESCUES[RESCUES.length-1];
 const saves=(r,[a,b])=>a-b>=r.need;                      // does it end well with this score?
 /* how things stand, and what would do: «Perdés 1 a 0, minuto 78, y está lloviendo. Con el empate basta.» */
 const stands=([a,b])=>a<b?`Perdés ${b}\u00a0a\u00a0${a}`:a>b?`Ganás ${a}\u00a0a\u00a0${b}`:`Van ${a}\u00a0a\u00a0${b}`;          // the score is never cut in two lines

@@ -8,7 +8,10 @@
    Rows of the painting of the far side: 44.6 is the grass at the hoardings, and less is higher up. */
 const STADIUMS={};
 function estadio(sheet){ STADIUMS[sheet.club]=sheet; }
-const groundOf=t=>STADIUMS[t.id]||STADIUMS['*'];         // a club without a sheet of its own plays on the plain ground
+const groundOf=t=>STADIUMS[t.id]||(t.land?STADIUMS[t.id]=homeland(t):STADIUMS['*']);         // a club without a sheet of its own plays on the plain ground
+function homeland(t){                                    // and a national team, on the one of its land, with the houses and the mountains in an order of its own
+  const G=STADIUMS['*'+t.land], n=NATIONS.indexOf(t)+1; return {...G, club:t.id, paisaje:{...G.paisaje, semilla:n, cerros:G.paisaje.cerros.map((c,i)=>({...c, semilla:n*10+i, ...(c.cumbres&&{cumbres:c.cumbres.map(([x,...l])=>[(x+n*23)%100,...l])})}))}};
+}
 const S=4;                                               // cells in a unit of the view
 const GLOW=47;                                           // the bottom of the painting
 let GTOP=-120;                                           // the top of the painting: as high as each ground needs
@@ -144,7 +147,7 @@ function drawPlant(s,kind,x,y,k,seed){
 const SHADES=new Map(), shades=h=>{ let r=SHADES.get(h); if(!r) SHADES.set(h,r=ramp(h)); return r; }, pickOf=(l,t)=>l[Math.floor(t*l.length)];
 function dressers(club,foe){                             // hands over what each one wears
   const a=club.kit, plain=['#e9e4d8','#3c4a6e','#b39a78','#6b7480','#8c4a42','#35453c',a.alt,a.shirt];
-  return id=>{ const fan=hash(id,2)<(foe?0.86:0.64), cap=hash(id,9)<0.2; return {shirt:shades(fan?a.shirt:pickOf(plain,hash(id,3))), alt:shades(fan?a.alt:pickOf(plain,hash(id,3))), weave:fan?WEAVE[a.pattern]:0, skin:shades(pickOf(LOOKS,hash(id,4))[0]), hair:shades(cap?(hash(id,10)<0.5?a.shirt:a.alt):pickOf(HAIR,hash(id,5))), legs:shades(pickOf(['#34456e','#3a3d44','#6e6450','#26292f'],hash(id,6))), long:!cap&&hash(id,12)<0.26, beard:hash(id,12)>0.7, scarf:[a.shirt,a.alt]}; };
+  return id=>{ const fan=hash(id,2)<(foe?0.86:0.64), cap=hash(id,9)<0.2; return {shirt:shades(fan?a.shirt:pickOf(plain,hash(id,3))), alt:shades(fan?a.alt:pickOf(plain,hash(id,3))), weave:fan?WEAVE[a.pattern]:0, skin:shades(LOOKS[club.looks?+pickOf(club.looks,hash(id,4)):Math.floor(hash(id,4)*LOOKS.length)][0]), hair:shades(cap?(hash(id,10)<0.5?a.shirt:a.alt):pickOf(HAIR,hash(id,5))), legs:shades(pickOf(['#34456e','#3a3d44','#6e6450','#26292f'],hash(id,6))), long:!cap&&hash(id,12)<0.26, beard:hash(id,12)>0.7, scarf:[a.shirt,a.alt]}; };
 }
 const BOOT=ramp('#2a2b30'), INKS=new Map(), inked=(t,l)=>{ let r=INKS.get(t); if(!r) INKS.set(t,r=[]); return r[l]||(r[l]=t.map(c=>packed(c,l/64))); };          // a colour from shade to light, seen in this much of it
 function outfit(o,L){                                    // the colours of all he wears, in this much light, by material
@@ -201,20 +204,26 @@ function spell(t,seats,rows){                            // a word written with 
   return (i,r)=>(at[r-up]||[])[i-from+1]||0;
 }
 
+const CLOTHS=new Map();
+function clothOf(t){                                     // the flag of a country as the public waves it: 100 cells by 66. Of a club, nothing: they are of its colours
+  if(!t.flag) return null; let r=CLOTHS.get(t); if(r) return r; const c=mk(100,66), g=c.getContext('2d'), e=document.createElement('div'); g.scale(100/30,66/20); e.innerHTML=`<svg>${flagOf(t)}</svg>`;
+  for(const n of e.firstChild.children){ const at=k=>n.getAttribute(k), p=new Path2D(at('d')||''); if(at('r')) p.arc(at('cx'),at('cy'),at('r'),0,7); if(at('stroke')){ g.strokeStyle=at('stroke'); g.lineWidth=at('stroke-width'); g.setLineDash((at('stroke-dasharray')||'').split(' ').filter(Boolean).map(Number)); g.stroke(p); } else { g.fillStyle=at('fill'); g.fill(p); } }
+  CLOTHS.set(t,r=g.getImageData(0,0,100,66).data); drop([c]); return r;
+}
 /* --- everything that is built along the far touchline. It is painted as it is seen from the camera: each row is further back and higher than the one before it, so it is smaller, the stairs lean
    towards the middle as they go up, and the roof comes out over those who sit under it. a: along the pitch, from its middle; d: from the camera; z: over the grass; all in view units --- */
 const seenAt=(d,z)=>rowOf(EYE.up-(EYE.up-z)*DF/d);       // the row where something that is further back is seen, straight ahead
-function paintStand(G,host,guest,wet){
+function paintStand(G,host,guest,wet,where){             // where: whose ground it is. When it is neither of the two, the public is half and half, by turns
   const day=wet?0.8:1, C=G.colores||{}, full=G.lleno||0.85, P=G.paisaje||{}, gap=(G.franja||0)*M1, D0=DF+gap, along=m=>(m-42)*M1;                // D0: the wall before the first row
-  const main=hex2rgb(C.muro||host.kit.shirt), second=hex2rgb(host.kit.alt), tones=rgbs([].concat(C.grada||CONCRETE)), GREY=tones[1]?hex2rgb(CONCRETE):tones[0], RAIL=hex2rgb('#f2c14e'), STEEL=hex2rgb('#d5dde2'), ZINC=hex2rgb(C.techo||'#d5dde2'), DARK=hex2rgb('#101a2b'), WHITE=[244,245,242];
+  const neutral=where!==host&&where!==guest, main=hex2rgb(C.muro||where.kit.shirt), second=hex2rgb(where.kit.alt), tones=rgbs([].concat(C.grada||CONCRETE)), GREY=tones[1]?hex2rgb(CONCRETE):tones[0], RAIL=hex2rgb('#f2c14e'), STEEL=hex2rgb('#d5dde2'), ZINC=hex2rgb(C.techo||'#d5dde2'), DARK=hex2rgb('#101a2b'), WHITE=[244,245,242];
   /* from the wall up and back: rows of people, what is behind the last one, a parapet or the boxes, more rows, and the roof, as low as it can be without hiding anybody */
   const plan=(T,i)=>{ const l=[], A0=along(T.desde), A1=along(T.hasta), every=(T.escaleras||7)*M1, wide=1.15*M1, first=A0+(every-wide)/2, doors=Array.from({length:T.entradas||0},(_,k)=>A0+(A1-A0)*(k+1)/(T.entradas+1)); let d=D0+4, z=PARAPET-7.4, rows=null, roof=null;
     T.pisos.forEach((n,j)=>{ const end=j===T.pisos.length-1;
       if(n==='palcos'){ l.push({k:'palcos',d,z,h:2.6*M1,j}); z+=2.6*M1; return; }
       if(j){ l.push({k:'baranda',d,z,h:1.1*M1,j}); z+=1.1*M1-7.4; d+=4; }
-      l.push(rows={k:'filas',d,z,rows:n,word:!j&&T.butacas?bare(named(T.butacas,host)):'',j}); d+=n*TREAD; z+=(n-1)*RISER; const h=(!end?0.85:T.techo?3.4:2.7)*M1; l.push({k:'fondo',d,z,h,open:end&&!T.techo}); if(!end) z+=h; });
+      l.push(rows={k:'filas',d,z,rows:n,word:!j&&T.butacas?bare(named(T.butacas,where)):'',j}); d+=n*TREAD; z+=(n-1)*RISER; const h=(!end?0.85:T.techo?3.4:2.7)*M1; l.push({k:'fondo',d,z,h,open:end&&!T.techo}); if(!end) z+=h; });
     const box=l[l.length-1].k==='palcos'; if(box&&T.techo) l.push({k:'fondo',d,z,h:1.3*M1}); if(T.techo){ const e=Math.max(D0+8,rows.d-1.5*M1), y=EYE.up-(EYE.up-(box?z:z+1.42*M1))*e/(box?d:d-TREAD*0.4)+0.35*M1; roof={d:e,z:y,lid:y+1.9*M1,to:d+6,up:y+1.9*M1+(d+6-e)*0.05}; }
-    const back=roof?[roof.to,roof.up]:[d,box?z:z+2.7*M1]; return {T,i,l,rows,roof,back,A0,A1,every,wide,first,doors,foe:T.visita&&T.visita.map(along),top:Math.min(seenAt(...back),roof?seenAt(roof.d,roof.lid):1e9),
+    const back=roof?[roof.to,roof.up]:[d,box?z:z+2.7*M1]; return {T,i,l,rows,roof,back,A0,A1,every,wide,first,doors,foe:a=>neutral?(Math.floor((a-first)/every)>>1)%2!==0:!!T.visita&&a>along(T.visita[0])&&a<along(T.visita[1]),top:Math.min(seenAt(...back),roof?seenAt(roof.d,roof.lid):1e9),
       stair:a=>a>=first&&(a-first)%every<wide, block:a=>Math.floor((a-first)/every)+1, door:a=>doors.some(c=>Math.abs(a-c)<1.1*M1)}; };
   SIZES.clear(); const plans=(G.gradas||[]).map(plan), front=seenAt(D0,PARAPET), foot=seenAt(D0,0), top=Math.min(front,...plans.map(p=>p.top)), hz=clamp(top+36,-240,-24), lamps=Math.min(-140,top-34);
   GTOP=Math.floor(Math.min(top-10,hz-60,(G.torres||[]).length?lamps-26:0,P.edificios?front-160:0,P.iglesia===undefined?0:front-215));
@@ -240,7 +249,7 @@ function paintStand(G,host,guest,wet){
         const k=cloths.findIndex(c=>a>=c&&a<c+75); if(k<0) return; const i=(a-cloths[k])*3.52, f=(0.9+0.1*Math.cos(i*0.1))*day, m=k%2?y+y0>>1:y0; s.bar(x,y+14,m-(k%2?0:14),k%2||Math.floor(i/44)%2?main:second,f); if(k%2) s.bar(x,m,y0-14,second,f); }); },
     palcos(s,p,q){ const [A,B]=(p.T.palcos||[p.T.desde,p.T.hasta]).map(along), sill=q.z+0.95*M1, lintel=q.z+q.h-0.2*M1, every=(a,n,k)=>((a-A)%(n*M1))*ARC/q.d<k, glass=Array.from({length:12},(_,i)=>packed([52,64,88],1.03-i*0.042)); face(s,p.A0,p.A1,q.d,q.z,q.z+q.h,(x,a,y,y0)=>{ s.bar(x,y,y0,GREY,0.62*day); s.bar(x,y,row(x,q.d,lintel),GREY,0.95*day); });
       face(s,A,B,q.d,sill,lintel,(x,a,y,y0)=>{ for(let i=0,h=(y0-y)/12;i<12;i++) s.ink(x,Math.round(y+i*h),Math.round(y+(i+1)*h),glass[i]); if(every(a,3.4,8)) s.bar(x,y,y0,[96,106,118],0.8); });
-      for(let i=0,a=A+9;a<B-8;i++,a+=SEAT*(hash(i,63+q.j)<0.3?2.1:1.15)) if(hash(i,64+q.j)<0.8){ const [x,y,u]=spot(a,q.d+6,sill-0.42*M1); if(x>s.ox-60&&x<s.ox+s.w+60) sitter(s,F.fan+lookOf(a/q.d)*7+[0,1,2,0,1,3][Math.floor(hash(i,65+q.j)*6)],x,y,ours(i*7+900+q.j),0.7,u*M1*0.96/SIDE_M,a<0); }
+      for(let i=0,a=A+9;a<B-8;i++,a+=SEAT*(hash(i,63+q.j)<0.3?2.1:1.15)) if(hash(i,64+q.j)<0.8){ const [x,y,u]=spot(a,q.d+6,sill-0.42*M1); if(x>s.ox-60&&x<s.ox+s.w+60) sitter(s,F.fan+lookOf(a/q.d)*7+[0,1,2,0,1,3][Math.floor(hash(i,65+q.j)*6)],x,y,(neutral&&p.foe(a)?theirs:ours)(i*7+900+q.j),0.7,u*M1*0.96/SIDE_M,a<0); }
       face(s,A,B,q.d,sill,lintel,(x,a,y,y0)=>{ const k=(a-A)*3.52; for(let j=y;j<y0;j++) if((k+(j-y)*0.6)%192<48) s.over(x,j,[190,216,236],0.2); if(every(a,1.7,2)) s.bar(x,y,y0,STEEL,0.95*day); else if(every(a,1.7,6)) s.bar(x,y,y0,STEEL,0.72*day); });          // the glass, over whoever is behind it
       face(s,A,B,q.d,q.z,sill,(x,a,y,y0)=>{ s.bar(x,y,y0,GREY,0.98*day); s.bar(x,y,y+6,STEEL,day); s.bar(x,y+6,y+10,GREY,0.6*day); s.bar(x,row(x,q.d,q.z+0.5*M1),row(x,q.d,q.z+0.26*M1),main,0.95*day); s.bar(x,y0-8,y0,GREY,0.5*day); }); }
   };
@@ -250,14 +259,14 @@ function paintStand(G,host,guest,wet){
       for(let y=row(x,d1,R.lid+(d1-R.d)*k),to=row(x,d0,R.lid+(d0-R.d)*k);y<to;y++){ const d=(EYE.up-R.lid+R.d*k)/((y+0.5+low)/cos[x]/ARC+k), a=d*t-A0, q=(d-R.d)/(R.to-R.d), u=a%9.8; let c=ZINC, f=u<0.7?0.8:u<1.4?1.1:1.02-0.16*q;
         if(solar&&q>0.12&&q<0.88){ const v=(a-25)%77; if(a>25&&v<67&&a<A1-A0-30){ const bar=Math.abs(q-0.5)<0.05||v%5.6<0.5; c=bar?[120,150,196]:[30,52,104]; f=1; } } s.bar(x,y,y+1,c,f*day); } }
     face(s,A0,A1,R.d,R.z,R.lid,(x,a,y,y0)=>{ const m=row(x,R.d,plate), v=((a-A0)*3.52)%72, z=y0-4-Math.round((v<36?v:71-v)*(y0-m-8)/36); s.bar(x,m,y0,DARK,0.95); s.bar(x,m,m+4,STEEL,0.5*day); s.bar(x,y0-4,y0,STEEL,0.42*day); s.bar(x,z-4,z-2,STEEL,0.62*day); s.bar(x,z-2,z,STEEL,0.4*day); s.bar(x,y,m,main,0.98*day); s.bar(x,y,y+6,[255,255,255],0.95*day); s.bar(x,m-10,m,main,0.6*day); }); };
-  const flag=(s,g,k)=>{ s.box(g.x,g.y-168,4,168,[70,60,50],1); s.box(g.x,g.y-168,1,168,[70,60,50],1.6); for(let i=4;i<104;i++){ const a=i*0.075+g.n+k*2.2, y=g.y-166+Math.round(Math.sin(a)*6.8*Math.min(1,i/32)), f=(0.94+0.16*Math.cos(a))*day; s.box(g.x+i,y,1,22,g.c,f); s.box(g.x+i,y+22,1,22,g.d,f); s.box(g.x+i,y+44,1,22,g.c,f); } };
+  const flag=(s,g,k)=>{ s.box(g.x,g.y-168,4,168,[70,60,50],1); s.box(g.x,g.y-168,1,168,[70,60,50],1.6); for(let i=4;i<104;i++){ const a=i*0.075+g.n+k*2.2, y=g.y-166+Math.round(Math.sin(a)*6.8*Math.min(1,i/32)), f=(0.94+0.16*Math.cos(a))*day; if(g.cloth) for(let j=0,o=(i-4)*4;j<66;j++,o+=400) s.set(g.x+i,y+j,[g.cloth[o],g.cloth[o+1],g.cloth[o+2]],f); else { s.box(g.x+i,y,1,22,g.c,f); s.box(g.x+i,y+22,1,22,g.d,f); s.box(g.x+i,y+44,1,22,g.c,f); } } };
   /* the public, the furthest row first, with the posts and the flags that there are among them. Who sits where, and how, is thought of once, and nobody gets up but for a goal of his team. mood: which half is on its feet, and whether they are the visitors */
   const castOf=(p,q)=>{ const l=[], seats=Math.floor((p.A1-p.A0-6)/SEAT), from=(p.A0+p.A1-seats*SEAT)/2, word=q.word&&spell(q.word,seats,q.rows), post=p.roof&&q===p.rows?Math.min(2,q.rows-1):-1, seed=(p.i*40+q.j*9+3)*131;
     for(let r=q.rows-1;r>=0;r--){ const d=q.d+(r+0.55)*TREAD, z=q.z+r*RISER, L=lit(p,d,z); if(r===post-1) l.push({draw:s=>posts(s,p,q.d+post*TREAD+2,q.z+post*RISER)});
       for(let n=0;n<seats;n++){ const a=from+(n+0.5+(word?0:r%2*0.5-0.25))*SEAT; if(p.stair(a-5)||p.stair(a+5)||r<6&&(p.door(a-5)||p.door(a+5))) continue;
         const id=seed+r*401+n, t=hash(id,1)/full, on=word?word(n,r):0, [x,y,u]=spot(a,d,z), m=u*M1;
         if(word) l.push({x,draw(s){ const c=on>1?WHITE:tones[0], W=Math.round(SEAT*u*0.84), X=Math.round(x)-(W>>1), Y=Math.round(y-m*0.8), H=Math.round(m*0.42); for(let j=0;j<H;j++){ const e=Math.max(0,3-j); s.box(X+e,Y+j,W-e*2,1,c,(j<4?1.25:j>H-6?0.7:1)*L); if(j>=4&&j<=H-6) s.box(X+W-5,Y+j,5,1,c,0.8*L); } }});                          // his seat
-        if(t>=1||on) continue; const away=!!p.foe&&a>p.foe[0]&&a<p.foe[1], calm=t<0.36?0:t<0.67?1:t<0.84?2:3, side=lookOf(a/d), o=(away?theirs:ours)(id), light=L*(0.93+0.1*hash(id,11)), k=m*0.96/SIDE_M, flip=side?a<0:hash(id,7)<0.5, jump=hash(id,14)*16; people.push([away,a]);
+        if(t>=1||on) continue; const away=p.foe(a), calm=t<0.36?0:t<0.67?1:t<0.84?2:3, side=lookOf(a/d), o=(away?theirs:ours)(id), light=L*(0.93+0.1*hash(id,11)), k=m*0.96/SIDE_M, flip=side?a<0:hash(id,7)<0.5, jump=hash(id,14)*16; people.push([away,a]);
         l.push({x,draw(s,mood){ const up=mood&&away===mood.away&&id%2===mood.half, kind=up?4+id%3:calm; sitter(s,F.fan+side*7+kind,x,y-(up?jump:0),o,light,k,flip,null,kind===6); }}); }
       for(const g of flags) if(g.p===p&&g.q===q&&g.r===r) l.push({x:g.x,draw:(s,mood)=>flag(s,g,mood&&g.away===mood.away?mood.half:0)}); }
     return l; };
@@ -271,15 +280,15 @@ function paintStand(G,host,guest,wet){
       s.box(x-104,y,210,96,DARK,1); for(let j=0;j<4;j++) for(let i=0;i<6;i++){ const X=x-96+i*34, Y=y+8+j*22; s.box(X,Y,26,14,[255,250,226]); s.box(X,Y+10,26,4,[214,206,170]); s.box(X+4,Y+3,18,4,[255,255,250]); } }
     if(G.pantalla!==undefined){ const a=along(G.pantalla), z=highAt(front-82), d=D0-1; for(const o of [-41,35]) face(s,a+o,a+o+5,d,0,z,(x,b,y,y0)=>s.bar(x,y,y0,STEEL,0.75*day));
       face(s,a-61,a+61,d,z-71,z,(x,b,y,y0)=>{ s.bar(x,y,y0,DARK,1); if(Math.abs(b-a)>58) return; const m=y+8+Math.round((y0-y)*0.2); s.bar(x,m,y0-8,[14,30,66],1); s.bar(x,y+8,m,b<a?main:second,1); for(let j=y+8;j<y0-8;j+=4) s.over(x,j,[0,0,0],0.16); }); } };
-  const ink=C.letras||(lumOf(C.muro||host.kit.shirt)>150?'#12203c':'#ffffff'), write=(t,a,d,z,size,c)=>signs.push({t,a,d,z,size,ink:c||ink}), hides=Math.max(0,EYE.up-(EYE.up-ADH)*D0/DF);          // hides: how much of the wall is behind the hoardings
-  for(const p of plans){ const {T,A0,A1,rows,roof:R}=p, own=host.signs, names=(T.letreros&&own.letreros||T.letreros||[]).map(t=>named(t,host)), many=m=>Math.max(1,Math.round((T.hasta-T.desde)/m)), last=p.l[p.l.length-1], seats=p.l[0];
+  const ink=C.letras||(lumOf(C.muro||where.kit.shirt)>150?'#12203c':'#ffffff'), write=(t,a,d,z,size,c)=>signs.push({t,a,d,z,size,ink:c||ink}), hides=Math.max(0,EYE.up-(EYE.up-ADH)*D0/DF);          // hides: how much of the wall is behind the hoardings
+  for(const p of plans){ const {T,A0,A1,rows,roof:R}=p, own=where.signs, names=(T.letreros&&own.letreros||T.letreros||[]).map(t=>named(t,where)), many=m=>Math.max(1,Math.round((T.hasta-T.desde)/m)), last=p.l[p.l.length-1], seats=p.l[0];
     if(names.length&&(R||last.open)) for(let k=0,m=many(17);k<m;k++) write(names[k%names.length],A0+(A1-A0)*(k+0.5)/m,R?R.d:last.d,R?R.z+1.25*M1:last.z+2.1*M1,R?12:10.2);
-    if(T.muro) for(let k=0,m=many(15);k<m;k++) write(named(own.muro||T.muro,host),A0+(A1-A0)*(k+0.5)/m,D0,(hides+PARAPET-3)/2,Math.min(9.1,(PARAPET-3-hides)*0.84));
-    for(let i=0,m=many(8);i<m;i++){ const a=A0+(A1-A0)*(i+0.2+hash(i,121+p.i)*0.6)/m; if(seats.word&&Math.abs(a+12-(A0+A1)/2)<seats.word.length*2.5*SEAT+24) continue; const away=p.foe&&a>p.foe[0]&&a<p.foe[1], [c,d]=away?rgbs([guest.kit.shirt,guest.kit.alt]):[main,second], r=Math.floor(hash(i,122)*Math.max(1,seats.rows-2)), [x,y]=spot(a,seats.d+r*TREAD,seats.z+r*RISER+8); flags.push({p,q:seats,r,x:Math.round(x),y:Math.round(y),away:!!away,c:i%3?c:d,d:i%3?d:c,n:i}); } }
+    if(T.muro) for(let k=0,m=many(15);k<m;k++) write(named(own.muro||T.muro,where),A0+(A1-A0)*(k+0.5)/m,D0,(hides+PARAPET-3)/2,Math.min(9.1,(PARAPET-3-hides)*0.84));
+    for(let i=0,m=many(8);i<m;i++){ const a=A0+(A1-A0)*(i+0.2+hash(i,121+p.i)*0.6)/m; if(seats.word&&Math.abs(a+12-(A0+A1)/2)<seats.word.length*2.5*SEAT+24) continue; const away=p.foe(a), whose=away?guest:host, [c,d]=away||neutral?rgbs([whose.kit.shirt,whose.kit.alt]):[main,second], r=Math.floor(hash(i,122)*Math.max(1,seats.rows-2)), [x,y]=spot(a,seats.d+r*TREAD,seats.z+r*RISER+8); flags.push({p,q:seats,r,x:Math.round(x),y:Math.round(y),away,c:i%3?c:d,d:i%3?d:c,n:i,cloth:clothOf(whose)}); } }
   crowd(s);
-  const lawn=rgbs(turf()); for(let x=0;x<w;x++){ const y0=row(x,D0,0), y1=row(x,DF,0)+2, sin=tan[x]*cos[x]; for(let y=y0;y<y1;y++){ const l=EYE.up*ARC/(y+0.5+low), a=l*sin, c=track(G,Math.max(0,Math.abs(a)-DE),Math.max(0,l*cos[x]-DF)); s.set(x,y,c||lawn[Math.floor((a+LEN/2)/BAND)&1],c?(0.94+0.1*noise(x*0.15,y*0.15))*day:y-y0<8?0.7:0.97); } for(let y=y1;y<h;y++) s.px[y*w+x]=0; }          // the ground from there to the hoardings
+  const lawn=rgbs(turf()); for(let x=0;x<w;x++){ const y0=row(x,D0,0), y1=row(x,Math.min(DF,DE/Math.abs(tan[x])),0)+2, sin=tan[x]*cos[x]; for(let y=y0;y<y1;y++){ const l=EYE.up*ARC/(y+0.5+low), a=l*sin, c=track(G,Math.max(0,Math.abs(a)-DE),Math.max(0,l*cos[x]-DF)); s.set(x,y,c||lawn[Math.floor((a+LEN/2)/BAND)&1],c?(0.94+0.1*noise(x*0.15,y*0.15))*day:y-y0<8?0.7:0.97); } for(let y=y1;y<h;y++) s.px[y*w+x]=0; }          // the ground from there to the hoardings: to those behind the goal, past the corner
   poles(s); if(G.pantalla!==undefined){ const a=along(G.pantalla), d=D0-1, z=highAt(front-82); write(()=>M.score.join(' - '),a,d,z-37,30.8,'#ffe27a'); write(()=>M.home.team.code+'  '+M.away.team.code,a,d,z-58,14.8,'#ffe27a'); }
-  const out={img:s.strips(), wide:w, high:h, mid, low, y0:GTOP, top, hz, foot, front, gap, signs, people, crowd:(s,mood)=>{ crowd(s,mood); poles(s); }, ends:[0,1].map(side=>paintEnd((G.cabeceras||[])[side]||{},side,host,guest,G,day,hz,front))}; GROVE.clear(); return out;
+  const out={img:s.strips(), wide:w, high:h, mid, low, y0:GTOP, top, hz, foot, front, gap, signs, people, crowd:(s,mood)=>{ crowd(s,mood); poles(s); }, ends:[0,1].map(side=>paintEnd({...(G.cabeceras||[])[side],...(neutral&&{visita:!!side})},side,host,guest,G,day,hz,front,where))}; GROVE.clear(); return out;
 }
 
 /* the running track, if there is one: what it has at a place that is out past the hoardings, behind a goal (e) and on a long side (d) */
@@ -288,8 +297,8 @@ function track(G,e,d){
 }
 /* --- what is behind a goal. The camera only turns, so from it this always looks the same. It is painted by angles: a column for each direction, and down it how far below
    the horizon things are seen. It is done as at the left end, from the outside in to the corner; e: how far behind the hoardings; z: how high; both in view units --- */
-function paintEnd(E,side,host,guest,G,day,hz,front){
-  const C=G.colores||{}, P=G.paisaje||{}, tones=rgbs([].concat(C.grada||CONCRETE)), main=hex2rgb(C.muro||host.kit.shirt), RAIL=hex2rgb('#f2c14e'), WHITE=[244,245,242], full=G.lleno||0.85, wear=dressers(E.visita?guest:host,E.visita), lawn=hex2rgb(turf()[0]);
+function paintEnd(E,side,host,guest,G,day,hz,front,where){
+  const C=G.colores||{}, P=G.paisaje||{}, tones=rgbs([].concat(C.grada||CONCRETE)), main=hex2rgb(C.muro||where.kit.shirt), RAIL=hex2rgb('#f2c14e'), WHITE=[244,245,242], full=G.lleno||0.85, wear=dressers(E.visita?guest:host,E.visita), lawn=hex2rgb(turf()[0]);
   const gap=(G.franja||0)*M1, corner=Math.atan2(DE+gap,DF+gap), margin=0.035, w=Math.ceil((WIDEST-corner+margin)*ARC), sin=Float32Array.from({length:w},(_,x)=>Math.sin(WIDEST-x/ARC)), tan=sin.map(v=>v/Math.sqrt(1-v*v)), last=Math.floor((WIDEST-corner)*ARC);          // last: the column of the corner, where the painting of the far side ends; past it only what sticks out
   const row=(x,e,z)=>Math.round(((EYE.up-z)*sin[x]/(DE+e)-NEAREST)*ARC), place=(e,d,z)=>{ const t=Math.atan2(DE+e,d), r=Math.hypot(DE+e,d); return [(WIDEST-t)*ARC, ((EYE.up-z)/r-NEAREST)*ARC, ARC/r]; };          // place: where something is seen, and the cells in a view unit there
   const h=row(0,0,0)+6, s=cells(w,h), rows=E.filas||0, high=PARAPET, floor=high-7.4, step=RISER, deep=TREAD, at=r=>gap+4+r*deep, end=DF+gap-10, rim=new Int32Array(w).fill(1e9), roof=new Int32Array(w).fill(1e9);          // floor: that of the first row; step, deep: from each row to the next; end: how far away the stand goes; rim: where the wall in front begins in each column; roof: where the stand does
@@ -314,7 +323,8 @@ function paintEnd(E,side,host,guest,G,day,hz,front){
   sit(s);
   /* the wall in front, and the ground from there to the hoardings */
   for(let x=0;x<=last;x++){ const a=rim[x], b=row(x,gap,0), k=ARC*sin[x]/(DE+gap)/S, d=(DE+gap)/tan[x], n=v=>Math.max(1,Math.round(v*k)); s.box(x,a,1,b-a,main,(((end-d)%59+59)%59<1?0.7:0.86)*day); s.box(x,a,1,n(6),RAIL,0.95*day); s.box(x,a,1,n(2),WHITE,day); s.box(x,a+n(6),1,n(4),main,0.6*day); s.box(x,b-n(8),1,n(8),main,0.6*day);
-    for(let y=b,to=row(x,0,0)+1;y<to;y++){ const l=EYE.up/(NEAREST+y/ARC), e=l*sin[x]-DE, f=l*Math.sqrt(1-sin[x]*sin[x]), c=track(G,e,Math.max(0,f-DF)); s.set(x,y,c||lawn,c?(0.94+0.1*noise(x*0.15,y*0.15))*day:y-b<8?0.7:0.97); } }
+    const to=row(x,0,0)+1; for(let y=b;y<to;y++){ const l=EYE.up/(NEAREST+y/ARC), e=l*sin[x]-DE, f=l*Math.sqrt(1-sin[x]*sin[x]), c=track(G,e,Math.max(0,f-DF)); s.set(x,y,c||lawn,c?(0.94+0.1*noise(x*0.15,y*0.15))*day:y-b<8?0.7:0.97); }
+    for(let y=to;y<h;y++) s.px[y*w+x]=0; }          // the foot of a wide building near the corner would come out under the hoardings
   const all=s.done(), img=Array.from({length:Math.ceil(w/PIECE)},(_,i)=>{ const c=mk(Math.min(PIECE,w-i*PIECE),Math.min(h,row(Math.min(i*PIECE,last),0,0)+3)); c.getContext('2d').drawImage(all,-i*PIECE,0); return c; }); drop([all]);          // in pieces, each as high as it needs to be
   return {img, wide:w, sit, foot:x=>rim[x], rows, away:!!E.visita};
 }
@@ -326,10 +336,10 @@ function lettering({t,size,ink}){
   m.font=f; m.textBaseline='middle'; m.fillStyle=ink; m.fillText(t,2,g.height*0.54); LETTERS.set(k,g); return g;
 }
 const drop=l=>{ for(const c of l) if(c) c.width=c.height=0; };          // a canvas that nobody will look at again: phones allow so many, and take their time to clear them
-function paintGround(G,host,guest,wet){                  // kept while the same clubs meet on the same ground
-  const l=G.club+wet, k=[host.id,host.short,host.ground,guest.id,wet].join();
+function paintGround(G,host,guest,wet,where){            // kept while the same clubs meet on the same ground
+  const l=G.club+wet, k=[host.id,guest.id,where.id,where.short,where.ground,wet].join();
   if(painted[0]!==l){ drop([land]); land=paintLand(G.paisaje||{},wet); painted[0]=l; }
-  if(painted[1]!==k){ if(stand) drop([...stand.img,...stand.ends.flatMap(e=>e.img)]); quiet(); stand=paintStand(G,host,guest,wet); painted[1]=k; }
+  if(painted[1]!==k){ if(stand) drop([...stand.img,...stand.ends.flatMap(e=>e.img)]); drop(LETTERS.values()); LETTERS.clear(); quiet(); stand=paintStand(G,host,guest,wet,where); painted[1]=k; }
 }
 /* how far from the goal the nearest of their own people are, along the far touchline: the scorer runs there */
 function fansOf(side){
@@ -339,7 +349,7 @@ function fansOf(side){
 /* A goal: the public of whoever scored gets up with their arms in the air, one half and then the other. Only the stretch that can be seen meanwhile, from the goal to where he runs */
 function quiet(){ if(party) drop([...party,...party.ends||[]]); party=null; }          // everybody sits down again
 function cheers(side){
-  const mine=side.team===M.host; roar(mine?1:0.5,1); chant(mine?0.13:0.06); quiet(); if(!stand||M.demo) return;
+  const mine=side.team===M.host, many=mine||M.where!==M.host; roar(many?1:0.5,1); chant(many?0.13:0.06); quiet(); if(!stand||M.demo) return;
   const v=look(), pens=M.phase==='pens', u=M.phase==='goal'?framing(M.to):cam, wide=(t,F)=>[-1,1].map(i=>stand.mid+(t+i*Math.atan(W/2/F))*ARC), [l,r]=pens?wide(0,DF*BACK):[wide(v.t,v.F),wide(u.turn,u.lens)].reduce((a,b)=>[Math.min(a[0],b[0]),Math.max(a[1],b[1])]);
   const x0=Math.max(0,Math.round(l)-60), w=Math.min(stand.wide,Math.round(r)+60)-x0, side0=Math.cos(Math.max(Math.abs(x0-stand.mid),Math.abs(x0+w-stand.mid))/ARC), y0=Math.max(0,Math.round((-64+LEVEL)*S*side0-stand.low)), h=Math.round((stand.front-stand.y0)*S)-y0, i=v.t>0?1:0, E=stand.ends[i], ex=Math.max(0,Math.floor((WIDEST-Math.abs(v.t)-Math.atan(W/2/v.F)-0.03)*ARC));
   const up=half=>{ if(w<1) return null; const s=cells(w,h,x0,y0); stand.crowd(s,{half,away:!mine}); return s.done(); }, behind=half=>{ const s=cells(E.wide-ex,E.foot(ex),ex,0); E.sit(s,half); return s.done(); };

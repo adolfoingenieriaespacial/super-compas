@@ -108,8 +108,8 @@ function slotPos(p){
   const x=CX+(fx-0.5)*Wd*(att?0.96+w.wide*0.12:0.66+w.wide*0.1)+(ball.x-CX)*(att?0.16-w.wide*0.06:0.42-w.wide*0.14);
   return {x:clamp(x,PITCH.x0+22,PITCH.x1-22), y:p.dir<0?PITCH.y1-fy*L:PITCH.y0+fy*L};
 }
-function newMatch(home, away, knockout, level, demo, step, host, saving){          // knockout: a draw has to be settled; host: whose ground it is, the user's unless he is the visitor; saving: a match that is nearly over, one of RESCUES
-  M={host:host||home, ground:groundOf(host||home), home:makeSide(home,-1,true,demo?home.form:home.line), away:makeSide(away,1,false,away.form),
+function newMatch(home, away, knockout, level, demo, step, host, saving, where){          // knockout: a draw has to be settled; host: whose ground it is, the user's unless he is the visitor; saving: a match that is nearly over, one of RESCUES; where: the ground of somebody else, when it is nobody's of the two
+  M={host:host||home, where:where||host||home, ground:groundOf(where||host||home), home:makeSide(home,-1,true,demo?home.form:home.line), away:makeSide(away,1,false,away.form),
      score:[0,0], clock:0, half:1, knockout:!!knockout, lv:levelAt(level+(step||0)),
      phase:'kickoff', pt:2.4, over:false, dead:null, box:0, idle:0, demo:!!demo, scorer:null, has:null, mate:null,
      next:null, mine:false, tried:[], triedT:0, flash:0,                                  // who the third button would give you, whether it is you who chooses, and the ones you have just been through
@@ -120,13 +120,13 @@ function newMatch(home, away, knockout, level, demo, step, host, saving){       
      weather:demo?'seca':(Math.random()<0.2?'lluvia':(Math.random()<0.25?'sintética':'seca'))};
   if(saving) Object.assign(M,{rescue:saving, half:2, score:saving.score.slice(), weather:saving.rain?'lluvia':'seca'});
   if(M.ground.cesped&&M.weather!=='lluvia') M.weather=M.ground.cesped==='sintetico'?'sintética':'seca';       // a ground that is known has the turf it has
-  if(M.host.ground&&!demo&&!saving){ M.phase='sede'; M.pt=LOOK; }
+  if(M.where.ground&&!demo&&!saving){ M.phase='sede'; M.pt=LOOK; }
   players=M.home.list.concat(M.away.list);
   buildPal(M.home); buildPal(M.away);
   const own=M.host===M.home.team?M.home:M.away, guest=other(own);
   if(kitClash(own.kit.shirt, guest.kit.shirt)){            // visitor changes strip
-    const k=guest.kit, base=guest.team.kit;
-    k.shirt=base.alt; k.alt=base.shirt; k.shorts=base.alt; k.num=base.shirt;
+    const k=guest.kit, base=guest.team.kit, light=lumOf(base.away||base.alt)>150;
+    k.shirt=base.away||base.alt; k.alt=base.shirt; k.shorts=k.shirt; k.num=!base.away?base.shirt:!light?'#ffffff':lumOf(base.shirt)>150?'#14213d':base.shirt; if(base.away&&k.pattern!=='sash') k.pattern='solid';
     if(kitClash(k.shirt, own.kit.shirt)){ k.shirt='#f2f2f2'; k.alt=base.shirt; k.shorts='#f2f2f2'; k.num=base.shirt; }
     buildPal(M.home); buildPal(M.away);
   }

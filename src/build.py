@@ -15,7 +15,7 @@ for k in ('JUEGO','APP'):                                 # what the game is cal
 if 'const OCULTA=true' in names: head=head.replace('<title>','<meta name="robots" content="noindex">\n<title>')      # it does not come out in searches
 font=base64.b64encode(open(path('compas.woff2'),'rb').read()).decode()
 player=base64.b64encode(open(path('jugador.png'),'rb').read()).decode()          # the one on the cover: figuras/logo.py
-js='"use strict";\n/* MEJENGA: an original arcade football game. Everything is in this one file. */\n\n'+names+'\n'+'\n'.join(rd(f) for f in ['teams.js','core.js','engine.js','sprites.js','drawings.js','view.js','stadium.js']+sheets+['league.js','cup.js','rescues.js','ui.js']).replace('@JUGADOR@',player)
+js='"use strict";\n/* MEJENGA: an original arcade football game. Everything is in this one file. */\n\n'+names+'\n'+'\n'.join(rd(f) for f in ['teams.js','nations.js','core.js','engine.js','sprites.js','drawings.js','view.js','stadium.js']+sheets+['league.js','cup.js','world.js','rescues.js','ui.js']).replace('@JUGADOR@',player)
 page=head+'<style>\n'+rd('style.css').replace('@FONT@',font)+'</style>\n</head>\n<body>\n'+rd('body.html')+'<script>\n'+js+'</script>\n</body>\n</html>\n'
 open(path('../index.html'),'w',encoding='utf-8',newline='\n').write(page)
 print('index.html', len(page.encode())//1024, 'KB')

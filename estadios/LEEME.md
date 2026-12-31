@@ -2,10 +2,12 @@
 
 Cada archivo de esta carpeta es un estadio. Solo tiene datos: quien lo dibuja es `src/stadium.js`, que no sabe nada de ningún club. Los diez clubes tienen el suyo. Si se agrega un club sin estadio, juega en `generico.js`, con sus propios colores.
 
+Costa Rica tiene `nacional.js`. Las otras 47 selecciones se reparten las diez fichas `seleccion-*.js`, según la tierra de cada una: el dato `land` de `src/nations.js`. El juego les pone sus colores y el nombre de su ciudad, y a cada una le acomoda distinto las casas y las montañas.
+
 ## Agregar o cambiar un estadio
 
 1. Copie `_plantilla.js` con otro nombre, por ejemplo `liberia.js`, y llene los datos. Para cambiar uno que ya existe, edite su archivo.
-2. Mírelo: `node estadios/_ver.js PUN`. Revisa la ficha, arma el juego y deja la imagen `e_PUN.png` en la carpeta del juego.
+2. Mírelo: `node estadios/_ver.js PUN`. Revisa la ficha, arma el juego y deja la imagen `e_PUN.png` en la carpeta del juego. Una tierra se escribe entre comillas: `node estadios/_ver.js '*costa'`.
 3. Pruébelo: `node pruebas/estadios.js`.
 
 Aquí no van nombres de equipos ni de estadios: están todos en `nombres.js`, en la carpeta del juego, y los letreros los toman de ahí. Fuera de eso, no hay que tocar ningún otro archivo. `python3 src/build.py` mete al juego todo lo que haya aquí, menos lo que empieza con `_`.
@@ -18,7 +20,7 @@ Solo `club` y `gradas` son obligatorios.
 
 | Dato | Qué es |
 |---|---|
-| `club` | El código del club en `src/teams.js`, como `'PUN'`. Uno por archivo |
+| `club` | El código del club en `src/teams.js`, como `'PUN'`. Uno por archivo. También puede ser el de una selección, como `'crc'`, o una tierra para varias, como `'*costa'` |
 | `ciudad` | Sale en la toma inicial, debajo del nombre del estadio |
 | `cesped` | `'natural'` o `'sintetico'`. Sin este dato, se sortea en cada partido |
 | `lleno` | Qué tan lleno está, de 0.1 a 1 |
@@ -41,7 +43,7 @@ Los lugares van en metros a lo largo de la cancha: 0 es la esquina izquierda y 8
 | `pisos` | De abajo hacia arriba, las filas de cada piso: `[3, 4]` son dos pisos. `'palcos'` pone un nivel de palcos: `[5, 'palcos', 5]` |
 | `palcos` | Si los palcos no ocupan todo el largo, dónde van: `[28, 56]` |
 | `techo` | `true` si lleva techo, o `'solar'` si además tiene paneles solares |
-| `visita` | Dónde se sienta la afición visitante: `[64, 75]` |
+| `visita` | Dónde se sienta la afición visitante: `[64, 75]`. En el Mundial, en cancha de otro país, las dos aficiones se reparten los bloques y esto no cuenta |
 | `entradas` | Cuántas bocas la parten |
 | `escaleras` | Cada cuántos metros hay una escalera. Si no se dice, 7 |
 | `letreros` | Los textos de la franja de arriba, que se van turnando. `{CLUB}` pone el nombre del equipo y `{ESTADIO}`, el del estadio |

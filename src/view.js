@@ -55,7 +55,7 @@ let boards=null;
 const ADW=112, ADH=15;                                   // eighty centimetres high, next to a player
 const HAIR=['#2a1c14','#17120f','#5a3b22','#3c281a','#8c8c90'];
 function paintStadium(){
-  paintGround(M.ground,M.host,(M.host===M.home.team?M.away:M.home).team,M.weather==='lluvia');
+  paintGround(M.ground,M.host,(M.host===M.home.team?M.away:M.home).team,M.weather==='lluvia',M.where);
 }
 function paintBoards(){
   boards=mk(ADS.length*ADW*R,ADH*R); const c=boards.getContext('2d'); c.scale(R,R);
@@ -193,7 +193,7 @@ function printed(num){                                   // what goes on the clo
 }
 const GREYS=Array.from({length:LIGHTS},(_,i)=>{ const v=14+222*Math.pow(i/(LIGHTS-1),1.1); return [v,v,v+3]; });
 function dress(side, gk, num){                           // the colour of each cell, by its material and its light; the figures of his number go in the last place
-  const pal=gk?side.gkPal:side.pal, look=LOOKS[(num+(side===M.home?0:3))%LOOKS.length], skin=ramp(look[0]), hair=ramp(look[1]), shirt=ramp(pal.base), alt=ramp(pal.alt), glove=ramp('#f4f6fa'), over=k=>skin.map((c,i)=>mix(c,hair[i],k));
+  const pal=gk?side.gkPal:side.pal, look=LOOKS[side.team.looks?+side.team.looks[num-1]:(num+(side===M.home?0:3))%LOOKS.length], skin=ramp(look[0]), hair=ramp(look[1]), shirt=ramp(pal.base), alt=ramp(pal.alt), glove=ramp('#f4f6fa'), over=k=>skin.map((c,i)=>mix(c,hair[i],k));
   const ink=new Uint32Array(256); [skin,hair,shirt,ramp(pal.shorts),ramp(pal.socks),ramp(BOOTS[(num+side.team.atk)%BOOTS.length]),alt,gk?shirt:skin,gk?glove:skin,gk?shirt:skin,gk?shirt:alt,over(look[2]),over(look[3]),GREYS,ramp(pal.num)].forEach((l,m)=>l.forEach((c,i)=>{ ink[m+1<<4|i]=packed(c,1); }));
   return {ink, print:gk?null:printed(num), weave:WEAVE[pal.pattern]};
 }
@@ -366,7 +366,7 @@ function drawRadar(){
   ctx.save(); ctx.beginPath(); ctx.rect(x0-2,y0-2,w+4,h+4); ctx.clip(); ctx.strokeStyle='#ffc72c'; ctx.lineWidth=0.7;
   path([[0,TOP],[W,TOP],[W,H],[0,H]].map(([u,v])=>{ const [a,d]=ground(u,v); return [x0+a/KX*kx2,y0+(EYE.x-d/KX-PITCH.x0)*ky2]; }),true); ctx.stroke(); ctx.restore();
   const dot=(p,c,k)=>{ const [x,y]=at(p.x,p.y), r=k*UI; ctx.fillStyle=c; ctx.fillRect(x-r,y-r,r*2,r*2); };
-  const tone=s=>{ const c=hex2rgb(s.kit.shirt), l=c[0]*0.3+c[1]*0.59+c[2]*0.11; return l<45?(kitClash(s.kit.alt,other(s).kit.shirt)?'#f2f2f2':s.kit.alt):l<85?shade(s.kit.shirt,1.45):s.kit.shirt; };       // dark shirts would not show on the map
+  const tone=s=>{ const c=hex2rgb(s.kit.shirt), l=c[0]*0.3+c[1]*0.59+c[2]*0.11; return l<45?[s.kit.alt,'#f2f2f2'].find(v=>!kitClash(v,other(s).kit.shirt))||'#8a94a3':l<88?shade(s.kit.shirt,88/l):s.kit.shirt; };       // dark shirts would not show on the map
   for(const s of [M.away,M.home]){ const c=tone(s); for(const p of s.list) dot(p,p.role==='GK'?s.gkPal.base:c,1.15); }
   if(M.control) { dot(M.control,'#12307c',2); dot(M.control,'#ffc72c',1.45); }
   dot(ball,'#ffffff',1.1);
