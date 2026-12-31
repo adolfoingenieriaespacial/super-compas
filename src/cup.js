@@ -1,6 +1,7 @@
-function newCup(){                                // four group games, then semi-final, then final
-  const pool=TEAMS.filter(t=>t!==userTeam).sort(()=>Math.random()-0.5);
-  const group=pool.slice(0,4), others=pool.slice(4);
+const cupLong=l=>clamp(l.teams.length-3,1,4)+2;          // how many matches the cup of a league has: up to four of the group, the semi-final and the final
+function newCup(){                                // all against clubs of his own league, and the two best of those left over are kept for the end
+  const l=leagueOf(userTeam), pool=l.teams.filter(t=>t!==userTeam).sort(()=>Math.random()-0.5), n=cupLong(l)-2;
+  const group=pool.slice(0,n), others=pool.slice(n);
   const rank=others.slice().sort((a,b)=>(b.atk+b.def+b.tec)-(a.atk+a.def+a.tec));
   tour={user:userTeam, stage:'grupo', idx:0, group, semiOpp:rank[1], finalOpp:rank[0]};
 }

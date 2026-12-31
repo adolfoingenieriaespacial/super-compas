@@ -1,4 +1,4 @@
-/* Tierra clara, olivos y cipreses, para las selecciones con land: 'seco' en src/nations.js. */
+/* Tierra clara, olivos y cipreses, para las selecciones con tierra: 'seco'. */
 estadio({
   club: '*seco',
   cesped: 'natural',

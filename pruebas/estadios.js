@@ -1,33 +1,16 @@
 // the stadiums: that every sheet is well filled in, that what is built turns with the pitch, who plays where, the opening shot and that nothing is left unpainted. node estadios.js
 const { chromium } = require('playwright'); const fs=require('fs'), path=require('path');
-const FILE='file://'+path.resolve(process.env.JUEGO||__dirname+'/../index.html'), DIR=path.resolve(__dirname,'../estadios');
+const FILE='file://'+path.resolve(process.env.JUEGO||__dirname+'/../index.html'), ROOT=path.resolve(__dirname,'..'), DIR=ROOT+'/datos/estadios', { review }=require('../datos/_revisa.js');
 let bad=0; const ok=(c,t,x)=>{ if(!c) bad++; console.log((c?'  ok   ':'  FAIL ')+t+(x!==undefined?'  ['+x+']':'')); };
 
-/* what a sheet may say. Each entry: is the value right?, and what was expected */
-const num=(a,b)=>[v=>typeof v==='number'&&v>=a&&v<=b,'un número de '+a+' a '+b], text=[v=>typeof v==='string'&&v.length>0,'un texto entre comillas'], yes=[v=>typeof v==='boolean','true o false'], color=[v=>/^#[0-9a-f]{6}$/i.test(v),'un color como #1c4fa3'];
-const list=(of,n)=>[v=>Array.isArray(v)&&(!n||v.length===n)&&v.every(of[0]),'una lista'+(n?' de '+n:'')+' con '+of[1]], some=(...l)=>[v=>l.includes(v),'uno de estos: '+l.join(', ')], parts=rules=>({rules});
-const COLORS=parts({muro:color,techo:color,grada:[v=>[].concat(v).length>0&&[].concat(v).every(color[0]),'un color como #1c4fa3, o una lista de colores'],letras:color});
-const HILL=parts({'*alto':list(num(0,80),2),'*tonos':[v=>Array.isArray(v)&&v.length>1&&v.every(color[0]),'dos o más colores como #1c4fa3'],ondas:num(1,20),rugoso:num(0,12),bruma:num(0,0.85),semilla:num(0,999),cumbres:list([v=>Array.isArray(v)&&v.length===4&&v.every(n=>typeof n==='number'),'[lugar, alto, ancho a la izquierda, ancho a la derecha]']),siembros:yes,antenas:num(0,100)});
-const SHEET=parts({'*club':text,ciudad:text,cesped:some('natural','sintetico'),lleno:num(0.1,1),franja:num(0,8),colores:COLORS,torres:list(num(-4,88)),pista:color,pantalla:num(-4,88),
-  '*gradas':[parts({'*desde':num(-4,88),'*hasta':num(-4,88),'*pisos':[v=>Array.isArray(v)&&typeof v[0]==='number'&&v.every(n=>n==='palcos'||typeof n==='number'&&n>=1&&n<=9),'una lista de abajo hacia arriba: filas, de 1 a 9, o \'palcos\'; el primero lleva filas'],techo:some(true,false,'solar'),butacas:text,palcos:list(num(-4,88),2),visita:list(num(-4,88),2),entradas:num(0,8),escaleras:num(3,20),letreros:list(text),muro:text})],
-  cabeceras:[parts({filas:num(0,7),visita:yes}),2], paisaje:parts({cerros:[HILL],neblina:yes,semilla:num(0,999),mar:parts({'*alto':num(6,45),barcos:num(0,12)}),suelo:color,cultivo:some('cafe','pina','cana'),edificios:num(0,1),iglesia:num(-4,88),casas:num(0,1),arboles:list(some('copa','cipres','palma'))})});
-function check(v,rules,at,out){ if(typeof v!=='object'||!v){ out.push(at+' debe ir entre llaves { }'); return; }
-  for(const k in rules) if(k[0]==='*'&&v[k.slice(1)]===undefined) out.push('falta '+(at?at+'.':'')+k.slice(1));
-  for(const k in v){ const r=rules[k]||rules['*'+k], name=(at?at+'.':'')+k; if(!r){ out.push('no existe el dato '+name); continue; }
-    if(r.rules) check(v[k],r.rules,name,out); else if(r[0].rules){ if(!Array.isArray(v[k])||r[1]&&v[k].length!==r[1]) out.push(name+' debe ser una lista'+(r[1]?' de '+r[1]:'')); else v[k].forEach((x,i)=>check(x,r[0].rules,name+'['+i+']',out)); } else if(!r[0](v[k])) out.push(name+' debe ser '+r[1]); } }
-function readSheet(file){ let sheet=null; new Function('estadio',fs.readFileSync(file,'utf8'))(s=>{ sheet=s; }); return sheet; }
-module.exports={readSheet,problems(sheet,clubs){ const o=[]; check(sheet,SHEET.rules,'',o); if(sheet&&clubs&&sheet.club!=='*'&&!clubs.includes(sheet.club)) o.push('no existe el club '+sheet.club+'; hay '+clubs.join(', '));
-  if(!o.length){ sheet.gradas.forEach((g,i)=>{ if(g.hasta-g.desde<4) o.push('gradas['+i+'] debe medir al menos 4 metros'); if(g.palcos&&!g.pisos.includes('palcos')) o.push('gradas['+i+'].palcos dice dónde van, pero falta \'palcos\' en pisos'); if(g.butacas&&(g.butacas.replace('{CLUB}','x'.repeat(16)).length*5-1)*17>(g.hasta-g.desde)*34) o.push('gradas['+i+'].butacas no cabe en la gradería'); if(g.butacas&&g.pisos[0]<5) o.push('gradas['+i+'].butacas necesita cinco filas o más en el primer piso'); }); if(sheet.pista&&!(sheet.franja>=4)) o.push('la pista va entre los anuncios y la gradería: ponga franja, al menos 4'); let h=0; for(const g of sheet.gradas) h=Math.max(h,g.pisos.reduce((a,b,i)=>a+(b==='palcos'?39:i?b*8+21:b*9.2+6.5),g.techo?47:26)); if(h+(sheet.franja||0)*7>285) o.push('la gradería más alta no cabe en la toma inicial: quite filas o pisos'); } return o; }};
-
-if(require.main===module) (async()=>{ const b=await chromium.launch(), errs=[];
+(async()=>{ const b=await chromium.launch(), errs=[];
  const open=async(w,h,file)=>{ const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true}), p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>['error','warning'].includes(m.type())&&!/willReadFrequently/.test(m.text())&&errs.push(m.text())); await p.goto(file||FILE); await p.waitForTimeout(400); return p; };
  const p=await open(390,664), tap=async t=>{ await p.locator('button:visible').filter({hasText:t}).first().tap(); await p.waitForTimeout(150); };
 
  console.log('1. The sheets');
- const clubs=await p.evaluate(()=>TEAMS.map(t=>t.id)), lands=await p.evaluate(()=>[...new Set(NATIONS.map(t=>t.land?'*'+t.land:t.id))]), inGame=await p.evaluate(()=>Object.keys(STADIUMS)), seen=[];
- for(const f of fs.readdirSync(DIR).filter(f=>f.endsWith('.js')&&f!=='_ver.js')){ let s=null,o; try{ s=readSheet(path.join(DIR,f)); o=module.exports.problems(s,[...clubs,...lands]); }catch(e){ o=[e.message]; } ok(!o.length,f,o.join(' | ')||undefined); if(f[0]!=='_'&&s) seen.push(s.club); }
- ok(seen.slice().sort().join()===inGame.slice().sort().join()&&new Set(seen).size===seen.length,'every sheet is in the game, one for each club',inGame.join(' ')); ok(clubs.every(c=>inGame.includes(c)),'every club has its own'); ok(lands.every(c=>inGame.includes(c)),'and every national team, its land',lands.join(' ')); ok(inGame.includes('*'),'there is a plain ground for any other');
- const wrong=module.exports.problems({club:'XYZ',gradas:[{desde:0,pisos:'seis',techo:'si'}],color:1},clubs); ok(wrong.length===5,'a badly filled sheet is told what is wrong',wrong.length+' avisos');
+ const clubs=await p.evaluate(()=>TEAMS.map(t=>t.id)), lands=await p.evaluate(()=>[...new Set(NATIONS.map(t=>t.land?'*'+t.land:t.id))]), inGame=await p.evaluate(()=>Object.keys(STADIUMS)), {wrong,SHEETS}=review();
+ ok(!wrong.length,'all well filled in, and one for each club',wrong.join(' | ')||undefined); ok(Object.keys(SHEETS.estadios).sort().join()===inGame.slice().sort().join(),'every sheet is in the game',inGame.join(' '));
+ ok(clubs.every(c=>inGame.includes(c)),'every club has its own'); ok(lands.every(c=>inGame.includes(c)),'and every national team, its land',lands.join(' ')); ok(inGame.includes('*'),'there is a plain ground for any other');
 
  console.log('2. The camera only turns, so everything turns with the pitch, and it is as big as the people who use it');
  /* two pictures from different ways of looking. If the camera only turns and uses its lens, where something is in the first one says where it has to be in the second: how far is it from there, in pixels? */
@@ -77,10 +60,10 @@ if(require.main===module) (async()=>{ const b=await chromium.launch(), errs=[];
  ok(!low.length,'and nothing of what is behind a goal comes out under the hoardings',low.join(' | ')||undefined);
 
  console.log('6. Adding a stadium is adding one file');
- { const { execFileSync }=require('child_process'), os=require('os'), tmp=fs.mkdtempSync(path.join(os.tmpdir(),'sc-')); for(const d of ['src','estadios','nombres.js']) fs.cpSync(path.resolve(__dirname,'..',d),path.join(tmp,d),{recursive:true}); const club=clubs[0];
-   for(const f of fs.readdirSync(path.join(tmp,'estadios'))) if(f[0]!=='_'&&f.endsWith('.js')&&readSheet(path.join(tmp,'estadios',f)).club===club) fs.rmSync(path.join(tmp,'estadios',f));
-   fs.writeFileSync(path.join(tmp,'estadios','nuevo.js'),fs.readFileSync(path.join(DIR,'_plantilla.js'),'utf8').replace(/club: '[A-Z]+'/,"club: '"+club+"'")); execFileSync('python3',[path.join(tmp,'src','build.py')]);
-   const q=await open(390,664,'file://'+path.join(tmp,'index.html')); await q.evaluate(c=>{ seen=true; mode='amistoso'; userTeam=TEAMS.find(t=>t.id===c); oppTeam=TEAMS.find(t=>t.id!==c); startMatch(); },club); await q.waitForTimeout(200); const town=readSheet(path.join(DIR,'_plantilla.js')).ciudad;
+ { const { execFileSync }=require('child_process'), os=require('os'), tmp=fs.mkdtempSync(path.join(os.tmpdir(),'sc-')); for(const d of ['src','datos','nombres']) fs.cpSync(path.join(ROOT,d),path.join(tmp,d),{recursive:true}); const club=clubs[0], there=path.join(tmp,'datos','estadios'), sheet=fs.readFileSync(path.join(DIR,'_plantilla.js'),'utf8');
+   for(const f of fs.readdirSync(there)) if(f[0]!=='_'&&fs.readFileSync(path.join(there,f),'utf8').includes(`club: '${club}'`)) fs.rmSync(path.join(there,f));
+   fs.writeFileSync(path.join(there,'nuevo.js'),sheet.replace(/club: '[A-Z]+'/,`club: '${club}'`)); execFileSync('python3',[path.join(tmp,'src','build.py')]);
+   const q=await open(390,664,'file://'+path.join(tmp,'index.html')); await q.evaluate(c=>{ seen=true; mode='amistoso'; userTeam=TEAMS.find(t=>t.id===c); oppTeam=TEAMS.find(t=>t.id!==c); startMatch(); },club); await q.waitForTimeout(200); const town=sheet.match(/ciudad: '(.+?)'/)[1];
    ok(await q.evaluate(()=>M.phase==='sede'&&M.ground.ciudad)===town&&!(await holes(q)).length,'the template, given to '+club+', is played without touching anything else'); await q.context().close(); fs.rmSync(tmp,{recursive:true}); }
  console.log('\nscript errors:',errs.length?[...new Set(errs)]:'none','| failed checks:',bad); await b.close(); process.exit(bad||errs.length?1:0);
 })().catch(e=>{ console.log('STOPPED:',e.message.split('\n').slice(0,6).join('\n')); process.exit(2); });

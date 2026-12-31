@@ -1,4 +1,4 @@
-/* Montaña verde y calor, para las selecciones con land: 'tropico' en src/nations.js. */
+/* Montaña verde y calor, para las selecciones con tierra: 'tropico'. */
 estadio({
   club: '*tropico',
   cesped: 'natural',

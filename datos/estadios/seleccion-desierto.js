@@ -1,4 +1,4 @@
-/* Arena, palmas y edificios, para las selecciones con land: 'desierto' en src/nations.js. */
+/* Arena, palmas y edificios, para las selecciones con tierra: 'desierto'. */
 estadio({
   club: '*desierto',
   cesped: 'natural',

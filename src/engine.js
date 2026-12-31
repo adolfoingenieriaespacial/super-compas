@@ -81,7 +81,7 @@ function lineUp(side, form){                            // each one to his place
   side.list.sort((a,b)=>(b===side.gk)-(a===side.gk)||a.idx-b.idx); side.form=form;
 }
 const other=side=> side===M.home?M.away:M.home;
-/* What a club is like when the machine has it: plays, in teams.js. The score changes some of them in the second half (all: 1 everybody goes forward, -1 nobody does).
+/* What a team is like when the machine has it: plays, in teams.js. The score changes some of them in the second half (all: 1 everybody goes forward, -1 nobody does).
    Yours has no ideas of its own: they are for you to have */
 const EASY={press:0, wide:0, long:0, cross:0, late:0, all:0};
 function temper(side){
@@ -95,8 +95,8 @@ function watchmen(){
 const brain=p=> p.isUser?MATES:M.lv;
 /* where a player belongs. The block follows the ball: wide and deep with it, narrow and behind it without it */
 const limit=w=>w.press<0?1+w.press*0.45:9;              // how far from their own goal they go after it, those who wait: 0 to 1
-const joins=p=>p.side.form==='5-4-1'&&p.at[1]>0.4&&p.num!==9?0.13:0;          // and with five at the back, the two on the wings and the 10 go up when their side has the ball: otherwise the 9 would be on his own
-const comesOut=p=>!p.isUser&&p.back&&p.num===6&&p.side.form!=='3-4-3'?0.23*clamp(1.5-Math.abs(ball.x-CX)/300,0,1):0;          // the machine's centre back to spare, the one in the middle, comes out to meet a ball that is in the middle too: whoever plays goes for it with his own. In a 3-4-3 he stays, and that is its price
+const joins=p=>JOIN[p.side.form]&&p.at[1]>0.4&&p.num!==9?0.13:0;          // and with five at the back, the two on the wings and the 10 go up when their side has the ball: otherwise the 9 would be on his own
+const comesOut=p=>!p.isUser&&p.back&&p.num===6&&!HOLD[p.side.form]?0.23*clamp(1.5-Math.abs(ball.x-CX)/300,0,1):0;          // the machine's centre back to spare, the one in the middle, comes out to meet a ball that is in the middle too: whoever plays goes for it with his own. If the sheet of the formation says so he stays, and that is its price
 const NEAR=[[-60,72],[42,96],[-12,150],[115,112],[-135,122],[24,235]];          // places in front of a goal for a corner: across, out from the line
 function slotPos(p){
   const [sx,sy]=p.at, w=p.side.way, L=PITCH.y1-PITCH.y0, Wd=PITCH.x1-PITCH.x0, att=M.has===p.side;
@@ -896,7 +896,7 @@ function setDead(type, side, x, y){
   show(label, side.team.short, 1.0);
   sfx.whistle();
 }
-/* a goal in words, the way one tells it: «De chilena, Tito de Irazú» and, in the list, who gave it to him */
+/* a goal in words, the way one tells it: «De chilena, Fulano de su equipo» and, in the list, who gave it to him */
 function tale(g, all){
   const how=g.how?g.how[0].toUpperCase()+g.how.slice(1)+', ':'', from=all&&g.fed?(g.fed.by===1?', a pase del portero':`, a ${g.fed.high?'centro':'pase'} de ${g.fed.name}`):'';
   return how+g.name+' de '+g.team.short+from;
